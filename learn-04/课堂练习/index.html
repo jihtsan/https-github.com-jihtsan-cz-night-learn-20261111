@@ -140,7 +140,7 @@
     // Listing markup uses the fixed exercise data only.
     catalog.innerHTML = visibleEvents.slice(start, start + pageSize).map(event => `
       <li>
-        <div><h2>${event.title}</h2><p class="meta">${event.format} · <span class="status">${event.status}</span></p></div>
+        <div><h2>${event.title}</h2><p class="meta"><span class="format">${event.format}</span> · <span class="status">${event.status}</span></p></div>
         <a data-event="${event.id}" href="#event-${event.id}" aria-label="查看详情 · ${event.title}">查看详情</a>
       </li>`).join("");
     pagination.hidden = totalPages <= 1;

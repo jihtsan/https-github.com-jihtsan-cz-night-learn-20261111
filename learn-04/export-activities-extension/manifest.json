@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "青禾活动导出",
+  "version": "1.0.0",
+  "description": "把青禾活动站目录当前页导出为 CSV。",
+  "content_scripts": [
+    {
+      "matches": ["http://127.0.0.1:8765/%E8%AF%BE%E5%A0%82%E7%BB%83%E4%B9%A0/*"],
+      "js": ["content.js"]
+    }
+  ]
+}
