@@ -121,10 +121,26 @@
     <section class="slide" id="browser-actions" aria-labelledby="browser-title" hidden data-note="用报名类工作串起三个动作。第一步检查网页内容，第二步把重复的导出逻辑做成插件，第三步让 AI 再走一遍并看实际文件。">
       <header><h2 id="browser-title">同一个网站，三段实操</h2><p class="lead">用青禾活动站演示，每一段都有看得见的结果。</p></header>
       <dl class="rows">
-        <dt>一 · 控制浏览器</dt><dd>让 WorkBuddy 操作 Chrome。打开页面、筛选和翻页，读详情，再填一份模拟草稿。</dd>
+        <dt>一 · 控制浏览器</dt><dd>用 WorkBuddy 和 DeepSeek Harness 举例。打开页面、查资料，再填一份模拟草稿。</dd>
         <dt>二 · 写导出插件</dt><dd>给网页加一个按钮，手动点一下，把当前页列表下载为 CSV。</dd>
         <dt>三 · AI 调用插件</dt><dd>让 WorkBuddy 点同一个按钮。核对下载文件后，再把这条指令设成定时任务。</dd>
       </dl>
+    </section>
+
+    <section class="slide" id="browser-examples" aria-labelledby="browser-examples-title" hidden data-note="用同一个练习站说明两套连接方式。DeepSeek Harness 示例需要预先启动 DSH 和社区扩展，在 Chrome 侧栏确认已连接。打开详情后核对 12 月 6 日 19:30 与「零基础可参加」。">
+      <header><p class="label">一 · 控制浏览器</p><h2 id="browser-examples-title">WorkBuddy 和 DeepSeek Harness</h2></header>
+      <div class="columns definition">
+        <div><h3>WorkBuddy</h3><p>在客户端的浏览器操控设置里连接 Chrome。接下来用它演示筛选、翻页和填表。</p></div>
+        <div><h3>DeepSeek Harness（DSH）</h3><p>搭配社区项目 dsh Browser Control。启动 DSH 与配套桥接插件，通过 Chrome 扩展侧栏发出指令。</p></div>
+      </div>
+      <blockquote class="prompt" id="dsh-prompt">
+        <p>用当前 Chrome 标签页打开 http://127.0.0.1:8765/课堂练习/ 。点击「网页资料整理入门」旁的「查看详情」，告诉我活动开始时间和参加要求。</p>
+      </blockquote>
+      <div class="buttons">
+        <button class="action primary" type="button" data-copy="dsh-prompt">复制 DSH 示例指令</button>
+        <a class="action" href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">DeepSeek Harness 项目</a>
+        <a class="action" href="https://github.com/omdsh-dev/dsh-browser/blob/main/README.zh.md" target="_blank" rel="noopener">社区扩展安装与连接</a>
+      </div>
     </section>
 
     <section class="slide" id="setup" aria-labelledby="setup-title" hidden data-note="课前在演示机启动练习站并确认 Chrome 已连接。请学员先开活动站，再让 WorkBuddy 读它的标题。遇到只给文本建议的回复，检查任务中是否明确选了浏览器操控与 Chrome。">
