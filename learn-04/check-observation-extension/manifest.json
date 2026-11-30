@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "AI 夜校 · 学习数据核对",
+  "version": "1.0.0",
+  "description": "逐页读取观察台明细，与课程统计对账后下载核对表。",
+  "content_scripts": [
+    {
+      "matches": ["http://127.0.0.1:8766/%E5%AD%A6%E4%B9%A0%E8%A7%82%E5%AF%9F%E5%8F%B0/*"],
+      "js": ["content.js"]
+    }
+  ]
+}

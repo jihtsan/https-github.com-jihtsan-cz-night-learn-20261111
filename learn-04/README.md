@@ -1,53 +1,87 @@
 # 第四课 · 用 AI 控制浏览器
 
-同一个活动站，做三次实操。先用 WorkBuddy 控制 Chrome 查资料和填表，再自己写一个导出插件，最后把点插件的步骤交给 AI，试跑一次本地定时任务。
+用同一个「AI 夜校学习观察台」走完填报表、导出与对账、理解插件、写插件、AI 定时调用。整课约 60 分钟。
 
-- [HTML 课件](./01-用AI控制浏览器.html)可离线打开。方向键翻页，`O` 打开目录，`N` 查看讲师提示，`F` 全屏。
-- [青禾活动站](./课堂练习/index.html)提供虚构活动和报名表单。双击 HTML 可手动浏览，安装插件和使用 WorkBuddy 时请打开下方的本机网址。
-- 导出插件源码包含 [manifest.json](./export-activities-extension/manifest.json) 和 [content.js](./export-activities-extension/content.js)。
+- [打开 HTML 课件](./01-用AI控制浏览器.html)。方向键翻页，`O` 打开目录，`N` 查看本页讲师提示，`F` 全屏。
+- [打开观察台单文件](./学习观察台/index.html)。上课用本机 HTTP 地址连接 Chrome。
+- 核对插件源码是 [manifest.json](./check-observation-extension/manifest.json) 和 [content.js](./check-observation-extension/content.js)。
 
 ## 课前准备
 
-1. 下载仓库完整文件。在终端或 PowerShell 中进入本地的 `learn-04` 目录，用 Python 3 启动练习站，保持终端窗口打开。
+在终端进入本仓库的 `learn-04` 目录后启动服务，保持终端窗口打开。
 
-   **Mac**
+| 系统 | 命令 |
+| --- | --- |
+| Mac | `python3 -m http.server 8766 --bind 127.0.0.1` |
+| Windows | `py -3 -m http.server 8766 --bind 127.0.0.1` |
 
-   ```sh
-   python3 -m http.server 8765 --bind 127.0.0.1
-   ```
+- [课堂样例](http://127.0.0.1:8766/学习观察台/index.html?demo=1)以 2026 年 11 月 30 日为基准。填表、两份 CSV 对账和最后的跨页练习都用这个地址。
+- [滚动日期版本](http://127.0.0.1:8766/学习观察台/index.html)的模拟数据按电脑日期滚动，用来演示每天导出最近七天。两个版本各自保存新增的虚构记录。
+- 在 WorkBuddy 的「设置 → 智能体 → 浏览器操控」安装 Chrome 对应扩展，并在 Chrome 扩展菜单确认已连接。课前用已连接的 Chrome 打开观察台，检查能否读取标题。 [WorkBuddy 浏览器文档](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Right-Sidebar)
+- DeepSeek Harness 作为可选工具示例。已有环境的学员可以从社区扩展侧栏切到「课程统计」，读取第一行课程和记录数。 [DeepSeek Harness 项目](https://github.com/deepseek-ai/deepseek-harness) · [社区扩展文档](https://github.com/omdsh-dev/dsh-browser/blob/main/README.zh.md)
 
-   **Windows**
+## 课堂节奏
 
-   ```powershell
-   py -3 -m http.server 8765 --bind 127.0.0.1
-   ```
+| 用时 | 环节 | 现场看到的结果 |
+| --- | --- | --- |
+| 12 分钟 | AI 填报表 | 学员口述，AI 填到预览。人确认后能用编号找到新记录。 |
+| 13 分钟 | AI 导出 | 两个页签各下载一份 CSV，按课程对上记录数、浏览次数和偏好分布。 |
+| 6 分钟 | 为什么写插件 | 把每次都要做的翻页、查重、求和与对账列成固定规则。 |
+| 14 分钟 | 如何写插件 | 用 AI 生成两个文件，看懂入口与核对逻辑，在 Chrome 加载后人工点通。 |
+| 10 分钟 | AI 调用插件 | AI 代点同一个按钮，先立即运行，再验证临近时间触发。 |
+| 5 分钟 | 跨页练习 | 按课程标签找出跨页范围，交回符合要求的固定编号和浏览次数。 |
 
-2. 用 Chrome 打开 [http://127.0.0.1:8765/课堂练习/](http://127.0.0.1:8765/课堂练习/)，确认能看到「青禾活动站 · 活动目录」。看到目录列表或 404 时，检查终端当前目录。插件限定在这个地址和端口，若更换端口，需同步改 `manifest.json`、浏览器网址和提示词。练习结束可在终端按 `Ctrl+C` 停止服务。
-3. 安装并登录 WorkBuddy 桌面客户端。在「设置 → 智能体 → 浏览器操控」里安装 Chrome 对应的 WorkBuddy 扩展，然后在 Chrome 扩展菜单核对「已连接」。三段演示均使用同一个 Chrome 个人资料。 [WorkBuddy 客户端入门](https://www.workbuddy.cn/docs/workbuddy/FirstTask) · [独立浏览器操控](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Right-Sidebar)
+## 一 · AI 填报表
 
-## 一 · 用 AI 操作 Chrome（约 15 分钟）
+先记下「Excel 报表实战」在 2026 年 11 月 28 日的记录数和浏览次数。让 AI 按课件指令填写「课堂示例甲」，把浏览次数填为 0，停在预览。讲师手动确认后记下新编号，再用相同日期和课程回查。正确结果是记录数加 1，浏览次数保持原值。
 
-- **查资料。** 粘贴课件里的调研指令，让 WorkBuddy 筛选「线上」「可报名」，翻完结果页并打开活动详情。课堂样例有 3 场、2 页。检查结果表的详情链接是否能打开，末页有没有漏项。
-- **填资料。** 再用另一条指令填写「网页资料整理入门」的虚构报名资料，停在「报名预览 · 待确认」。对照姓名、邮箱和人数，讲师可手动点一次「确认模拟报名」。确认只在本页演练，刷新会清除状态。
-- 浏览器操作能涉及点击、输入、滚动和切换页面。实际使用时，先说清网址、允许的动作、要交付的结果和停止位置。正式提交、付款或需要登录验证时，由人接手。
+## 二 · AI 导出两份 CSV
 
-**另一个工具示例 · DeepSeek Harness。** 按社区项目的文档搭配 dsh Browser Control，启动 DSH，在 Chrome 扩展侧栏确认已连接。用课件的 DSH 指令打开同一个活动目录，点击「网页资料整理入门」的详情，核对开始时间和参加要求。 [DeepSeek Harness 项目](https://github.com/deepseek-ai/deepseek-harness) · [社区扩展安装与连接](https://github.com/omdsh-dev/dsh-browser/blob/main/README.zh.md)
+将筛选重置后设为 2026 年 11 月 23 日至 24 日，含首尾两天。在「学员学习记录」导出明细，保留筛选条件，切到「课程统计」再导出。用课程编号对齐两份文件。如果 AI 能下载文件但读不到下载目录，可把两份 CSV 加进任务工作区后再请它核对。
 
-## 二 · 写一个 Chrome 数据导出插件（约 20 分钟）
+<details>
+<summary>讲师验收数据</summary>
 
-1. 从空文件夹开始，把课件的「编写插件」指令交给写代码的 AI，完成 `manifest.json` 和 `content.js`。也可直接加载本仓库中的 `learn-04/export-activities-extension` 作参考。
-2. `manifest.json` 声明扩展名称、版本及生效地址。匹配规则中的百分号编码代表 `/课堂练习/`。Chrome 打开符合规则的网页时，会运行 `content.js`。脚本给活动列表加按钮，点击时读取页面上当前这批条目，生成 CSV 并发起下载。 [Chrome 内容脚本文档](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts) · [地址匹配规则](https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns)
-3. 在 Chrome 地址栏输入 `chrome://extensions`，开启「开发者模式」，点「加载已解压的扩展程序」，选择包含 `manifest.json` 的文件夹。回到练习站刷新，再应用筛选，点击「导出本页 CSV」。改过文件后，在扩展页面点扩展的重新加载，再刷新练习站。 [Chrome 本地加载教程](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world)
-4. 到 Chrome 下载记录打开 CSV，核对活动名称、活动形式、报名状态和详情链接。「线上」「可报名」第 1 页导出 2 条，第 2 页导出 1 条，表头另计。切换到无结果的筛选会提示 0 条。插件的读取范围是目录当前页显示的条目。
+总计 5 条学习记录、3 门课、29 次浏览。明细编号为 NL-013、NL-014、NL-015、NL-016、NL-045。
 
-## 三 · 让 AI 点插件，再设本地定时任务（约 15 分钟）
+| 课程 | 记录数 | 浏览次数 | 偏好分布 |
+| --- | ---: | ---: | --- |
+| 资料调研入门 | 2 | 15 | 资料调研 2 条 |
+| Excel 报表实战 | 1 | 10 | Excel 1 条 |
+| PPT 与生图 | 2 | 4 | PPT 1 条、生图 1 条 |
 
-**先做一轮。** 用课件的「让 AI 导出本页」指令。WorkBuddy 在连好的 Chrome 中打开活动站，应用筛选，再点网页中的「导出本页 CSV」。按钮由导出插件加到网页里，人和 AI 都可以点。核对页面显示的条数、文件名和 Chrome 下载记录里的新文件。页面提示「已发起下载」时，还要打开实际 CSV 查验一次。
+</details>
 
-**再设频率。** 在 WorkBuddy 左侧打开「定时任务」，点「新建」，用同一条导出指令创建本地任务。示例名称「青禾活动导出」，重复「每天」，按本机时区设 09:00，权限先用默认。保存后先点任务卡片的「立即运行」，比较运行记录和 Chrome 新下载的文件。需要验证到点触发时，可设「单次」并选一个临近时间，观察是否产生一条新记录和新文件。练完可暂停任务。 [WorkBuddy 定时任务文档](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Automation-Guide)
+## 三 · 为什么用插件
 
-运行时保持电脑在线且唤醒、WorkBuddy 登录、Chrome 的对应个人资料和本机练习站可用。若出现保存对话框，先核对课程用 Chrome 的下载设置和默认目录。任务停在待确认或报错时，先看运行记录、浏览器是否连接和页面是否还在。 [Chrome 下载设置](https://support.google.com/chrome/answer/95759?hl=zh-Hans)
+网页已经能导出明细和课程统计，临时取数时可以直接请 AI 点。每天都要翻页、查重、按课程求和和对账时，把这些可明确检验的动作写进插件。AI 选范围并发起任务，程序在浏览器里核对每条记录。一旦对不上就提示原因，全部通过才生成核对报告。
 
-## 课堂练习（约 10 分钟）
+## 四 · 编写和加载插件
 
-改用「线下」「可报名」，让 AI 导出第 2 页。先在 Chrome 亲手翻到该页核对，再检查 AI 触发生成的 CSV。若要修改插件，可先换按钮文案，然后同步更新 AI 指令，重新加载扩展并复测。
+1. 把课件的编写指令交给写代码的 AI。现场看两个文件。 `manifest.json` 限定在本机 8766 端口的观察台。 `content.js` 加网页按钮，通过记录编号查重，用课程编号分组并对照统计列。
+2. 用 Chrome 打开 `chrome://extensions`，开启开发者模式，选择「加载已解压的扩展程序」，加载 `learn-04/check-observation-extension`。如果现场生成耗时，直接加载这一参考实现。 [Chrome 官方加载教程](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world)
+3. 刷新网页，手动选择 11 月 23–24 日，点「核对并下载报告」。报告每门课一行，明细与统计两组数字应相同。
+4. 再重置筛选，选课程标签 PPT。切到学员学习记录，可从第 2 页触发。插件应从第 1 页开始核对全部 4 页，共 31 条。改代码后先重新加载扩展，再刷新观察台。
+
+## 五 · AI 调用与定时执行
+
+先让 WorkBuddy 在连接到的 Chrome 里打开课堂样例。用课件的插件调用指令选定日期并点一次「核对并下载报告」。验收时找同一轮的运行回复、网页反馈和 Chrome 下载文件。
+
+再用课件里的定时指令打开滚动日期版本，每次选择今天及之前六天。在 WorkBuddy 左侧「定时任务 → 新建」创建本地任务，示例为每天 09:00。先点「立即运行」，核对运行记录和当次新文件。想验证到点触发时，改为单次并选临近时间。运行期间保持电脑唤醒、WorkBuddy 在线、Chrome 已连接，观察台服务仍能访问。练完可暂停。 [WorkBuddy 定时任务文档](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Automation-Guide)
+
+## 最后的跨页练习（5 分钟）
+
+重置筛选，只选「课程标签 PPT」。切到学员学习记录，逐页找出偏好 Excel 的记录，交回记录编号、浏览次数合计和翻过的页数。讲师按固定编号核对漏页与重复。让 AI 保留同一筛选，使用插件生成报告，再核对总条数。
+
+<details>
+<summary>讲师验收数据</summary>
+
+课程标签 PPT 共 31 条，分 4 页。偏好 Excel 的是 NL-024，浏览 6 次。
+
+</details>
+
+## 进阶设计 · 从另一个班级导入 1,000 条
+
+把另一个模拟班级网页作为来源。让 AI 编写读取多页表格、把课程简称映射为课程编号、按来源记录编号查重的规则。插件先给出导入预览，人确认后才写入。验收目标是首次新增 1,000 条，同批重跑新增 0 条。逐行读取、映射和写入由本地程序完成。
+
+[原青禾活动站](./课堂练习/index.html)和其 [CSV 插件源码](./export-activities-extension/content.js)可以用作只读当前页的独立练习。原插件匹配本机 8765 端口。
