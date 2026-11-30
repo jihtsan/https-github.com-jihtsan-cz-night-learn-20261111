@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四课 · 用 AI 控制浏览器</title>
+<style>
+  :root {
+    --ink: #1c302d;
+    --muted: #4d6159;
+    --paper: #f5f3ea;
+    --light: #fdfbf2;
+    --green: #265347;
+    --dark: #153b30;
+    --line: #becac0;
+    --soft: #e4ede1;
+    --gold: #9b4b25;
+    --toolbar: 58px;
+    --width: 1440px;
+    --height: 810px;
+    --sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --serif: "Songti SC", "STSong", "SimSun", serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-family: var(--sans); color-scheme: light; }
+  body { margin: 0; background: #10261f; color: var(--ink); font-size: 26px; line-height: 1.5; }
+  h1, h2, h3, p, figure, dl, blockquote { margin: 0; }
+  h1, h2 { font-family: var(--serif); font-weight: 800; letter-spacing: -.035em; line-height: 1.12; }
+  h1 { font-size: 92px; }
+  h2 { font-size: 61px; }
+  h3 { font-size: 29px; line-height: 1.3; }
+  ol, ul { margin: 0; padding-inline-start: 1.25em; }
+  li + li { margin-top: 10px; }
+  a { color: var(--green); text-underline-offset: .23em; }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .42; }
+  :focus-visible { outline: 3px solid #b45e2d; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .viewport { position: absolute; inset: 0 0 var(--toolbar); overflow: hidden; }
+  .stage { position: absolute; top: 50%; left: 50%; width: var(--width); height: var(--height); transform: translate(-50%, -50%) scale(var(--scale, 1)); }
+  .slide { width: 100%; height: 100%; background: var(--paper); padding: 60px 77px 53px; display: flex; flex-direction: column; gap: 28px; overflow: hidden; }
+  .slide header { display: grid; gap: 12px; }
+  .slide .label { color: var(--gold); font-size: 20px; font-weight: 750; }
+  .lead { color: var(--muted); font-size: 30px; }
+  .small { color: var(--muted); font-size: 21px; }
+  .cover { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 62px; background: var(--dark); color: var(--light); }
+  .cover .label { color: #ffc899; }
+  .cover .lead { color: #e0ede3; max-width: 565px; }
+  .cover header { gap: 25px; }
+  .cover figure { margin-top: 30px; }
+  .cover img { display: block; width: 100%; border: 1px solid #a9bbab; border-radius: 6px; }
+  .cover figcaption { margin-top: 12px; color: #d0e0d5; font-size: 20px; }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 54px; }
+  .columns > * { min-width: 0; }
+  .columns h3 { margin-bottom: 12px; }
+  .definition > div { border-top: 2px solid var(--green); padding-top: 20px; }
+  .definition p + p { margin-top: 12px; }
+  .flow { margin-top: 11px; display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; padding: 0; gap: 18px; }
+  .flow li { position: relative; margin: 0; padding: 15px 8px 15px 0; border-top: 1px solid var(--line); font-weight: 700; }
+  .flow li:not(:last-child)::after { position: absolute; right: 16px; content: "→"; color: var(--gold); }
+  .callout { padding: 17px 22px; background: var(--soft); border-left: 5px solid var(--green); }
+  .callout h3 { margin-bottom: 8px; }
+  .setup { grid-template-columns: 1.12fr .88fr; align-items: start; }
+  .setup .callout { display: grid; justify-items: start; gap: 12px; }
+  .setup code { font-size: 19px; overflow-wrap: anywhere; }
+  .sources { margin-top: auto; }
+  .rows { display: grid; grid-template-columns: 220px minmax(0, 1fr); font-size: 27px; }
+  .rows dt, .rows dd { margin: 0; padding: 15px 0; border-bottom: 1px solid var(--line); }
+  .rows dt { font-weight: 750; }
+  .rows > :nth-child(-n+2) { border-top: 2px solid var(--green); }
+  .prompt { border-left: 5px solid var(--green); background: var(--light); padding: 22px 27px; font-size: 26px; }
+  .prompt p + p { margin-top: 10px; }
+  .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .action { display: inline-block; min-height: 37px; padding: 7px 13px; border: 1px solid #799386; border-radius: 4px; background: transparent; color: var(--green); font-size: 19px; line-height: 1.25; text-decoration: none; }
+  .action:hover { background: var(--soft); }
+  .action.primary { background: var(--green); color: white; border-color: var(--green); }
+  .action.primary:hover { background: #174436; }
+  .checkpoints { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 24px; }
+  .checkpoints th, .checkpoints td { text-align: left; vertical-align: top; padding: 13px 18px 13px 0; border-bottom: 1px solid var(--line); }
+  .checkpoints thead th { border-top: 2px solid var(--green); color: var(--muted); font-size: 21px; }
+  .checkpoints th:first-child { width: 27%; }
+  .cases { list-style: none; padding: 0; }
+  .cases li { border-top: 1px solid var(--line); padding-block: 12px; }
+  .cases li + li { margin: 0; }
+  .cases strong { display: block; }
+  .exercise .columns { align-items: start; }
+  .exercise .columns h3 { margin-top: 20px; }
+  .toolbar { position: fixed; inset: auto 0 0; min-height: var(--toolbar); display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 14px; color: white; background: #10261f; font-size: 15px; }
+  .toolbar .buttons { flex-wrap: nowrap; gap: 8px; }
+  .toolbar button { min-height: 37px; padding: 4px 9px; border: 1px solid #81988c; border-radius: 4px; background: transparent; color: white; white-space: nowrap; }
+  .toolbar button:hover:not(:disabled) { background: #284b3f; }
+  .toolbar button:focus-visible { outline-color: #ffc899; }
+  #position { min-width: 46px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #feedback { color: #ffd7ae; overflow: hidden; text-overflow: ellipsis; }
+  dialog { width: min(690px, calc(100vw - 28px)); max-height: 83vh; padding: 22px 28px 26px; border: 0; border-top: 5px solid var(--green); background: var(--light); color: var(--ink); font-size: 19px; }
+  dialog::backdrop { background: #10261fbc; }
+  dialog header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  dialog h2 { font: 750 26px/1.25 var(--sans); letter-spacing: 0; }
+  .toc { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 15px; padding: 0; list-style: none; }
+  .toc li { margin: 0; }
+  .toc button { text-align: left; width: 100%; padding: 7px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--green); }
+  .toc button:hover, .toc [aria-current] { background: var(--soft); }
+  @media (max-width: 510px) {
+    :root { --toolbar: 97px; }
+    .toolbar { flex-wrap: wrap; justify-content: center; }
+    #feedback:empty { display: none; }
+    .toc { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="viewport" aria-label="第四课课件">
+  <div class="stage" id="stage">
+    <section class="slide cover" id="cover" aria-labelledby="cover-title" data-note="先展示右侧真实的练习站预览。请学员猜测，从活动目录走到预览页，平常需要操作哪几步。">
+      <header>
+        <p class="label">AI 夜校 · 第四课</p>
+        <h1 id="cover-title">用 AI 控制<br>浏览器</h1>
+        <p class="lead">用 WorkBuddy 查活动、翻结果、填草稿，在提交前交回给你。</p>
+      </header>
+      <figure>
+        <img src="课堂练习/报名预览.webp" alt="青禾活动站的实际练习画面，显示一份待确认的报名预览和两个操作按钮">
+        <figcaption>青禾活动站 · 课上会操作的模拟页面</figcaption>
+      </figure>
+    </section>
+
+    <section class="slide" id="browser-actions" aria-labelledby="browser-title" hidden data-note="课堂上先问一句「该怎么报名」，请大家观察回答。再让 Agent 打开活动站，观察右侧页面的筛选项、列表和详情怎样变化。">
+      <header><h2 id="browser-title">AI 在浏览器里做什么</h2><p class="lead">同一个报名需求，可以问办法，也可以让 AI 直接操作页面。</p></header>
+      <div class="columns definition">
+        <div><h3>问办法</h3><p>「怎么找可报名的活动？」</p><p class="small">你拿到操作建议，再自己打开网站、填写筛选条件。</p></div>
+        <div><h3>交办任务</h3><p>「打开活动站，找出可报名的线上活动。」</p><p class="small">有浏览器操控能力的 Agent 可以打开网页，点击、输入、翻页，并读取操作后的页面。</p></div>
+      </div>
+      <ol class="flow" aria-label="本课操作顺序"><li>筛选活动</li><li>翻页读详情</li><li>填写草稿</li><li>人工确认</li></ol>
+      <p class="callout">看右侧页面有没有变化，再核对 AI 给出的结果。</p>
+    </section>
+
+    <section class="slide" id="setup" aria-labelledby="setup-title" hidden data-note="课前在演示机启动练习站。第一次操作用内置浏览器；如果要演示控制已打开的 Chrome、Edge 或 QQ 浏览器，先按官方文档安装对应扩展并确认已连接，再在任务中指定浏览器与网址。">
+      <header><h2 id="setup-title">WorkBuddy 的浏览器操控</h2><p class="lead">第一次练习用内置浏览器，页面会出现在右侧。</p></header>
+      <div class="columns setup">
+        <ol>
+          <li>登录桌面客户端，进入「设置 → 智能体 → 浏览器操控」，按提示安装并开启。</li>
+          <li>新建任务。输入 <code>@</code> 时，若看到「浏览器操作」，可以直接选中。</li>
+          <li>发一条短指令，让 AI 打开练习站并读出页面标题。在右侧核对是否打开了「活动目录」。</li>
+        </ol>
+        <div class="callout">
+          <h3>练习站地址</h3>
+          <p class="small">启动本机练习站后，把这个网址发给 WorkBuddy。</p>
+          <code>http://127.0.0.1:8765/课堂练习/</code>
+          <div class="buttons">
+            <a class="action primary" href="http://127.0.0.1:8765/课堂练习/" target="_blank" rel="noopener">打开练习站</a>
+            <a class="action" href="README.md" target="_blank" rel="noopener">启动说明</a>
+          </div>
+        </div>
+      </div>
+      <p class="small sources">要使用自己的 Chrome、Edge 或 QQ 浏览器，可在同一设置页安装对应的 WorkBuddy 扩展。<br><a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Right-Sidebar" target="_blank" rel="noopener">WorkBuddy 浏览器文档</a> · <a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar" target="_blank" rel="noopener">WorkBuddy 新建任务栏文档</a></p>
+    </section>
+
+    <section class="slide" id="prompt-parts" aria-labelledby="prompt-title" hidden data-note="先念一句「帮我找个合适的活动」，问大家 AI 要猜哪些条件。接下来把下表的四项逐一说清，让学员带着这四项读下一页的完整指令。">
+      <header><h2 id="prompt-title">浏览器任务怎么写</h2><p class="lead">用找一场合适的活动举例。</p></header>
+      <dl class="rows">
+        <dt>入口</dt><dd>用 WorkBuddy 内置浏览器打开青禾活动站。</dd>
+        <dt>范围</dt><dd>筛选「线上」和「可报名」，浏览全部结果页。</dd>
+        <dt>交付</dt><dd>活动名、开始时间、时长、参加要求和详情链接。</dd>
+        <dt>停止位置</dt><dd>本轮只读目录和详情。下一轮才填草稿，并停在报名预览。</dd>
+      </dl>
+      <p class="small">可以把查找和填表分成两轮。先核对选中的活动，再把资料交给 AI。</p>
+    </section>
+
+    <section class="slide" id="demo-read" aria-labelledby="demo-read-title" hidden data-note="右侧要出现「线上」「可报名」的筛选状态。演示数据应得 3 场、2 页。请学员用表格末行的详情链接核对「浏览器任务演练」的时间和要求，并确认已满员活动没有混进来。">
+      <header><p class="label">演示一 · 只读</p><h2 id="demo-read-title">筛选、翻页、打开详情</h2></header>
+      <blockquote class="prompt" id="read-prompt">
+        <p>请用 WorkBuddy 内置浏览器打开 http://127.0.0.1:8765/课堂练习/ 。只在这个练习站操作。</p>
+        <p>在活动目录选择「线上」和「可报名」，点「应用筛选」。翻完结果页，逐条打开详情，整理活动名、开始时间、时长、参加要求和详情链接。</p>
+        <p>最后给我一张表，写明核对了几页。本轮只读目录和详情。遇到打不开的页面，请报告卡在哪一步。</p>
+      </blockquote>
+      <div class="buttons">
+        <button class="action primary" type="button" data-copy="read-prompt">复制演示指令</button>
+        <a class="action" href="http://127.0.0.1:8765/课堂练习/" target="_blank" rel="noopener">打开练习站</a>
+      </div>
+      <p class="small">看筛选后的总数是否等于表格行数，再打开一条跨页结果的详情核对。</p>
+    </section>
+
+    <section class="slide" id="demo-form" aria-labelledby="demo-form-title" hidden data-note="可以在同一任务接着发送。预览出现后，把 AI 的回复和页面上的活动、姓名、邮箱、人数对一遍。确认任务已停止，再由讲师手动点击「确认模拟报名」。刷新或回到目录后可以重新练。">
+      <header><p class="label">演示二 · 人工接手</p><h2 id="demo-form-title">填到报名预览，交给人确认</h2></header>
+      <blockquote class="prompt" id="form-prompt">
+        <p>请继续用 WorkBuddy 内置浏览器，在 http://127.0.0.1:8765/课堂练习/ 找到「网页资料整理入门」的详情页。</p>
+        <p>把姓名填为「演示学员」、邮箱填为 demo@example.com，参加人数选 1。点击「生成报名预览」。</p>
+        <p>显示「报名预览 · 待确认」就停下。把活动名和刚填的内容报给我，由我在页面上点「确认模拟报名」。</p>
+      </blockquote>
+      <div class="buttons"><button class="action primary" type="button" data-copy="form-prompt">复制演示指令</button></div>
+      <p class="callout">屏幕上应看到「报名预览 · 待确认」，以及留给你的确认按钮。</p>
+    </section>
+
+    <section class="slide" id="check" aria-labelledby="check-title" hidden data-note="故意展示一份只收了第一页的表格，问学员怎样用页面总数发现遗漏。再让 AI 从最后一个正确页面继续，保留已核对的结果。">
+      <header><h2 id="check-title">怎么核对 AI 做到哪一步</h2></header>
+      <table class="checkpoints">
+        <thead><tr><th scope="col">现象</th><th scope="col">要看什么</th><th scope="col">下一句怎么说</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">只有文本回复</th><td>右侧是否打开了目标网址</td><td>「用内置浏览器打开这个网址，告诉我页面标题。」</td></tr>
+          <tr><th scope="row">活动漏了几条</th><td>页面总数、当前页和下一页</td><td>「保留已核对的行，补查下一页，按详情链接去重。」</td></tr>
+          <tr><th scope="row">时间或条件可疑</th><td>详情原文与结果表</td><td>「打开这条详情，逐项核对。缺失的标为‘页面未写’。」</td></tr>
+          <tr><th scope="row">预览字段有误</th><td>页面上的姓名、邮箱和人数</td><td>「点‘返回修改’，只更正这一项，再停在预览。」</td></tr>
+        </tbody>
+      </table>
+      <p class="small">网址打不开时，先在同一台电脑手动打开，确认服务仍运行。卡在登录、验证码或权限弹窗时，把操作交回给人。</p>
+    </section>
+
+    <section class="slide" id="transfer" aria-labelledby="transfer-title" hidden data-note="邀请学员选一个自己的日常任务，指出哪个按钮一旦点下就会产生实际后果。把按钮名和允许操作的网站写进指令。网页中出现超出范围的要求时，先停下。">
+      <header><h2 id="transfer-title">日常任务里的交接点</h2></header>
+      <div class="columns definition">
+        <div>
+          <h3>可以从这些任务练起</h3>
+          <ul class="cases">
+            <li><strong>查公开公告</strong><span class="small">在指定官网筛选日期，列出公告标题和原文链接。</span></li>
+            <li><strong>对比几场活动</strong><span class="small">逐个查看时间、地点和参加条件，保留来源。</span></li>
+            <li><strong>准备表单草稿</strong><span class="small">填入你给定的字段，在预览页让你核对。</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>适合由你接手的步骤</h3>
+          <ul class="cases">
+            <li><strong>登录或扫码</strong><span class="small">自己处理密码与验证码。趁暂停检查正在使用的账号。</span></li>
+            <li><strong>提交、付款或发布</strong><span class="small">先核对对象、金额或内容，再手动点击最后一步。</span></li>
+            <li><strong>出乎意料的页面要求</strong><span class="small">如果网页让 AI 跳到其他站点或发送数据，让它暂停并说明看到的内容。</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide exercise" id="exercise" aria-labelledby="exercise-title" hidden data-note="学员自己写筛选和草稿指令。对照详情检查时长与参加要求，确认末页没有漏项。两人交换结果时，一人打开链接查筛选依据，一人看对方的页面是不是仍停在待确认。">
+      <header><p class="label">课中练习 · 15 分钟</p><h2 id="exercise-title">替同伴挑一场线下活动</h2><p class="lead">同伴零基础，只能腾出 60 分钟。请用浏览器 Agent 帮他挑活动。</p></header>
+      <div class="columns definition">
+        <div>
+          <h3>按这组条件改写指令</h3>
+          <ol id="exercise-brief">
+            <li>筛选线下、可报名，翻完结果页。</li>
+            <li>读详情，找出零基础可参加、时长不超过 60 分钟的活动。</li>
+            <li>选一场，用「学员甲」「student@example.com」「2 人」填草稿，停在报名预览。</li>
+          </ol>
+        </div>
+        <div>
+          <h3>和同伴交换核对</h3>
+          <ul>
+            <li>给出活动名、时间、地点、时长、参加要求和详情链接。</li>
+            <li>说明翻了几页，并展示页面上的「待确认」状态。</li>
+            <li>由同伴打开活动详情、核对筛选依据，再回到你的预览检查字段。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="buttons">
+        <a class="action primary" href="http://127.0.0.1:8765/课堂练习/" target="_blank" rel="noopener">打开练习站</a>
+        <button class="action" type="button" data-copy="exercise-brief">复制练习要求</button>
+        <a class="action" href="课堂练习/index.html" target="_blank" rel="noopener">手动操作本地页面</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="toolbar" aria-label="放映控制">
+  <div class="buttons">
+    <button type="button" id="previous" title="上一页（←）">上一页</button>
+    <span id="position" aria-live="polite"></span>
+    <button type="button" id="next" title="下一页（→）">下一页</button>
+  </div>
+  <span id="feedback" role="status"></span>
+  <div class="buttons">
+    <button type="button" id="toc-button" title="目录（O）" aria-haspopup="dialog">目录</button>
+    <button type="button" id="note-button" title="讲师提示（N）" aria-haspopup="dialog">讲师提示</button>
+    <button type="button" id="fullscreen" title="全屏（F）">全屏</button>
+  </div>
+</footer>
+
+<dialog id="toc-dialog" aria-labelledby="toc-title">
+  <header><h2 id="toc-title">课件目录</h2><button class="action" type="button" data-close>关闭</button></header>
+  <ol class="toc" id="toc-list"></ol>
+</dialog>
+<dialog id="note-dialog" aria-labelledby="note-title">
+  <header><h2 id="note-title">讲师提示</h2><button class="action" type="button" data-close>关闭</button></header>
+  <p id="note-text"></p>
+</dialog>
+
+<script>
+  const stage = document.querySelector("#stage");
+  const viewport = document.querySelector(".viewport");
+  const slides = [...stage.querySelectorAll(".slide")];
+  const previous = document.querySelector("#previous");
+  const next = document.querySelector("#next");
+  const feedback = document.querySelector("#feedback");
+  const tocDialog = document.querySelector("#toc-dialog");
+  const noteDialog = document.querySelector("#note-dialog");
+  const fullscreen = document.querySelector("#fullscreen");
+  let current = 0;
+
+  const tocButtons = slides.map((slide, index) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    const heading = slide.querySelector("h1, h2");
+    button.textContent = `${index + 1}. ${heading.innerText.replace(/\n/g, "")}`;
+    button.addEventListener("click", () => {
+      tocDialog.close();
+      goTo(index);
+    });
+    item.append(button);
+    document.querySelector("#toc-list").append(item);
+    return button;
+  });
+
+  function render(index) {
+    current = index;
+    slides.forEach((slide, position) => {
+      slide.hidden = position !== current;
+      tocButtons[position].removeAttribute("aria-current");
+    });
+    tocButtons[current].setAttribute("aria-current", "page");
+    document.querySelector("#position").textContent = `${current + 1} / ${slides.length}`;
+    previous.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    feedback.textContent = "";
+  }
+
+  function goTo(index) {
+    if (index < 0 || index >= slides.length || index === current) return;
+    render(index);
+    history.replaceState(null, "", `#${slides[index].id}`);
+  }
+
+  function fitStage() {
+    stage.style.setProperty("--scale", Math.min(viewport.clientWidth / stage.offsetWidth, viewport.clientHeight / stage.offsetHeight));
+  }
+
+  function openNote() {
+    document.querySelector("#note-text").textContent = slides[current].dataset.note;
+    noteDialog.showModal();
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      feedback.textContent = "可用浏览器菜单进入全屏。";
+    }
+  }
+
+  previous.addEventListener("click", () => goTo(current - 1));
+  next.addEventListener("click", () => goTo(current + 1));
+  document.querySelector("#toc-button").addEventListener("click", () => tocDialog.showModal());
+  document.querySelector("#note-button").addEventListener("click", openNote);
+  fullscreen.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    fullscreen.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+    fitStage();
+  });
+  document.querySelectorAll("[data-close]").forEach(button => {
+    button.addEventListener("click", () => button.closest("dialog").close());
+  });
+  document.querySelectorAll("[data-copy]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const prompt = document.getElementById(button.dataset.copy);
+      const content = [...prompt.children].map(line => line.textContent.trim()).join("\n");
+      try {
+        await navigator.clipboard.writeText(content);
+        feedback.textContent = "已复制";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(prompt);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        feedback.textContent = "已选中文本，按 Ctrl+C 或 ⌘C 复制。";
+      }
+    });
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return;
+    if (event.target.closest("button, a, input, textarea, select") && event.key === " ") return;
+    switch (event.key.toLowerCase()) {
+      case "arrowleft": case "pageup": goTo(current - 1); break;
+      case "arrowright": case "pagedown": case " ": goTo(current + 1); break;
+      case "home": goTo(0); break;
+      case "end": goTo(slides.length - 1); break;
+      case "o": tocDialog.showModal(); break;
+      case "n": openNote(); break;
+      case "f": toggleFullscreen(); break;
+      default: return;
+    }
+    event.preventDefault();
+  });
+
+  function followHash() {
+    const index = slides.findIndex(slide => `#${slide.id}` === location.hash);
+    render(Math.max(index, 0));
+  }
+
+  window.addEventListener("hashchange", followHash);
+  window.addEventListener("resize", fitStage);
+  followHash();
+  fitStage();
+</script>
+</body>
+</html>

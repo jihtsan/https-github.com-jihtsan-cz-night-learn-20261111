@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>青禾活动站 · 浏览器操控练习</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #202f2b;
+    --muted: #4c5e54;
+    --paper: #f5f3ea;
+    --surface: #fffef8;
+    --green: #285949;
+    --line: #c6cec3;
+    --font: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.65 var(--font); }
+  h1, h2, p, dl { margin: 0; }
+  h1, h2 { line-height: 1.25; }
+  h1 { font-size: clamp(32px, 5vw, 55px); letter-spacing: -.045em; }
+  h2 { font-size: 24px; }
+  a { color: var(--green); text-underline-offset: .25em; }
+  input, select, button { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #9b4c22; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(920px, calc(100% - 40px)); margin-inline: auto; }
+  .mast { background: #153b30; color: #fafff1; }
+  .mast .wrap { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding-block: 17px; }
+  .brand { color: inherit; font-size: 20px; font-weight: 750; text-decoration: none; }
+  .mast span { color: #d5e8db; font-size: 14px; }
+  main { padding-block: 42px 56px; }
+  .intro { margin-block: 12px 27px; color: var(--muted); }
+  .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 18px; background: #e6ede1; border: 1px solid var(--line); }
+  label { display: block; font-weight: 650; }
+  label > :is(input, select) { display: block; width: 100%; margin-top: 4px; }
+  input, select { padding: 8px 12px; border: 1px solid #87998e; background: var(--surface); color: var(--ink); border-radius: 4px; }
+  select { min-width: 150px; }
+  .button { display: inline-block; padding: 8px 15px; border: 1px solid var(--green); border-radius: 4px; background: var(--green); color: white; font-weight: 650; text-decoration: none; }
+  .button:hover { background: #184536; }
+  .secondary { background: transparent; color: var(--green); }
+  .secondary:hover { background: #e6ede1; }
+  .button:disabled { opacity: .44; cursor: default; }
+  .result { margin-block: 16px 8px; color: var(--muted); }
+  .catalog { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .catalog li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .catalog h2 { font-size: 21px; }
+  .meta { margin-top: 5px; color: var(--muted); }
+  .status { color: var(--green); font-weight: 750; }
+  .pagination, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .pagination { margin-top: 18px; }
+  .back { display: inline-block; margin-bottom: 18px; }
+  .facts, .summary { display: grid; gap: 10px; padding: 17px 0; margin-block: 17px 23px; border-block: 1px solid var(--line); }
+  .facts div, .summary div { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 10px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .panel { padding: 22px; margin-top: 23px; background: var(--surface); border: 1px solid var(--line); }
+  .panel h2 + p, .panel p + form { margin-top: 12px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 17px; }
+  .focus-target:focus { outline-offset: 6px; }
+  @media (max-width: 580px) {
+    .wrap { width: calc(100% - 28px); }
+    main { padding-top: 27px; }
+    .fields, .catalog li { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap"><a class="brand" href="#events">青禾活动站</a><span>课堂模拟 · 表单仅在当前页演练</span></div>
+</header>
+<main class="wrap">
+  <section id="events" aria-labelledby="list-title">
+    <h1 id="list-title" tabindex="-1">活动目录</h1>
+    <p class="intro">按活动形式和报名状态筛选，打开详情查看时间、时长和参加要求。</p>
+    <form class="filters" id="filters">
+      <label>活动形式
+        <select name="format"><option value="">全部形式</option><option>线上</option><option>线下</option></select>
+      </label>
+      <label>报名状态
+        <select name="status"><option value="">全部状态</option><option>可报名</option><option>已满员</option><option>已截止</option></select>
+      </label>
+      <button type="submit" class="button">应用筛选</button>
+    </form>
+    <p class="result" id="result" role="status"></p>
+    <ul class="catalog" id="catalog"></ul>
+    <nav class="pagination" aria-label="活动结果分页" hidden>
+      <button type="button" class="button secondary" id="previous">上一页</button>
+      <span id="page-number"></span>
+      <button type="button" class="button secondary" id="next">下一页</button>
+    </nav>
+    <noscript><p>请启用浏览器的 JavaScript 后重新打开练习站。</p></noscript>
+  </section>
+  <section id="detail" aria-label="活动详情" hidden></section>
+</main>
+<script>
+  const events = [
+    { id: "web-notes", title: "网页资料整理入门", format: "线上", status: "可报名", time: "12 月 6 日 19:30",
+      duration: 45, place: "视频会议", requirement: "零基础可参加", description: "把一份网页资料整理成带原文出处的笔记。" },
+    { id: "spreadsheets", title: "AI 表格助手工作坊", format: "线下", status: "可报名", time: "12 月 8 日 19:00",
+      duration: 90, place: "青禾教室 A", requirement: "自带电脑，能使用基础表格功能", description: "用一份演练表格做筛选和汇总。" },
+    { id: "research", title: "网页调研与来源核对", format: "线上", status: "已满员", time: "12 月 9 日 19:30",
+      duration: 60, place: "视频会议", requirement: "零基础可参加", description: "为同一条说法查找原始出处。" },
+    { id: "weekly", title: "用 AI 做周报", format: "线上", status: "可报名", time: "12 月 10 日 20:00",
+      duration: 60, place: "视频会议", requirement: "零基础可参加", description: "从打散的记录里整理进度和待办。" },
+    { id: "prompt-clinic", title: "提示词门诊", format: "线下", status: "已满员", time: "12 月 11 日 19:00",
+      duration: 45, place: "青禾教室 A", requirement: "零基础可参加", description: "用同一任务比较两版提示词的结果。" },
+    { id: "browser-lab", title: "浏览器任务演练", format: "线上", status: "可报名", time: "12 月 12 日 20:00",
+      duration: 75, place: "视频会议", requirement: "需有浏览器操控练习经验", description: "在沙盒网页中练习分步操作和交接。" },
+    { id: "docs", title: "文档协作基础", format: "线下", status: "可报名", time: "12 月 13 日 14:30",
+      duration: 75, place: "青禾教室 B", requirement: "零基础可参加", description: "从同一份草稿练习评论和修订。" },
+    { id: "intro-qa", title: "AI 入门答疑", format: "线下", status: "可报名", time: "12 月 14 日 10:00",
+      duration: 50, place: "青禾教室 A", requirement: "零基础可参加", description: "带一个手头的小任务来现场讨论。" },
+    { id: "recap", title: "网页信息整理复盘", format: "线上", status: "已截止", time: "12 月 5 日 19:30",
+      duration: 30, place: "视频会议", requirement: "零基础可参加", description: "互相核对信息来源与整理结果。" }
+  ];
+
+  const pageSize = 2;
+  const list = document.querySelector("#events");
+  const detail = document.querySelector("#detail");
+  const filters = document.querySelector("#filters");
+  const catalog = document.querySelector("#catalog");
+  const pagination = document.querySelector(".pagination");
+  const previous = document.querySelector("#previous");
+  const next = document.querySelector("#next");
+  let visibleEvents = events;
+  let page = 1;
+  let lastEventId;
+
+  function renderList() {
+    const count = visibleEvents.length;
+    const totalPages = Math.ceil(count / pageSize);
+    const start = (page - 1) * pageSize;
+    document.querySelector("#result").textContent = count
+      ? `共 ${count} 场活动，正在显示第 ${page} 页`
+      : "暂无符合条件的活动，请调整筛选。";
+    // Listing markup uses the fixed exercise data only.
+    catalog.innerHTML = visibleEvents.slice(start, start + pageSize).map(event => `
+      <li>
+        <div><h2>${event.title}</h2><p class="meta">${event.format} · <span class="status">${event.status}</span></p></div>
+        <a data-event="${event.id}" href="#event-${event.id}" aria-label="查看详情 · ${event.title}">查看详情</a>
+      </li>`).join("");
+    pagination.hidden = totalPages <= 1;
+    document.querySelector("#page-number").textContent = `第 ${page} / ${totalPages} 页`;
+    previous.disabled = page <= 1;
+    next.disabled = page >= totalPages;
+  }
+
+  filters.addEventListener("submit", submit => {
+    submit.preventDefault();
+    const { format, status } = Object.fromEntries(new FormData(filters));
+    visibleEvents = events.filter(event => (!format || event.format === format) && (!status || event.status === status));
+    page = 1;
+    renderList();
+  });
+  previous.addEventListener("click", () => {
+    page -= 1;
+    renderList();
+  });
+  next.addEventListener("click", () => {
+    page += 1;
+    renderList();
+  });
+
+  const signup = `
+    <section class="panel" aria-labelledby="signup-title">
+      <h2 id="signup-title">填写报名草稿</h2>
+      <p>请用虚构姓名和 example.com 邮箱。预览后可以返回修改，或手动确认本页的模拟报名。</p>
+      <form id="signup" autocomplete="off">
+        <div class="fields">
+          <label>姓名<input name="name" required maxlength="30" placeholder="如 学员甲"></label>
+          <label>邮箱<input name="email" type="email" required maxlength="100" pattern="[^@]+@example[.]com" title="请使用 example.com 邮箱" placeholder="student@example.com"></label>
+          <label>参加人数
+            <select name="seats"><option>1</option><option>2</option><option>3</option></select>
+          </label>
+        </div>
+        <button class="button" type="submit">生成报名预览</button>
+      </form>
+    </section>
+    <section class="panel" id="preview" aria-labelledby="preview-title" hidden>
+      <h2 class="focus-target" id="preview-title" tabindex="-1">报名预览 · 待确认</h2>
+      <dl class="summary">
+        <div><dt>活动</dt><dd id="preview-event"></dd></div>
+        <div><dt>姓名</dt><dd id="preview-name"></dd></div>
+        <div><dt>邮箱</dt><dd id="preview-email"></dd></div>
+        <div><dt>参加人数</dt><dd id="preview-seats"></dd></div>
+      </dl>
+      <div class="actions">
+        <button class="button secondary" type="button" id="edit">返回修改</button>
+        <button class="button" type="button" id="confirm">确认模拟报名</button>
+      </div>
+    </section>
+    <section class="panel" id="receipt" aria-labelledby="receipt-title" hidden>
+      <h2 class="focus-target" id="receipt-title" tabindex="-1">模拟报名完成</h2>
+      <p>这是本页演练结果。练习站没有接收报名的后台，刷新即可清除状态。</p>
+    </section>`;
+
+  function renderDetail(event) {
+    detail.innerHTML = `
+      <a class="back" href="#events">← 返回活动目录</a>
+      <h1 class="focus-target" id="detail-title" tabindex="-1">${event.title}</h1>
+      <dl class="facts">
+        <div><dt>活动形式</dt><dd>${event.format}</dd></div>
+        <div><dt>报名状态</dt><dd class="status">${event.status}</dd></div>
+        <div><dt>开始时间</dt><dd>2026 年 ${event.time}</dd></div>
+        <div><dt>活动时长</dt><dd>${event.duration} 分钟</dd></div>
+        <div><dt>地点</dt><dd>${event.place}</dd></div>
+        <div><dt>参加要求</dt><dd>${event.requirement}</dd></div>
+      </dl>
+      <p>${event.description}</p>
+      ${event.status === "可报名" ? signup : "<p class='panel'>本场活动当前无法报名。</p>"}`;
+    if (event.status !== "可报名") return;
+
+    const form = detail.querySelector("#signup");
+    const formPanel = form.closest("section");
+    const preview = detail.querySelector("#preview");
+    const receipt = detail.querySelector("#receipt");
+    form.addEventListener("submit", submit => {
+      submit.preventDefault();
+      const name = form.elements.namedItem("name");
+      if (!name.value.trim()) {
+        name.setCustomValidity("请输入虚构姓名。");
+        name.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      detail.querySelector("#preview-event").textContent = event.title;
+      detail.querySelector("#preview-name").textContent = name.value.trim();
+      detail.querySelector("#preview-email").textContent = data.get("email");
+      detail.querySelector("#preview-seats").textContent = data.get("seats");
+      formPanel.hidden = true;
+      preview.hidden = false;
+      detail.querySelector("#preview-title").focus();
+    });
+    form.elements.namedItem("name").addEventListener("input", input => input.target.setCustomValidity(""));
+    detail.querySelector("#edit").addEventListener("click", () => {
+      preview.hidden = true;
+      formPanel.hidden = false;
+      form.elements.namedItem("name").focus();
+    });
+    detail.querySelector("#confirm").addEventListener("click", () => {
+      preview.hidden = true;
+      receipt.hidden = false;
+      form.reset();
+      detail.querySelector("#receipt-title").focus();
+    });
+  }
+
+  function showRoute(moveFocus) {
+    const event = events.find(item => location.hash === `#event-${item.id}`);
+    list.hidden = Boolean(event);
+    detail.hidden = !event;
+    if (event) {
+      lastEventId = event.id;
+      renderDetail(event);
+      document.title = `${event.title} · 青禾活动站`;
+      window.scrollTo(0, 0);
+      if (moveFocus) detail.querySelector("#detail-title").focus();
+    } else {
+      detail.replaceChildren();
+      document.title = "青禾活动站 · 浏览器操控练习";
+      if (moveFocus) {
+        const lastLink = catalog.querySelector(`[data-event="${lastEventId}"]`);
+        (lastLink || document.querySelector("#list-title")).focus();
+      }
+    }
+  }
+
+  window.addEventListener("hashchange", () => showRoute(true));
+  renderList();
+  showRoute(false);
+</script>
+</body>
+</html>
