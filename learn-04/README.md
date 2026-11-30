@@ -31,6 +31,8 @@
 - **填资料。** 再用另一条指令填写「网页资料整理入门」的虚构报名资料，停在「报名预览 · 待确认」。对照姓名、邮箱和人数，讲师可手动点一次「确认模拟报名」。确认只在本页演练，刷新会清除状态。
 - 浏览器操作能涉及点击、输入、滚动和切换页面。实际使用时，先说清网址、允许的动作、要交付的结果和停止位置。正式提交、付款或需要登录验证时，由人接手。
 
+**另一个工具示例 · DeepSeek Harness。** 按社区项目的文档搭配 dsh Browser Control，启动 DSH，在 Chrome 扩展侧栏确认已连接。用课件的 DSH 指令打开同一个活动目录，点击「网页资料整理入门」的详情，核对开始时间和参加要求。 [DeepSeek Harness 项目](https://github.com/deepseek-ai/deepseek-harness) · [社区扩展安装与连接](https://github.com/omdsh-dev/dsh-browser/blob/main/README.zh.md)
+
 ## 二 · 写一个 Chrome 数据导出插件（约 20 分钟）
 
 1. 从空文件夹开始，把课件的「编写插件」指令交给写代码的 AI，完成 `manifest.json` 和 `content.js`。也可直接加载本仓库中的 `learn-04/export-activities-extension` 作参考。
