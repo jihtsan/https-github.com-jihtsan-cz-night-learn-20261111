@@ -55,9 +55,6 @@
   .columns h3 { margin-bottom: 12px; }
   .definition > div { border-top: 2px solid var(--green); padding-top: 20px; }
   .definition p + p { margin-top: 12px; }
-  .flow { margin-top: 11px; display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; padding: 0; gap: 18px; }
-  .flow li { position: relative; margin: 0; padding: 15px 8px 15px 0; border-top: 1px solid var(--line); font-weight: 700; }
-  .flow li:not(:last-child)::after { position: absolute; right: 16px; content: "→"; color: var(--gold); }
   .callout { padding: 17px 22px; background: var(--soft); border-left: 5px solid var(--green); }
   .callout h3 { margin-bottom: 8px; }
   .setup { grid-template-columns: 1.12fr .88fr; align-items: start; }
@@ -203,14 +200,14 @@
       <p class="small">课上先对小样本。需要验跨页时，再换一组超过 10 条的筛选。</p>
     </section>
 
-    <section class="slide" id="extension-design" aria-labelledby="extension-design-title" hidden data-note="课堂先让学员自己核对一个课程，然后问：如果每天都用同样三条规则，哪些动作适合写成程序？进阶可提另一模拟班级的 1,000 条批量导入，留在课后设计。">
-      <header><p class="label">三 · 为什么写插件</p><h2 id="extension-design-title">每天都要对账时，什么可以复用</h2></header>
+    <section class="slide" id="extension-design" aria-labelledby="extension-design-title" hidden data-note="先问学员能否事先说清输入、步骤和验收标准。用「看看最近七天的 PPT 学习情况」举例，让大家指出 PPT 可能是课程标签或学员偏好。口径明确后，现场指出插件的翻页与对账规则。若每天的日期规则和筛选条件也已固定，这一步同样可以写进脚本。">
+      <header><p class="label">三 · 为什么写插件</p><h2 id="extension-design-title">哪一步交给 AI，哪一步交给脚本</h2></header>
       <div class="columns definition">
-        <div><h3>网页已有导出</h3><p>AI 可以按本次要求填日期、切换视图、点导出。适合临时取数。</p></div>
-        <div><h3>反复做同一组核对</h3><p>插件把翻页、检查重复编号、按课程求和写成固定步骤。核对通过就生成报告，有差异就报出原因。</p></div>
+        <div><h3>需要理解意思，用 AI</h3><p>把口述整理成表单字段，或把自然语言要求转成网页筛选条件。遇到口径不清，先向人确认。</p></div>
+        <div><h3>规则已经明确，用脚本</h3><p>按固定规则翻页、查重、按课程求和。每次都能用同样的标准验证，也适合批量跑。</p></div>
       </div>
-      <ol class="flow" aria-label="核对插件工作流程"><li>读完明细分页</li><li>按课程对账</li><li>下载核对表</li></ol>
-      <p class="callout">AI 负责选范围和发起任务。逐行计数和求和由本地程序完成。</p>
+      <p class="callout">「看看近七天的 PPT 学习情况。」AI 先确认 PPT 指课程标签还是学员偏好，再设置筛选。插件里的脚本负责翻页、核对并生成报告。</p>
+      <p class="small">先问自己，这一步的输入、执行规则和验收标准能提前写清楚吗？</p>
     </section>
 
     <section class="slide" id="extension-build" aria-labelledby="extension-build-title" hidden data-note="把提示词交给写代码的 AI，演示它从地址、按钮和输出约定生成文件。时间不足时直接打开参考源码，只看路径限定、翻页循环、比对和下载。">
