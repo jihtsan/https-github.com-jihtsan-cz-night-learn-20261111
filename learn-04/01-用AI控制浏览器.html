@@ -64,6 +64,10 @@
   .rows dt, .rows dd { margin: 0; padding: 15px 0; border-bottom: 1px solid var(--line); }
   .rows dt { font-weight: 750; }
   .rows > :nth-child(-n+2) { border-top: 2px solid var(--green); }
+  .agent-loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; padding: 0; gap: 24px; }
+  .agent-loop li { position: relative; margin: 0; border-top: 2px solid var(--green); padding: 17px 23px 0 0; }
+  .agent-loop li:not(:last-child)::after { content: "→"; color: var(--gold); position: absolute; right: 0; top: 12px; }
+  .agent-loop strong { display: block; margin-bottom: 7px; }
   .prompt { border-left: 5px solid var(--green); background: var(--light); padding: 22px 27px; font-size: 26px; }
   .prompt p + p { margin-top: 10px; }
   .prompt-address { color: var(--muted); font-size: 22px; }
@@ -110,14 +114,15 @@
       </figure>
     </section>
 
-    <section class="slide" id="browser-actions" aria-labelledby="browser-title" hidden data-note="约 60 分钟。工具连接课前完成。用一个简短查询开场，再完整走一次两会话录入和十天导出。定时任务用立即运行验收，插件环节用已准备的参考版本演示。">
+    <section class="slide" id="browser-actions" aria-labelledby="browser-title" hidden data-note="共 60 分钟。用 14 分钟讲工具、标准、操作循环和 Ego Lite。随后走两会话录入、导出和定时。插件现场讲需求和验收，使用课前准备的版本演示。">
       <header><h2 id="browser-title">从手动操作到每日自动导出</h2></header>
       <dl class="rows">
-        <dt>浏览器操作与录入</dt><dd>20 分钟 · 先查并总结学习情况，再用两轮会话生成 CSV 和录入。</dd>
-        <dt>按日期导出</dt><dd>8 分钟 · 用网页现有功能导出 11 月月末十天的学习明细。</dd>
-        <dt>第一次定时任务</dt><dd>10 分钟 · 每天让 AI 导出前两个自然日的数据。</dd>
-        <dt>编写 Chrome 插件</dt><dd>17 分钟 · 固化导入、日期和按工具分表的规则，手动验证。</dd>
-        <dt>布置作业</dt><dd>5 分钟 · 让 AI 调用插件并设为每日任务。</dd>
+        <dt>技术背景与示例</dt><dd>14 分钟 · 协议、Agent 操作循环和 Ego Lite 短演示。</dd>
+        <dt>查询与录入</dt><dd>17 分钟 · 先查询，再用两轮会话生成 CSV 和录入。</dd>
+        <dt>按日期导出</dt><dd>7 分钟 · 用网页功能导出 11 月月末十天的明细。</dd>
+        <dt>第一次定时任务</dt><dd>7 分钟 · 让 AI 直接导出前两个自然日的数据。</dd>
+        <dt>编写插件</dt><dd>11 分钟 · 讲清需求，手动验收导入、日期和分表。</dd>
+        <dt>布置作业</dt><dd>4 分钟 · 让 AI 调用插件并设为每日任务。</dd>
       </dl>
     </section>
 
@@ -150,6 +155,62 @@
         <a class="action" href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar" target="_blank" rel="noopener">WorkBuddy 浏览器操作入口</a>
         <a class="action" href="README.md" target="_blank" rel="noopener">讲师准备</a>
       </div>
+    </section>
+
+    <section class="slide" id="browser-standards" aria-labelledby="browser-standards-title" hidden data-note="用两分钟讲名词的层次。WebDriver 2018 版是 W3C 推荐标准，WebDriver 2 当前是工作草案。BiDi 是双向协议草案，支持订阅浏览器事件，具体事件支持看浏览器版本。Chrome DevTools 用 CDP。Playwright 是自动化工具，MCP 可以把工具暴露给模型。">
+      <header><p class="label">技术背景</p><h2 id="browser-standards-title">浏览器怎样接收外部指令</h2></header>
+      <dl class="rows">
+        <dt>WebDriver</dt><dd>W3C 浏览器远程控制规范。程序能发命令打开页面、定位元素和点击。</dd>
+        <dt>WebDriver BiDi</dt><dd>W3C 双向协议工作草案。程序还能订阅浏览器事件，例如页面加载或下载开始。</dd>
+        <dt>CDP</dt><dd>Chrome DevTools Protocol。Chromium 的调试与控制通道，用来检查页面、监听事件、截图等。</dd>
+      </dl>
+      <p class="callout">Playwright 给程序提供浏览器自动化接口。MCP 则是 Agent 接入工具的一种方式，浏览器操作可以作为其中的工具。</p>
+      <p class="small"><a href="浏览器自动化与EgoLite-资料.md" target="_blank" rel="noopener">标准与工具的原始资料</a></p>
+    </section>
+
+    <section class="slide" id="browser-evolution" aria-labelledby="browser-evolution-title" hidden data-note="这三层能力可以一起用。用观察台讲固定脚本、页面状态和 Agent。控件语义清楚时可按角色和名字定位。图形或模糊控件可以看截图。传统自动化已经可以读事件和页面结构，Agent 的新增能力是根据目标和观察改变下一步。">
+      <header><p class="label">技术背景</p><h2 id="browser-evolution-title">从固定步骤到按页面状态行动</h2></header>
+      <dl class="rows">
+        <dt>写好步骤</dt><dd>脚本写明打开哪一页、点哪个按钮、检查哪个结果。流程稳定就能重复跑。</dd>
+        <dt>读页面状态</dt><dd>可从事件知道页面何时加载，也可用「页签 · 课程统计」这样的语义定位。图形界面还可以通过截图观察。</dd>
+        <dt>根据目标行动</dt><dd>把目标交给 Agent。它根据每轮看到的结果选下一步，页面变化时可以重新定位。</dd>
+      </dl>
+      <p class="small">流程探索清楚后，日期计算、翻页和导出仍可以交给脚本。</p>
+    </section>
+
+    <section class="slide" id="agent-browser-loop" aria-labelledby="agent-browser-loop-title" hidden data-note="口头举例：人看见课程统计就直接点。模型要先拿到页面信息，再调用工具点击，并等回执，用新状态确认。遇到加载延迟、弹窗或不同页面会再走一轮。解释真实耗时还受模型、网页和往返次数影响。">
+      <header><p class="label">技术背景</p><h2 id="agent-browser-loop-title">AI 操作网页的一个循环</h2><p class="lead">以「打开观察台，看看课程统计」为例。</p></header>
+      <ol class="agent-loop">
+        <li><strong>接到目标</strong><p>读懂要查课程统计。</p></li>
+        <li><strong>观察网页</strong><p>从快照或截图找到页签。</p></li>
+        <li><strong>选择并执行</strong><p>让浏览器工具点击「课程统计」。</p></li>
+        <li><strong>核验结果</strong><p>确认已切换，再读取统计。</p></li>
+      </ol>
+      <p class="callout">页面变了就重新观察。模型判断、工具往返和页面加载都花时间，单次简单点击往往由人直接做更快。</p>
+    </section>
+
+    <section class="slide" id="ego-lite" aria-labelledby="ego-lite-title" hidden data-note="Ego Lite 是基于 Chromium 的浏览器，ego-browser 是 Agent 连接它的工具。任务空间可有独立标签页，支持人机交接。可按实际配置沿用授权的浏览器会话。网站读到的内容可能交给所用模型，具体以任务配置为准。优势讲机制，不引用未经教室实测的速度比例。">
+      <header><p class="label">技术背景 · Agent First</p><h2 id="ego-lite-title">Ego Lite 怎样为 Agent 设计</h2></header>
+      <dl class="rows">
+        <dt>独立任务空间</dt><dd>Agent 在任务空间（Space）操作标签页。人可以看到进度，需要时接手。</dd>
+        <dt>语义快照</dt><dd>浏览器把按钮、页签的名称和状态交给 Agent。也能截图、填写表单和下载文件。</dd>
+        <dt>可沿用浏览会话</dt><dd>连接后可按配置沿用已授权的登录状态，减少重新进站的操作。</dd>
+      </dl>
+      <p class="callout">Agent 可用 <code>ego-browser</code> 调用。用控件名称定位，可以少传整页截图。快慢取决于网页、任务和模型。</p>
+      <p class="small"><a href="https://lite.ego.app/" target="_blank" rel="noopener">Ego Lite 官网</a> · <a href="https://lite.ego.app/document/en/docs/quick-start" target="_blank" rel="noopener">项目快速开始</a></p>
+    </section>
+
+    <section class="slide" id="ego-demo" aria-labelledby="ego-demo-title" hidden data-note="课前用 ego-browser 在演示机试跑。先看语义快照里有 tab 和名称「课程统计」，再点击并确认页签已选中。现场读第一行课程和记录数，数据会随站点变化。用 2 分钟完成这个只读演示。">
+      <header><p class="label">技术背景 · Ego Lite 演示</p><h2 id="ego-demo-title">看 Agent 找到「课程统计」</h2></header>
+      <blockquote class="prompt" id="ego-demo-prompt">
+        <p class="prompt-address"><a href="http://127.0.0.1:8765/index.html" target="_blank" rel="noopener">http://127.0.0.1:8765/index.html</a> {{替换老师给的地址}}</p>
+        <p>请用 Ego Lite 打开学习观察台，切到「课程统计」，告诉我第一行的课程名和学习记录数。</p>
+      </blockquote>
+      <div class="buttons"><button class="action primary" type="button" data-copy="ego-demo-prompt">复制 Ego Lite 演示指令</button></div>
+      <dl class="rows">
+        <dt>观察</dt><dd>快照里能看到 <code>tab</code> 和名称「课程统计」。</dd>
+        <dt>核验</dt><dd>点击后，看页签是否选中，再读第一行，把答案和网页对上。</dd>
+      </dl>
     </section>
 
     <section class="slide" id="demo-read" aria-labelledby="demo-read-title" hidden data-note="这是一个普通查询。让学员看 AI 在浏览器里选择日期、查看记录，再用自然语言交回要点。需要生成文件时，从下一页开始走两会话流程。">
