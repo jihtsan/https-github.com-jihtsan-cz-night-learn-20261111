@@ -60,7 +60,6 @@
   .setup { grid-template-columns: 1.12fr .88fr; align-items: start; }
   .setup .callout { display: grid; justify-items: start; gap: 12px; }
   .setup code { font-size: 19px; overflow-wrap: anywhere; }
-  .sources { margin-top: auto; }
   .rows { display: grid; grid-template-columns: 220px minmax(0, 1fr); font-size: 27px; }
   .rows dt, .rows dd { margin: 0; padding: 15px 0; border-bottom: 1px solid var(--line); }
   .rows dt { font-weight: 750; }
@@ -72,11 +71,6 @@
   .action:hover { background: var(--soft); }
   .action.primary { background: var(--green); color: white; border-color: var(--green); }
   .action.primary:hover { background: #174436; }
-  .form-demo { grid-template-columns: 1.12fr .88fr; align-items: center; }
-  .form-demo img { display: block; width: auto; max-width: 100%; max-height: 360px; border: 1px solid var(--line); }
-  .form-demo figcaption { margin-top: 9px; }
-  .exercise .columns { align-items: start; }
-  .exercise .columns h3 { margin-top: 20px; }
   .toolbar { position: fixed; inset: auto 0 0; min-height: var(--toolbar); display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 14px; color: white; background: #10261f; font-size: 15px; }
   .toolbar .buttons { flex-wrap: nowrap; gap: 8px; }
   .toolbar button { min-height: 37px; padding: 4px 9px; border: 1px solid #81988c; border-radius: 4px; background: transparent; color: white; white-space: nowrap; }
@@ -103,34 +97,33 @@
 <body>
 <main class="viewport" aria-label="第四课课件">
   <div class="stage" id="stage">
-    <section class="slide cover" id="cover" aria-labelledby="cover-title" data-note="开场就指向「新增学习记录」。告诉学员今天会先看 AI 操作网页，最后让它在指定时间调用自己写的插件。">
+    <section class="slide cover" id="cover" aria-labelledby="cover-title" data-note="用实际的 AI 夜校学习观察台开场。讲师发出本场演示网址，先展示页面新增和导出入口。练习中的学员记录都是虚构的。">
       <header>
         <p class="label">AI 夜校 · 第四课</p>
         <h1 id="cover-title">用 AI 控制<br>浏览器</h1>
-        <p class="lead">在学习观察台填一次报表、导出两张表，再把反复对账做成插件。</p>
+        <p class="lead">在学习观察台导入五条记录，导出学习情况，再把每天重复的操作做成插件。</p>
       </header>
       <figure>
-        <img src="学习观察台/观察台.webp" alt="AI 夜校学习观察台，包含新增学习记录、学习数据统计和课程视图">
-        <figcaption>本节课的操作页面 · AI 夜校学习观察台</figcaption>
+        <img src="学习观察台/观察台.webp" alt="AI 夜校学习观察台，有新增学习记录、课程统计和导出按钮">
+        <figcaption>课堂练习 · AI 夜校学习观察台</figcaption>
       </figure>
     </section>
 
-    <section class="slide" id="browser-actions" aria-labelledby="browser-title" hidden data-note="总计 60 分钟。课前确认站点和 WorkBuddy 已连接。前两段完整演示，写插件时用参考实现做兜底。最后留 5 分钟给学员核对跨页结果。">
-      <header><h2 id="browser-title">从一次填表到定时对账</h2></header>
+    <section class="slide" id="browser-actions" aria-labelledby="browser-title" hidden data-note="约 60 分钟。工具连接课前完成。现场完整走一次两会话导入和十天导出。定时任务用立即运行验收，插件环节用已准备的参考版本演示。">
+      <header><h2 id="browser-title">从手动操作到每日自动导出</h2></header>
       <dl class="rows">
-        <dt>AI 填报表</dt><dd>12 分钟 · 从口述信息填一条记录，预览后由人保存。</dd>
-        <dt>AI 导出</dt><dd>13 分钟 · 同一日期导出明细和统计，按课程对账。</dd>
-        <dt>为什么写插件</dt><dd>6 分钟 · 找出需要经常重复、规则已经固定的动作。</dd>
-        <dt>如何写插件</dt><dd>14 分钟 · 写需求、看两个文件、加载并手动跑通。</dd>
-        <dt>AI 调用插件</dt><dd>10 分钟 · 让 AI 点同一个按钮，再用定时任务调用。</dd>
+        <dt>浏览器操作与录入</dt><dd>20 分钟 · 先生成一份五条记录的 CSV，新会话再用浏览器录入。</dd>
+        <dt>按日期导出</dt><dd>8 分钟 · 用网页现有功能导出 11 月月末十天的学习明细。</dd>
+        <dt>第一次定时任务</dt><dd>10 分钟 · 每天让 AI 导出前两个自然日的数据。</dd>
+        <dt>编写 Chrome 插件</dt><dd>17 分钟 · 固化导入、日期和按工具分表的规则，手动验证。</dd>
+        <dt>布置作业</dt><dd>5 分钟 · 让 AI 调用插件并设为每日任务。</dd>
       </dl>
-      <p class="small">最后 5 分钟做一次跨页练习。</p>
     </section>
 
-    <section class="slide" id="browser-examples" aria-labelledby="browser-examples-title" hidden data-note="WorkBuddy 走完整课堂主线。演示 DSH 时，用讲师发的网址打开观察台，再从 Chrome 侧栏请它切到课程统计并读取第一行。">
-      <header><p class="label">一 · AI 填报表</p><h2 id="browser-examples-title">WorkBuddy 和 DeepSeek Harness</h2></header>
+    <section class="slide" id="browser-examples" aria-labelledby="browser-examples-title" hidden data-note="课堂主线用 WorkBuddy。介绍 DSH 时，用讲师发的网址打开观察台，再从 Chrome 侧栏请它切到课程统计并读取第一行。">
+      <header><p class="label">一 · 浏览器操作与录入</p><h2 id="browser-examples-title">WorkBuddy 和 DeepSeek Harness</h2></header>
       <div class="columns definition">
-        <div><h3>WorkBuddy</h3><p>在客户端浏览器操控设置里连接 Chrome。课堂用它填表、导出和触发插件。</p></div>
+        <div><h3>WorkBuddy</h3><p>连接 Chrome 后，在会话里启用「浏览器操作」，让 AI 填表和导出学习记录。</p></div>
         <div><h3>DeepSeek Harness（DSH）</h3><p>可搭配社区项目 dsh Browser Control，从 Chrome 扩展侧栏操作同一个网页。</p></div>
       </div>
       <div class="buttons">
@@ -139,152 +132,106 @@
       </div>
     </section>
 
-    <section class="slide" id="setup" aria-labelledby="setup-title" hidden data-note="进入 learn-04 文件夹后在 8766 端口启动 HTTP 服务。课前用 Chrome 打开课堂样例，确认工具能操作该标签页。首次找不到按钮时，核对浏览器扩展是否已连接。">
-      <header><p class="label">一 · AI 填报表</p><h2 id="setup-title">连接 Chrome，打开观察台</h2></header>
+    <section class="slide" id="setup" aria-labelledby="setup-title" hidden data-note="课前连接 Chrome。上课打开讲师发的观察台网址，在 WorkBuddy 输入 @ 时选择浏览器操作。先让 AI 打开新增表单，和学员一起看它怎么识别字段。文件由第一轮会话生成，第二轮才保存记录。">
+      <header><p class="label">一 · 浏览器操作与录入</p><h2 id="setup-title">什么是「浏览器操作」</h2></header>
       <div class="columns setup">
-        <ol>
-          <li>从 <code>learn-04</code> 目录启动本机 HTTP 服务。</li>
-          <li>在 WorkBuddy 的「设置 → 智能体 → 浏览器操控」安装 Chrome 扩展。</li>
-          <li>确认 Chrome 里的 WorkBuddy 扩展已连接，再让 AI 从该标签页开始。</li>
-        </ol>
+        <div>
+          <p>AI 连接到浏览器后，可以看网页上的控件和状态，执行点击、填表、选择日期、切换页签和下载。</p>
+          <p class="small">在 WorkBuddy 连接 Chrome 后，输入 <code>@</code> 选择「浏览器操作」，再给它课堂观察台的网址和任务。</p>
+        </div>
         <div class="callout">
-          <h3>课堂样例</h3>
-          <p class="small">样例以 2026 年 11 月 30 日为基准，方便复现指定日期的结果。</p>
-          <div class="buttons">
-            <a class="action primary" href="http://127.0.0.1:8766/学习观察台/index.html?demo=1" target="_blank" rel="noopener">打开课堂样例</a>
-            <a class="action" href="README.md" target="_blank" rel="noopener">启动说明</a>
-          </div>
+          <h3>在观察台看一个动作</h3>
+          <p>让 AI 点「新增学习记录」，看看它找到哪些字段，以及输入后网页怎样变化。</p>
         </div>
       </div>
-      <p class="small"><a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Right-Sidebar" target="_blank" rel="noopener">WorkBuddy 浏览器操控文档</a></p>
-    </section>
-
-    <section class="slide" id="demo-form" aria-labelledby="demo-form-title" hidden data-note="先用同一日期和课程看统计基线。预览阶段不要点击确认。讲师保存后记录新编号，再带同一筛选回课程统计。记录数比基线多 1，浏览总数相同。">
-      <header><p class="label">一 · AI 填报表</p><h2 id="demo-form-title">AI 填到预览，人来确认</h2></header>
-      <div class="columns form-demo">
-        <blockquote class="prompt" id="form-prompt">
-          <p>用已连接的 Chrome 操作学习观察台。新增一条学习记录，昵称「课堂示例甲」，日期 2026-11-28，课程「Excel 报表实战」，工具 WorkBuddy，偏好 Excel，浏览次数 0。</p>
-          <p>心得写「先让 AI 整理报表，再按列核对结果。」点击「预览」后停下，由我核对并确认保存。</p>
-        </blockquote>
-        <figure>
-          <img src="学习观察台/填表预览.webp" alt="预览学习记录，浏览次数为 0，右下角留有确认保存按钮">
-          <figcaption class="small">预览状态 · 浏览次数是 0</figcaption>
-        </figure>
+      <div class="buttons">
+        <a class="action" href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Right-Sidebar" target="_blank" rel="noopener">WorkBuddy 连接浏览器</a>
+        <a class="action" href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar" target="_blank" rel="noopener">WorkBuddy 浏览器操作入口</a>
+        <a class="action" href="README.md" target="_blank" rel="noopener">讲师准备</a>
       </div>
-      <div class="buttons"><button class="action primary" type="button" data-copy="form-prompt">复制填表指令</button></div>
-      <p class="small">保存后找到新编号。对照同一课程，记录数加 1，浏览次数合计保持原值。</p>
     </section>
 
-    <section class="slide" id="demo-read" aria-labelledby="demo-read-title" hidden data-note="先重置筛选，再输起止日期，检查首尾两天都已纳入。前一环节新增的是 11 月 28 日，选 23–24 日可以复用原始对账样例。">
-      <header><p class="label">二 · AI 导出</p><h2 id="demo-read-title">同一日期，导出两张表</h2></header>
+    <section class="slide" id="prepare-csv" aria-labelledby="prepare-csv-title" hidden data-note="先让学员看表单的七项必填字段和下拉选项。第一轮的交付物是一份文件。拿到文件后先数五条，再进新会话。用虚构记录和课程环境，不使用真实学员数据。">
+      <header><p class="label">一 · 会话 1</p><h2 id="prepare-csv-title">照着表单生成五条 CSV</h2></header>
+      <blockquote class="prompt" id="prepare-prompt">
+        <p>打开 [观察台网址]，参考「新增学习记录」表单，随机生成五条虚构学习记录，保存为「学习记录样例-5条.csv」。</p>
+        <p>每条包含学员昵称、学习日期、使用的 AI、偏好主题、学习课程、浏览次数和使用心得。工具、主题、课程使用表单里的选项，浏览次数填非负整数。交付 CSV 文件。</p>
+      </blockquote>
+      <div class="buttons"><button class="action primary" type="button" data-copy="prepare-prompt">复制生成 CSV 指令</button></div>
+      <p class="small">确认有五条数据行，并能用表格工具打开。记录编号在保存时由观察台生成。</p>
+    </section>
+
+    <section class="slide" id="demo-form" aria-labelledby="demo-form-title" hidden data-note="现场明确点击新建会话，再用 @ 选择第一轮的文件，确认输入框出现文件引用。示范启用浏览器操作。逐条执行预览与确认保存，最终在观察台用生成的记录编号核对。">
+      <header><p class="label">一 · 会话 2</p><h2 id="demo-form-title">新建会话，用浏览器录入 CSV</h2></header>
+      <p class="lead">在新会话里用 <code>@</code> 附上刚生成的 CSV，启用「浏览器操作」。两个会话通过文件交接。</p>
+      <blockquote class="prompt" id="form-prompt">
+        <p>使用「浏览器操作」，把我刚附上的 CSV 中五条学习记录新增到 [观察台网址]。</p>
+        <p>逐条点击「新增学习记录」，按 CSV 填写，点「预览」再「确认保存」。报告成功条数和新记录编号。有失败的行，请说明原因。</p>
+      </blockquote>
+      <div class="buttons"><button class="action primary" type="button" data-copy="form-prompt">复制录入指令</button></div>
+      <p class="small">回到学习记录表，按编号核对五条已保存的记录。</p>
+    </section>
+
+    <section class="slide" id="demo-read" aria-labelledby="demo-read-title" hidden data-note="按实际网站演示开始日期、结束日期和导出 CSV。2026 年 11 月最后十天是 21–30 日。用顶部学习记录数核对实际文件，站点数据会变化。">
+      <header><p class="label">二 · 按日期导出</p><h2 id="demo-read-title">导出 11 月月末十天</h2></header>
       <blockquote class="prompt" id="read-prompt">
-        <p>在当前 Chrome 的观察台课堂样例中，先重置筛选，再选 2026 年 11 月 23 日至 24 日，含首尾两天。</p>
-        <p>在「学员学习记录」导出明细 CSV。保留日期条件，切到「课程统计」，再导出第二份 CSV。</p>
-        <p>根据实际文件，告诉我每门课的学员偏好分布，并按课程核对记录数和浏览次数合计。</p>
+        <p>使用浏览器操作打开 [观察台网址]，帮我导出 2026 年 11 月月末十天的学员学习情况。</p>
+        <p>先重置筛选，切到「学员学习记录」。开始日期选 11 月 21 日，结束日期选 11 月 30 日，含首尾两天。点击「导出 CSV」，交回文件名和记录条数。</p>
       </blockquote>
       <div class="buttons"><button class="action primary" type="button" data-copy="read-prompt">复制导出指令</button></div>
-      <p class="small">记下网页上的筛选条件，再打开实际下载的文件对账。</p>
+      <p class="small">打开实际下载的文件，检查日期与数据行数是否符合页面筛选。</p>
     </section>
 
-    <section class="slide" id="export-check" aria-labelledby="export-check-title" hidden data-note="验收为 5 条、3 门课、29 次。资料调研入门 2 条、15 次、资料调研 2；Excel 报表实战 1 条、10 次、Excel 1；PPT 与生图 2 条、4 次、PPT 1 和生图 1。对应编号 NL-013、NL-014、NL-015、NL-016、NL-045。">
-      <header><p class="label">二 · AI 导出</p><h2 id="export-check-title">两份 CSV 怎么对账</h2></header>
-      <dl class="rows">
-        <dt>明细表</dt><dd>每行是一条学习记录。用记录编号检查重复，再按课程编号分组。</dd>
-        <dt>统计表</dt><dd>每行是一门课。对照明细分组，核对记录数、浏览次数和偏好分布。</dd>
-        <dt>遇到差异</dt><dd>先确认日期与筛选条件一致。再点对应课程的「查看记录」，带着条件回查明细。</dd>
-      </dl>
-      <p class="small">课上先对小样本。需要验跨页时，再换一组超过 10 条的筛选。</p>
-    </section>
-
-    <section class="slide" id="extension-design" aria-labelledby="extension-design-title" hidden data-note="先问学员能否事先说清输入、步骤和验收标准。用「看看最近七天的 PPT 学习情况」举例，让大家指出 PPT 可能是课程标签或学员偏好。口径明确后，现场指出插件的翻页与对账规则。若每天的日期规则和筛选条件也已固定，这一步同样可以写进脚本。">
-      <header><p class="label">三 · 为什么写插件</p><h2 id="extension-design-title">哪一步交给 AI，哪一步交给脚本</h2></header>
-      <div class="columns definition">
-        <div><h3>需要理解意思，用 AI</h3><p>把口述整理成表单字段，或把自然语言要求转成网页筛选条件。遇到口径不清，先向人确认。</p></div>
-        <div><h3>规则已经明确，用脚本</h3><p>按固定规则翻页、查重、按课程求和。每次都能用同样的标准验证，也适合批量跑。</p></div>
-      </div>
-      <p class="callout">「看看近七天的 PPT 学习情况。」AI 先确认 PPT 指课程标签还是学员偏好，再设置筛选。插件里的脚本负责翻页、核对并生成报告。</p>
-      <p class="small">先问自己，这一步的输入、执行规则和验收标准能提前写清楚吗？</p>
-    </section>
-
-    <section class="slide" id="extension-build" aria-labelledby="extension-build-title" hidden data-note="把提示词交给写代码的 AI，演示它从地址、按钮和输出约定生成文件。时间不足时直接打开参考源码，只看路径限定、翻页循环、比对和下载。">
-      <header><p class="label">四 · 如何写插件</p><h2 id="extension-build-title">用两个文件写出核对插件</h2></header>
-      <div class="columns definition">
-        <div><h3>manifest.json</h3><p class="small">告诉 Chrome 扩展名称、版本和可以运行的站点。</p></div>
-        <div><h3>content.js</h3><p class="small">在网页加按钮，读取表格，逐页核对并下载文件。</p></div>
-      </div>
-      <blockquote class="prompt" id="build-prompt">
-        <p>读取 learn-04/学习观察台/index.html。写一个 Chrome Manifest V3 扩展，只在 127.0.0.1:8766 的「学习观察台」路径运行，加入「核对并下载报告」按钮。</p>
-        <p>保留筛选，逐页读学习明细并检查记录编号。按课程编号汇总记录数和浏览次数，与「课程统计」逐课比较。通过就下载 UTF-8 核对表，发现差异就提示哪一步失败。</p>
-      </blockquote>
-      <div class="buttons">
-        <button class="action primary" type="button" data-copy="build-prompt">复制编写插件指令</button>
-        <a class="action" href="check-observation-extension/manifest.json" target="_blank" rel="noopener">查看 manifest.json</a>
-        <a class="action" href="check-observation-extension/content.js" target="_blank" rel="noopener">查看 content.js</a>
-      </div>
-    </section>
-
-    <section class="slide" id="extension-install" aria-labelledby="extension-install-title" hidden data-note="人工先跑熟悉的 23–24 日样例，再重置日期，把课程标签设为 PPT，切到学习明细后点下一页，从第二页点击插件也应核对全部 31 条。">
-      <header><p class="label">四 · 如何写插件</p><h2 id="extension-install-title">加载插件，自己先跑一次</h2></header>
-      <div class="columns setup">
-        <ol>
-          <li>在 <code>chrome://extensions</code> 开启开发者模式，加载含 <code>manifest.json</code> 的目录。</li>
-          <li>刷新观察台，选择 11 月 23–24 日，点击「核对并下载报告」。</li>
-          <li>打开下载的 CSV，对照明细和统计的两组数字。再换一个多页结果验证。</li>
-        </ol>
-        <div class="callout">
-          <h3>课堂参考实现</h3>
-          <p class="small">加载 <code>learn-04/check-observation-extension</code>。改动源码后，先重新加载扩展，再刷新网页。</p>
-          <a class="action" href="https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world" target="_blank" rel="noopener">Chrome 官方加载说明</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="slide" id="agent-export" aria-labelledby="agent-export-title" hidden data-note="用 WorkBuddy 新会话复跑。一定要看到 Chrome 产生这一次的新下载，网页文字只表示发起了下载。">
-      <header><p class="label">五 · AI 调用插件</p><h2 id="agent-export-title">让 AI 点同一个按钮</h2></header>
-      <blockquote class="prompt" id="export-prompt">
-        <p>用已连接 WorkBuddy 且装有「AI 夜校 · 学习数据核对」的 Chrome 打开 http://127.0.0.1:8766/学习观察台/index.html?demo=1 。</p>
-        <p>重置筛选，选择 2026-11-23 至 2026-11-24，点「核对并下载报告」一次。告诉我核对结果和文件名。遇到按钮缺失或核对失败就停下，报告原因。</p>
-      </blockquote>
-      <div class="buttons"><button class="action primary" type="button" data-copy="export-prompt">复制插件调用指令</button></div>
-      <p class="small">把 AI 报告的文件名与 Chrome 最新下载记录对上，再打开 CSV 核验。</p>
-    </section>
-
-    <section class="slide" id="schedule" aria-labelledby="schedule-title" hidden data-note="切到无 demo 参数的观察台，样例日期会滚动。演示添加本地定时任务、立即运行和单次临近时间。课堂只需验证一次有效触发，练完可暂停。">
-      <header><p class="label">五 · AI 调用插件</p><h2 id="schedule-title">让插件按时间运行</h2></header>
-      <ol>
-        <li>在 WorkBuddy 打开「定时任务 → 新建」，建本地任务。示例设为每天 09:00。</li>
-        <li>先点「立即运行」。对照任务记录和 Chrome 下载的文件，再试一次临近时间触发。</li>
-      </ol>
+    <section class="slide" id="schedule" aria-labelledby="schedule-title" hidden data-note="先在浏览器按相同口径试跑一轮，再用 WorkBuddy 左侧定时任务建本地任务。比如 12 月 2 日运行，导出 11 月 30 日和 12 月 1 日。确认 Chrome 已连接和网站可访问。">
+      <header><p class="label">三 · 第一次定时任务</p><h2 id="schedule-title">每天让 AI 导出前两天</h2></header>
       <blockquote class="prompt" id="schedule-prompt">
-        <p>用已连接且装有核对插件的 Chrome 打开 http://127.0.0.1:8766/学习观察台/index.html 。重置筛选，按这台电脑的日期选择今天及之前六天。</p>
-        <p>点「核对并下载报告」一次，记录日期范围、核对结果和文件名。失败时停下并说明原因。</p>
+        <p>每天上午 9 点（北京时间）用浏览器操作打开 [观察台网址]。重置筛选，在「学员学习记录」筛选运行日前两个自然日，从前天到昨天，含首尾。</p>
+        <p>点击「导出 CSV」，记录起止日期、条数和实际下载的文件名。若该范围没有记录，报告 0 条并结束。</p>
       </blockquote>
       <div class="buttons">
-        <button class="action primary" type="button" data-copy="schedule-prompt">复制定时任务指令</button>
+        <button class="action primary" type="button" data-copy="schedule-prompt">复制直接定时导出指令</button>
         <a class="action" href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Automation-Guide" target="_blank" rel="noopener">WorkBuddy 定时任务文档</a>
       </div>
-      <p class="small">执行时保持电脑唤醒，WorkBuddy 在线、Chrome 已连接，且本机站点可访问。</p>
+      <p class="small">创建本地定时任务，先点「立即运行」。对照运行记录和当次下载。</p>
     </section>
 
-    <section class="slide exercise" id="exercise" aria-labelledby="exercise-title" hidden data-note="此题重置全部条件，只选课程标签 PPT，不选偏好筛选，让同学逐页找。验收 31 条明细分 4 页，偏好 Excel 的记录编号是 NL-024，浏览 6 次。进阶题见 README。">
-      <header><p class="label">课中练习 · 5 分钟</p><h2 id="exercise-title">在多页里找出偏好 Excel 的记录</h2></header>
+    <section class="slide" id="extension-design" aria-labelledby="extension-design-title" hidden data-note="让学员回想上一步每天都在理解和执行的流程。AI 重新看页面、判断位置和执行动作，每次都可能要多轮调用模型。日期公式和按工具分表的规则固定后，可以先用 AI 写程序，批量执行交给脚本。">
+      <header><p class="label">四 · 从定时操作到插件</p><h2 id="extension-design-title">哪些交给 AI，哪些写进脚本</h2></header>
       <div class="columns definition">
-        <div>
-          <h3>交给 AI</h3>
-          <ol id="exercise-brief">
-            <li>打开课堂样例，重置筛选。把「课程标签」设为 PPT。</li>
-            <li>切到学习记录，逐页找出偏好 Excel 的记录，交回编号和浏览次数合计。</li>
-          </ol>
-        </div>
-        <div>
-          <h3>自己核对</h3>
-          <p>比对页数和记录编号。再让 AI 保留同一筛选，点核对插件，拿下载报告核对总条数。</p>
-        </div>
+        <div><h3>需要理解和判断，用 AI</h3><p>看懂「月末十天」，确认导出的字段和口径，在网页上找到可用入口。</p></div>
+        <div><h3>规则明确而且重复，用脚本</h3><p>算出前天到昨天、校验 CSV、按 AI 工具分工作表。按固定规则执行，结果能复算。</p></div>
       </div>
-      <div class="buttons">
-        <a class="action primary" href="http://127.0.0.1:8766/学习观察台/index.html?demo=1" target="_blank" rel="noopener">打开课堂样例</a>
-        <button class="action" type="button" data-copy="exercise-brief">复制练习要求</button>
-      </div>
+      <p class="callout">每天让 AI 重新看页面并操作，可能要多轮模型调用。把这些步骤写进 Chrome 扩展后，AI 可以发起任务，扩展执行具体的数据处理。</p>
+    </section>
+
+    <section class="slide" id="extension-build" aria-labelledby="extension-build-title" hidden data-note="先展示需求，尤其强调导入是上传 CSV，分表导出是 Excel。让代码 AI 对照实际网站匹配字段和地址。若演示用局域网地址，要一起核对 manifest 匹配规则和插件里定位标签页的地址。">
+      <header><p class="label">四 · 编写 Chrome 插件</p><h2 id="extension-build-title">给观察台做一个导入导出插件</h2></header>
+      <blockquote class="prompt" id="build-prompt">
+        <p>请给 [观察台网址] 做一个可加载的 Chrome 浏览器扩展。上传 CSV 后，按「新增学习记录」的字段校验并批量新增，显示成功条数和未导入的行。</p>
+        <p>点击导出，按日期筛出学习记录，生成一个 .xlsx。按「AI 工具」把记录分别放进不同的工作表，每种工具一张。</p>
+        <p>提供「近 7 天」（含今天）和「月初一周」（本月 1–7 日）的快捷选择，也能输入自定义起止日期。让扩展匹配老师提供的观察台地址。</p>
+      </blockquote>
+      <div class="buttons"><button class="action primary" type="button" data-copy="build-prompt">复制编写插件指令</button></div>
+    </section>
+
+    <section class="slide" id="extension-install" aria-labelledby="extension-install-title" hidden data-note="可预备观察台项目的 extension 文件夹。现有参考版本通过 Chrome 工具栏弹窗导入和导出，源码当前匹配本机地址。换到局域网时，先按实际地址调整权限与标签页定位。上传一批新样例，或核对同一批的重复提示。">
+      <header><p class="label">四 · 编写 Chrome 插件</p><h2 id="extension-install-title">加载插件，手动验收一次</h2></header>
+      <dl class="rows">
+        <dt>加载</dt><dd>在 <code>chrome://extensions</code> 开启开发者模式，加载包含 <code>manifest.json</code> 的扩展文件夹。</dd>
+        <dt>导入</dt><dd>打开观察台后，在插件里上传 CSV，核对已新增和未导入的条数，再回网页验证。</dd>
+        <dt>导出</dt><dd>试近 7 天、月初一周和自定义范围。打开 Excel，检查工作表是否按 AI 工具分开。</dd>
+      </dl>
+      <p class="small"><a href="https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world" target="_blank" rel="noopener">Chrome 本地加载扩展说明</a></p>
+    </section>
+
+    <section class="slide" id="exercise" aria-labelledby="exercise-title" hidden data-note="检查 AI 能否调用学生写出的插件。如果工具只能操作网页，且插件导出只放在工具栏弹窗，先给同一导出功能加一个网站里的调用入口。验收要看两天日期范围、工作表和实际定时运行记录。">
+      <header><p class="label">五 · 课后作业</p><h2 id="exercise-title">让 AI 每天调用插件导出</h2></header>
+      <blockquote class="prompt" id="exercise-brief">
+        <p>在每天上午 9 点（北京时间）打开 [观察台网址]，调用 Chrome 插件，导出运行日前两个自然日的学习记录，生成按 AI 工具分工作表的 Excel。</p>
+        <p>每次报告起止日期、行数和下载文件名。若当前无法触发插件或导出失败，请说明卡在哪一步。</p>
+      </blockquote>
+      <div class="buttons"><button class="action primary" type="button" data-copy="exercise-brief">复制作业指令</button></div>
+      <p class="small">先立即运行验证调用。提交一次定时触发的运行记录和实际生成的 Excel。</p>
     </section>
   </div>
 </main>
