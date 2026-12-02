@@ -66,6 +66,7 @@
   .rows > :nth-child(-n+2) { border-top: 2px solid var(--green); }
   .prompt { border-left: 5px solid var(--green); background: var(--light); padding: 22px 27px; font-size: 26px; }
   .prompt p + p { margin-top: 10px; }
+  .prompt-address { color: var(--muted); font-size: 22px; }
   .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .action { display: inline-block; min-height: 37px; padding: 7px 13px; border: 1px solid #799386; border-radius: 4px; background: transparent; color: var(--green); font-size: 19px; line-height: 1.25; text-decoration: none; }
   .action:hover { background: var(--soft); }
@@ -101,7 +102,7 @@
       <header>
         <p class="label">AI 夜校 · 第四课</p>
         <h1 id="cover-title">用 AI 控制<br>浏览器</h1>
-        <p class="lead">在学习观察台导入五条记录，导出学习情况，再把每天重复的操作做成插件。</p>
+        <p class="lead">在学习观察台查资料、录入和导出，再把每天重复的操作做成插件。</p>
       </header>
       <figure>
         <img src="学习观察台/观察台.webp" alt="AI 夜校学习观察台，有新增学习记录、课程统计和导出按钮">
@@ -109,10 +110,10 @@
       </figure>
     </section>
 
-    <section class="slide" id="browser-actions" aria-labelledby="browser-title" hidden data-note="约 60 分钟。工具连接课前完成。现场完整走一次两会话导入和十天导出。定时任务用立即运行验收，插件环节用已准备的参考版本演示。">
+    <section class="slide" id="browser-actions" aria-labelledby="browser-title" hidden data-note="约 60 分钟。工具连接课前完成。用一个简短查询开场，再完整走一次两会话录入和十天导出。定时任务用立即运行验收，插件环节用已准备的参考版本演示。">
       <header><h2 id="browser-title">从手动操作到每日自动导出</h2></header>
       <dl class="rows">
-        <dt>浏览器操作与录入</dt><dd>20 分钟 · 先生成一份五条记录的 CSV，新会话再用浏览器录入。</dd>
+        <dt>浏览器操作与录入</dt><dd>20 分钟 · 先查并总结学习情况，再用两轮会话生成 CSV 和录入。</dd>
         <dt>按日期导出</dt><dd>8 分钟 · 用网页现有功能导出 11 月月末十天的学习明细。</dd>
         <dt>第一次定时任务</dt><dd>10 分钟 · 每天让 AI 导出前两个自然日的数据。</dd>
         <dt>编写 Chrome 插件</dt><dd>17 分钟 · 固化导入、日期和按工具分表的规则，手动验证。</dd>
@@ -132,7 +133,7 @@
       </div>
     </section>
 
-    <section class="slide" id="setup" aria-labelledby="setup-title" hidden data-note="课前连接 Chrome。上课打开讲师发的观察台网址，在 WorkBuddy 输入 @ 时选择浏览器操作。先让 AI 打开新增表单，和学员一起看它怎么识别字段。文件由第一轮会话生成，第二轮才保存记录。">
+    <section class="slide" id="setup" aria-labelledby="setup-title" hidden data-note="课前连接 Chrome。上课打开讲师发的观察台网址，在 WorkBuddy 输入 @ 时选择浏览器操作。先做一次查询，接着打开新增表单，和学员一起看它怎么识别字段。文件由第一轮会话生成，第二轮才保存记录。">
       <header><p class="label">一 · 浏览器操作与录入</p><h2 id="setup-title">什么是「浏览器操作」</h2></header>
       <div class="columns setup">
         <div>
@@ -141,7 +142,7 @@
         </div>
         <div class="callout">
           <h3>在观察台看一个动作</h3>
-          <p>让 AI 点「新增学习记录」，看看它找到哪些字段，以及输入后网页怎样变化。</p>
+          <p>让 AI 查近期学习记录，看看它怎么筛日期、读记录和总结。</p>
         </div>
       </div>
       <div class="buttons">
@@ -151,11 +152,21 @@
       </div>
     </section>
 
+    <section class="slide" id="demo-read" aria-labelledby="demo-read-title" hidden data-note="这是一个普通查询。让学员看 AI 在浏览器里选择日期、查看记录，再用自然语言交回要点。需要生成文件时，从下一页开始走两会话流程。">
+      <header><p class="label">一 · 浏览器操作与录入</p><h2 id="demo-read-title">查一查近期学习情况</h2></header>
+      <blockquote class="prompt" id="query-prompt">
+        <p class="prompt-address"><a href="http://127.0.0.1:8765/index.html" target="_blank" rel="noopener">http://127.0.0.1:8765/index.html</a> {{替换老师给的地址}}</p>
+        <p>用浏览器操作查一下最近七天的学员学习记录，简单总结大家常用哪些 AI 工具、对哪些主题感兴趣。</p>
+      </blockquote>
+      <div class="buttons"><button class="action primary" type="button" data-copy="query-prompt">复制查询指令</button></div>
+      <p class="small">看 AI 怎样使用筛选条件，再用几句话说明查到的情况。</p>
+    </section>
+
     <section class="slide" id="prepare-csv" aria-labelledby="prepare-csv-title" hidden data-note="先让学员看表单的七项必填字段和下拉选项。第一轮的交付物是一份文件。拿到文件后先数五条，再进新会话。用虚构记录和课程环境，不使用真实学员数据。">
       <header><p class="label">一 · 会话 1</p><h2 id="prepare-csv-title">照着表单生成五条 CSV</h2></header>
       <blockquote class="prompt" id="prepare-prompt">
-        <p>打开 [观察台网址]，参考「新增学习记录」表单，随机生成五条虚构学习记录，保存为「学习记录样例-5条.csv」。</p>
-        <p>每条包含学员昵称、学习日期、使用的 AI、偏好主题、学习课程、浏览次数和使用心得。工具、主题、课程使用表单里的选项，浏览次数填非负整数。交付 CSV 文件。</p>
+        <p class="prompt-address"><a href="http://127.0.0.1:8765/index.html" target="_blank" rel="noopener">http://127.0.0.1:8765/index.html</a> {{替换老师给的地址}}</p>
+        <p>参照「新增学习记录」表单，随机生成五条虚构学习记录，给我一份 CSV。工具、主题和课程选表单里已有的选项。</p>
       </blockquote>
       <div class="buttons"><button class="action primary" type="button" data-copy="prepare-prompt">复制生成 CSV 指令</button></div>
       <p class="small">确认有五条数据行，并能用表格工具打开。记录编号在保存时由观察台生成。</p>
@@ -165,18 +176,18 @@
       <header><p class="label">一 · 会话 2</p><h2 id="demo-form-title">新建会话，用浏览器录入 CSV</h2></header>
       <p class="lead">在新会话里用 <code>@</code> 附上刚生成的 CSV，启用「浏览器操作」。两个会话通过文件交接。</p>
       <blockquote class="prompt" id="form-prompt">
-        <p>使用「浏览器操作」，把我刚附上的 CSV 中五条学习记录新增到 [观察台网址]。</p>
-        <p>逐条点击「新增学习记录」，按 CSV 填写，点「预览」再「确认保存」。报告成功条数和新记录编号。有失败的行，请说明原因。</p>
+        <p class="prompt-address"><a href="http://127.0.0.1:8765/index.html" target="_blank" rel="noopener">http://127.0.0.1:8765/index.html</a> {{替换老师给的地址}}</p>
+        <p>使用「浏览器操作」，把我附上的 CSV 里五条学习记录录入观察台。保存后告诉我新增了几条，有失败的说明原因。</p>
       </blockquote>
       <div class="buttons"><button class="action primary" type="button" data-copy="form-prompt">复制录入指令</button></div>
       <p class="small">回到学习记录表，按编号核对五条已保存的记录。</p>
     </section>
 
-    <section class="slide" id="demo-read" aria-labelledby="demo-read-title" hidden data-note="按实际网站演示开始日期、结束日期和导出 CSV。2026 年 11 月最后十天是 21–30 日。用顶部学习记录数核对实际文件，站点数据会变化。">
-      <header><p class="label">二 · 按日期导出</p><h2 id="demo-read-title">导出 11 月月末十天</h2></header>
+    <section class="slide" id="demo-export" aria-labelledby="demo-export-title" hidden data-note="按实际网站演示开始日期、结束日期和导出 CSV。2026 年 11 月最后十天是 21–30 日。用顶部学习记录数核对实际文件，站点数据会变化。">
+      <header><p class="label">二 · 按日期导出</p><h2 id="demo-export-title">导出 11 月月末十天</h2></header>
       <blockquote class="prompt" id="read-prompt">
-        <p>使用浏览器操作打开 [观察台网址]，帮我导出 2026 年 11 月月末十天的学员学习情况。</p>
-        <p>先重置筛选，切到「学员学习记录」。开始日期选 11 月 21 日，结束日期选 11 月 30 日，含首尾两天。点击「导出 CSV」，交回文件名和记录条数。</p>
+        <p class="prompt-address"><a href="http://127.0.0.1:8765/index.html" target="_blank" rel="noopener">http://127.0.0.1:8765/index.html</a> {{替换老师给的地址}}</p>
+        <p>用浏览器操作导出 2026 年 11 月月末十天（11 月 21 日到 30 日，含首尾）的学员学习记录，给我 CSV。</p>
       </blockquote>
       <div class="buttons"><button class="action primary" type="button" data-copy="read-prompt">复制导出指令</button></div>
       <p class="small">打开实际下载的文件，检查日期与数据行数是否符合页面筛选。</p>
@@ -185,8 +196,8 @@
     <section class="slide" id="schedule" aria-labelledby="schedule-title" hidden data-note="先在浏览器按相同口径试跑一轮，再用 WorkBuddy 左侧定时任务建本地任务。比如 12 月 2 日运行，导出 11 月 30 日和 12 月 1 日。确认 Chrome 已连接和网站可访问。">
       <header><p class="label">三 · 第一次定时任务</p><h2 id="schedule-title">每天让 AI 导出前两天</h2></header>
       <blockquote class="prompt" id="schedule-prompt">
-        <p>每天上午 9 点（北京时间）用浏览器操作打开 [观察台网址]。重置筛选，在「学员学习记录」筛选运行日前两个自然日，从前天到昨天，含首尾。</p>
-        <p>点击「导出 CSV」，记录起止日期、条数和实际下载的文件名。若该范围没有记录，报告 0 条并结束。</p>
+        <p class="prompt-address"><a href="http://127.0.0.1:8765/index.html" target="_blank" rel="noopener">http://127.0.0.1:8765/index.html</a> {{替换老师给的地址}}</p>
+        <p>每天北京时间上午 9 点，用浏览器操作导出前天到昨天的学员学习记录，保存为 CSV。告诉我日期范围和条数。</p>
       </blockquote>
       <div class="buttons">
         <button class="action primary" type="button" data-copy="schedule-prompt">复制直接定时导出指令</button>
@@ -207,9 +218,9 @@
     <section class="slide" id="extension-build" aria-labelledby="extension-build-title" hidden data-note="先展示需求，尤其强调导入是上传 CSV，分表导出是 Excel。让代码 AI 对照实际网站匹配字段和地址。若演示用局域网地址，要一起核对 manifest 匹配规则和插件里定位标签页的地址。">
       <header><p class="label">四 · 编写 Chrome 插件</p><h2 id="extension-build-title">给观察台做一个导入导出插件</h2></header>
       <blockquote class="prompt" id="build-prompt">
-        <p>请给 [观察台网址] 做一个可加载的 Chrome 浏览器扩展。上传 CSV 后，按「新增学习记录」的字段校验并批量新增，显示成功条数和未导入的行。</p>
-        <p>点击导出，按日期筛出学习记录，生成一个 .xlsx。按「AI 工具」把记录分别放进不同的工作表，每种工具一张。</p>
-        <p>提供「近 7 天」（含今天）和「月初一周」（本月 1–7 日）的快捷选择，也能输入自定义起止日期。让扩展匹配老师提供的观察台地址。</p>
+        <p class="prompt-address"><a href="http://127.0.0.1:8765/index.html" target="_blank" rel="noopener">http://127.0.0.1:8765/index.html</a> {{替换老师给的地址}}</p>
+        <p>给观察台做一个 Chrome 插件。上传 CSV 就能批量新增学习记录，导出时按 AI 工具把记录放进同一个 Excel 的不同工作表。</p>
+        <p>日期可以选近 7 天（含今天）、月初一周（本月 1–7 日），也可以自选起止日期。</p>
       </blockquote>
       <div class="buttons"><button class="action primary" type="button" data-copy="build-prompt">复制编写插件指令</button></div>
     </section>
@@ -227,8 +238,8 @@
     <section class="slide" id="exercise" aria-labelledby="exercise-title" hidden data-note="检查 AI 能否调用学生写出的插件。如果工具只能操作网页，且插件导出只放在工具栏弹窗，先给同一导出功能加一个网站里的调用入口。验收要看两天日期范围、工作表和实际定时运行记录。">
       <header><p class="label">五 · 课后作业</p><h2 id="exercise-title">让 AI 每天调用插件导出</h2></header>
       <blockquote class="prompt" id="exercise-brief">
-        <p>在每天上午 9 点（北京时间）打开 [观察台网址]，调用 Chrome 插件，导出运行日前两个自然日的学习记录，生成按 AI 工具分工作表的 Excel。</p>
-        <p>每次报告起止日期、行数和下载文件名。若当前无法触发插件或导出失败，请说明卡在哪一步。</p>
+        <p class="prompt-address"><a href="http://127.0.0.1:8765/index.html" target="_blank" rel="noopener">http://127.0.0.1:8765/index.html</a> {{替换老师给的地址}}</p>
+        <p>每天北京时间上午 9 点，调用 Chrome 插件导出前天到昨天的学习记录。交回按 AI 工具分工作表的 Excel，并告诉我日期范围和文件名。</p>
       </blockquote>
       <div class="buttons"><button class="action primary" type="button" data-copy="exercise-brief">复制作业指令</button></div>
       <p class="small">先立即运行验证调用。提交一次定时触发的运行记录和实际生成的 Excel。</p>
