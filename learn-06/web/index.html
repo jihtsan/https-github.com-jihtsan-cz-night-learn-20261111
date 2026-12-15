@@ -105,14 +105,19 @@
             </button>
             <button class="submit-task" aria-label="添加任务"><i data-icon="corner-down-left"></i></button>
           </form>
-          <div id="matrix" role="group" aria-label="待办四象限" aria-describedby="matrix-hint">
+          <div id="matrix" role="group" aria-label="待办四象限，中心为零点，X 轴向右更紧急，Y 轴向上更重要" aria-describedby="matrix-hint">
             <div class="zone" data-zone="0"><i data-icon="calendar-days"></i>重要 · 不紧急</div>
             <div class="zone" data-zone="1"><i data-icon="zap"></i>重要 · 紧急</div>
             <div class="zone" data-zone="2"><i data-icon="circle-pause"></i>不重要 · 不紧急</div>
             <div class="zone" data-zone="3"><i data-icon="timer"></i>不重要 · 紧急</div>
+            <div class="axes" aria-hidden="true">
+              <div class="axis-x"><span><b>X</b> 紧急度</span></div>
+              <div class="axis-y"><span><b>Y</b> 重要度</span></div>
+              <span class="origin">0</span>
+            </div>
             <div id="tasks"></div>
             <button id="matrix-start" data-do="start-task">
-              <span>添加第一件待办</span><small>向上拖更重要，向右拖更紧急</small>
+              <i data-icon="plus"></i>添加第一件待办
             </button>
           </div>
           <p id="matrix-hint" aria-live="polite"></p>

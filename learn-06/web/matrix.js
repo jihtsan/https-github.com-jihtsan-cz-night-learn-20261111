@@ -3,6 +3,8 @@ const Matrix = (() => {
   const surface = document.getElementById('tasks')
   const frame = document.getElementById('matrix')
   const hint = document.getElementById('matrix-hint')
+  const regions = frame.querySelectorAll('.zone')
+  const guides = Array.from(frame.querySelectorAll('.axes span'))
   const actions = ['安排时间', '现在就做', '先放一放', '集中处理']
   const arrows = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
   let drag,
@@ -13,13 +15,28 @@ const Matrix = (() => {
     const zone = Daybook.zone(task)
     return zone < 0 ? '未分区' : Daybook.zones[zone] + ' · ' + actions[zone]
   }
-  function highlight(position) {
-    const zone = position ? Daybook.zone(position) : -1
-    for (const region of frame.querySelectorAll('.zone')) {
-      region.classList.toggle('active', Number(region.dataset.zone) === zone)
+  // 光源只在选中象限内移动。悬停不写入任务，也不改变日报。
+  let lit
+  function illuminate(zone, x, y) {
+    const region = regions[zone]
+    if (lit !== region) {
+      lit?.classList.remove('active')
+      lit = region
+      lit?.classList.add('active')
     }
-    hint.textContent = position ? description(position) : ''
-    hint.dataset.zone = zone
+    if (!region || Landscape.paused()) return
+    const box = region.getBoundingClientRect()
+    region.style.setProperty('--spot-x', clamp(x - box.left, 0, box.width) + 'px')
+    region.style.setProperty('--spot-y', clamp(y - box.top, 0, box.height) + 'px')
+  }
+  function lightTask(point) {
+    const box = point.getBoundingClientRect()
+    illuminate(Number(point.dataset.zone), box.left + box.width / 2, box.top + box.height / 2)
+  }
+  function clearLight() {
+    illuminate(-1)
+    hint.textContent = ''
+    hint.dataset.zone = -1
   }
   // 落点按比例存储。仅在边缘或相互遮挡时调整显示位置。
   function position(point, x, y, w, h, placed) {
@@ -45,10 +62,8 @@ const Matrix = (() => {
       // 优先保留同一象限，再按距真实落点的距离找空位。
       let nearest = Infinity,
         bestGap = 0
-      for (let i = 1; i <= 200; i++) {
-        const r = 19 * Math.sqrt(i)
-        const p = fit(x + r * Math.cos(i * 2.4), y + r * Math.sin(i * 2.4))
-        if (zone >= 0 && Daybook.zone({ urgency: p.x / w, importance: 1 - p.y / h }) !== zone) continue
+      function consider(p) {
+        if (zone >= 0 && Daybook.zone({ urgency: p.x / w, importance: 1 - p.y / h }) !== zone) return
         const distance = Math.hypot(p.x - x, p.y - y)
         if (nearest === Infinity) {
           const gap = Math.min(...placed.map((q) => Math.hypot(p.x - q.x, p.y - q.y)))
@@ -62,6 +77,19 @@ const Matrix = (() => {
           target = p
         }
       }
+      // 窄屏先尝试紧邻已有标签的空位，避免轻微碰撞让标签跳到远处。
+      for (const q of placed) {
+        const dx = (width + q.width) / 2 + 6
+        const dy = (height + q.height) / 2 + 6
+        consider(fit(q.x - dx, y))
+        consider(fit(q.x + dx, y))
+        consider(fit(x, q.y - dy))
+        consider(fit(x, q.y + dy))
+      }
+      for (let i = 1; i <= 200 && nearest === Infinity; i++) {
+        const r = 19 * Math.sqrt(i)
+        consider(fit(x + r * Math.cos(i * 2.4), y + r * Math.sin(i * 2.4)))
+      }
     }
     placed?.push(target)
     point.style.left = target.x + 'px'
@@ -71,12 +99,18 @@ const Matrix = (() => {
     const w = surface.clientWidth,
       h = surface.clientHeight
     if (!w || !h || !surface.childElementCount || drag) return
-    const placed = []
+    // 零点是固定参照物。未分区任务先放在它下方，已定位任务保留原坐标。
+    const area = surface.getBoundingClientRect()
+    const placed = guides.map((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect()
+      return { x: left - area.left + width / 2, y: top - area.top + height / 2, width, height }
+    })
     const points = Array.from(surface.children).reverse()
     points.sort((a, b) => Number(a.dataset.zone < 0) - Number(b.dataset.zone < 0))
     for (const point of points) {
       const task = state.tasks.find((t) => t.id === Number(point.dataset.id))
-      position(point, (task.urgency ?? 0.5) * w, (1 - (task.importance ?? 0.5)) * h, w, h, placed)
+      const y = task.importance == null ? h / 2 + point.offsetHeight / 2 + 18 : (1 - task.importance) * h
+      position(point, (task.urgency ?? 0.5) * w, y, w, h, placed)
     }
   }
   function render(added) {
@@ -94,7 +128,7 @@ const Matrix = (() => {
       )
       .join('')
     $('matrix-start').hidden = Boolean(state.tasks.length)
-    highlight(null)
+    clearLight()
     layout()
     if (active) surface.querySelector(`[data-id="${active}"]`)?.focus({ preventScroll: true })
     if (added && !Landscape.paused()) {
@@ -118,11 +152,15 @@ const Matrix = (() => {
     const urgency = unit((drag.x + dx) / w)
     const importance = unit(1 - (drag.y + dy) / h)
     const zone = Daybook.zone({ urgency, importance })
-    if (!drag.position || Daybook.zone(drag.position) !== zone) highlight({ urgency, importance })
+    if (!drag.position || Daybook.zone(drag.position) !== zone) {
+      hint.textContent = description({ urgency, importance })
+      hint.dataset.zone = zone
+    }
     drag.position = { urgency, importance }
     drag.point.classList.add('dragging')
     drag.point.dataset.zone = zone
     position(drag.point, urgency * w, (1 - importance) * h, w, h)
+    lightTask(drag.point)
   }
   function end(cancel) {
     if (!drag) return
@@ -130,16 +168,42 @@ const Matrix = (() => {
     drag = null
     if (captor.hasPointerCapture(pointer)) captor.releasePointerCapture(pointer)
     if (cancel || position) suppressClick = true
+    clearLight()
     if (!position) return
     point.classList.remove('dragging')
-    highlight(null)
     if (cancel || busy) render()
     else save({ action: 'move', id: Number(point.dataset.id), ...position })
   }
+  function previewZone(e) {
+    if (drag || !e.isPrimary) return
+    const point = e.target.closest('.point')
+    if (point) return lightTask(point)
+    const box = frame.getBoundingClientRect()
+    const zone = Daybook.zone({
+      urgency: unit((e.clientX - box.left) / box.width),
+      importance: unit(1 - (e.clientY - box.top) / box.height),
+    })
+    illuminate(zone, e.clientX, e.clientY)
+  }
+  frame.addEventListener('pointermove', previewZone)
+  frame.addEventListener('pointerdown', previewZone)
+  frame.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch') clearLight()
+  })
+  frame.addEventListener('pointerleave', () => {
+    if (!drag) clearLight()
+  })
+  surface.addEventListener('focusin', (e) => {
+    if (!drag && e.target.matches('.point:focus-visible')) lightTask(e.target)
+  })
+  surface.addEventListener('focusout', () => {
+    if (!drag) clearLight()
+  })
   surface.addEventListener('pointerdown', (e) => {
     const point = e.target.closest('.point')
     if (!point || !e.isPrimary || e.button !== 0 || busy || drag) return
     suppressClick = false
+    lightTask(point)
     const captor = e.target.closest('time') || point
     captor.setPointerCapture(e.pointerId)
     drag = {
@@ -163,7 +227,10 @@ const Matrix = (() => {
       if (drag?.pointer === e.pointerId) end(true)
     })
   }
-  window.addEventListener('blur', () => end(true))
+  window.addEventListener('blur', () => {
+    end(true)
+    clearLight()
+  })
   document.addEventListener('keydown', (e) => {
     if (drag && e.key === 'Escape') end(true)
   })
