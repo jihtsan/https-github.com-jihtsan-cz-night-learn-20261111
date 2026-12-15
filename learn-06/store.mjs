@@ -28,13 +28,22 @@ export function openStore(file, bot) {
   ) {
     db.exec('ALTER TABLE receipts ADD COLUMN digest TEXT')
   }
+  // 旧任务没有落点。两个字段都为空时仍可在画布中央找到它。
+  const columns = db.prepare('PRAGMA table_info(tasks)').all()
+  for (const field of ['urgency', 'importance']) {
+    if (!columns.some((c) => c.name === field)) {
+      db.exec(`ALTER TABLE tasks ADD COLUMN ${field} REAL CHECK (${field} BETWEEN 0 AND 1)`)
+    }
+  }
   function entry(day) {
     const base = Daybook.empty(day)
     const row = db.prepare('SELECT plan,version FROM days WHERE day=?').get(day)
     return {
       ...base,
       ...row,
-      tasks: db.prepare('SELECT id,title,result FROM tasks WHERE day=? ORDER BY id').all(day),
+      tasks: db
+        .prepare('SELECT id,title,result,urgency,importance FROM tasks WHERE day=? ORDER BY id')
+        .all(day),
     }
   }
   function read(day) {
@@ -56,6 +65,13 @@ export function openStore(file, bot) {
       if (input.action === 'add') {
         const t = next.tasks.at(-1)
         db.prepare('INSERT INTO tasks(day,id,title) VALUES(?,?,?)').run(day, t.id, t.title)
+      } else if (input.action === 'move') {
+        db.prepare('UPDATE tasks SET urgency=?, importance=? WHERE day=? AND id=?').run(
+          input.urgency,
+          input.importance,
+          day,
+          input.id
+        )
       } else if (input.action === 'delete') {
         db.prepare('DELETE FROM tasks WHERE day=? AND id=?').run(day, input.id)
       } else if (input.action !== 'plan') {

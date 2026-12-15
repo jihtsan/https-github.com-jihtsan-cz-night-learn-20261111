@@ -55,6 +55,38 @@ test('独立记录每天的任务，重新打开数据库后还能修改、完�
   assert.equal(s.read(day).plan, '拜访门店')
 })
 
+test('四象限允许任意落点，移动保留原稿和任务内容，专注优先选重要且紧急的任务', () => {
+  let state = Daybook.update(Daybook.empty(day), add)
+  state = Daybook.update(state, { ...add, title: '交付海报', version: 1 })
+  assert.equal(Daybook.zone(state.tasks[0]), -1)
+  const draft = { span: 1, stamp: Daybook.stamp(state, 1), body: '手改日报' }
+  const report = Daybook.report(state)
+  const move = { action: 'move', id: 2, version: 2 }
+  for (const [urgency, importance, zone] of [
+    [0, 1, 0],
+    [0.39, 0.66, 0],
+    [0.2, 0.18, 2],
+    [1, 0, 3],
+    [0.79, 0.95, 1],
+  ]) {
+    state = Daybook.update(state, { ...move, urgency, importance })
+    assert.equal(Daybook.zone(state.tasks[1]), zone)
+    assert.deepEqual(state.tasks[1], { id: 2, title: '交付海报', result: '', urgency, importance })
+    assert.equal(Daybook.report(state), report)
+    assert.match(Daybook.message(state, draft), /手改日报/)
+  }
+  assert.equal(Daybook.focusTask(state.tasks).id, 2)
+  state = Daybook.update(state, { action: 'complete', id: 2, result: '已交付', version: 2 })
+  assert.equal(Daybook.focusTask(state.tasks).id, 1)
+  assert.equal(Daybook.zone(state.tasks[1]), 1)
+  assert.throws(() => Daybook.update(state, { ...move, urgency: 1, importance: 1 }), /刷新/)
+  for (const invalid of [null, undefined, false, '0.3', NaN, Infinity, -0.01, 1.01]) {
+    const input = { ...move, version: 3, urgency: 0, importance: 0 }
+    assert.throws(() => Daybook.update(state, { ...input, urgency: invalid }), /四象限/)
+    assert.throws(() => Daybook.update(state, { ...input, importance: invalid }), /四象限/)
+  }
+})
+
 test('无效日期、空标题和超长成果不会写入，长日报依然可以导出', () => {
   assert.throws(() => Daybook.empty('2026-02-30'), /日期/)
   let state = Daybook.empty(day)
@@ -71,11 +103,14 @@ test('无效日期、空标题和超长成果不会写入，长日报依然可�
 })
 
 test('页面与弹窗引用的操作图标均包含在本地 Lucide 图标集中', () => {
-  const [html, ...scripts] = ['index.html', 'app.js', 'desktop.js', 'dashboard.js'].map((file) =>
-    readFileSync(new URL('../web/' + file, import.meta.url), 'utf8')
+  const [html, ...scripts] = ['index.html', 'app.js', 'desktop.js', 'dashboard.js', 'matrix.js'].map(
+    (file) => readFileSync(new URL('../web/' + file, import.meta.url), 'utf8')
   )
   const symbols = new Set([...html.matchAll(/<symbol id="lucide-([^"]+)"/g)].map((m) => m[1]))
-  const icons = [...html.matchAll(/data-icon="([^"]+)"/g), ...scripts.join('\n').matchAll(/icon\('([^']+)'/g)]
+  const icons = [
+    ...html.matchAll(/data-icon="([^"]+)"/g),
+    ...scripts.join('\n').matchAll(/icon\('([^']+)'/g),
+  ]
   assert.ok(icons.length > 0)
   for (const [, name] of icons) assert.ok(symbols.has(name), '缺少图标 ' + name)
 })
@@ -289,15 +324,23 @@ test('旧版 SQLite 的任务和发送记录升级后仍保留', async (t) => {
     INSERT INTO tasks VALUES('2026-12-15',1,'原任务','');
     INSERT INTO receipts VALUES(1,'2026-12-15',1,'2026-12-15T07:10:00Z','飞书','sent');`)
   db.close()
-  const s = openStore(
-    file,
-    makeBot({ ROBOT_WEBHOOK: botUrl }, () => assert.fail('不得外发'))
-  )
+  const bot = makeBot({ ROBOT_WEBHOOK: botUrl }, () => assert.fail('不得外发'))
+  let s = openStore(file, bot)
   t.after(() => {
     s.close()
     rmSync(dir, { recursive: true, force: true })
   })
   assert.equal(s.read(day).tasks[0].title, '原任务')
+  assert.equal(Daybook.zone(s.read(day).tasks[0]), -1)
+  const move = { action: 'move', id: 1, urgency: 0.326, importance: 0.81, version: 1 }
+  s.save(day, move)
+  s.save('2026-12-14', add)
+  assert.throws(() => s.save(day, { ...move, importance: -2 }), /四象限/)
+  s.close()
+  s = openStore(file, bot)
+  assert.equal(Daybook.zone(s.read('2026-12-14').tasks[0]), -1)
+  assert.equal(s.read(day).tasks[0].urgency, 0.326)
+  assert.equal(s.read(day).tasks[0].importance, 0.81)
   assert.equal(s.read(day).receipts[0].digest, null)
   await assert.rejects(s.notify(day, confirmation(s.read(day))), /已发出/)
 })

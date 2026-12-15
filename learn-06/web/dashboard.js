@@ -142,7 +142,7 @@ const Dashboard = (() => {
     const blanks = [
       '完成待办，写下成果，就会出现在这里。',
       '还没有待跟进的事。',
-      '在清单下写下明天的第一件事。',
+      '在四象限下写下明天的第一件事。',
     ]
     document.querySelector('.report').classList.toggle('empty', !ready)
     document.querySelector('.report').classList.toggle('thinking', pending)
@@ -151,10 +151,16 @@ const Dashboard = (() => {
         '<div class="waiting"><div class="orb" aria-hidden="true"><div></div></div><h3>还没有工作记录</h3><p>写下第一件待办，日报就会开始更新。</p></div>'
     } else if (draft.kind === 'local') {
       $('report').innerHTML = Daybook.sections(state, span)
-        .map(
-          ([title, items], i) =>
-            `<div class="chunk"><h3>${title}</h3>${items.length ? '<ul>' + items.map((v) => '<li>' + esc(v) + '</li>').join('') + '</ul>' : '<p class="muted">' + blanks[i] + '</p>'}</div>`
-        )
+        .map(([title, items], i) => {
+          let body = '<p class="muted">' + blanks[i] + '</p>'
+          if (items.length) {
+            body =
+              i === 1 && span === 1
+                ? '<p>' + items.map(esc).join('、') + '</p>'
+                : '<ul>' + items.map((v) => '<li>' + esc(v) + '</li>').join('') + '</ul>'
+          }
+          return `<div class="chunk"><h3>${title}</h3>${body}</div>`
+        })
         .join('')
     } else $('report').innerHTML = '<div class="prose">' + esc(draft.body) + '</div>'
     document

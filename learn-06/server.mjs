@@ -21,6 +21,7 @@ const files = new Map(
     'icons/LUCIDE-LICENSE.txt': 'text/plain',
     'workflow.js': 'text/javascript',
     'dashboard.js': 'text/javascript',
+    'matrix.js': 'text/javascript',
     'landscape.js': 'text/javascript',
     'desktop.js': 'text/javascript',
     'app.js': 'text/javascript',

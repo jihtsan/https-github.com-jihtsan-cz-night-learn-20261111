@@ -11,6 +11,7 @@
     <script defer src="landscape.js"></script>
     <script defer src="desktop.js"></script>
     <script defer src="dashboard.js"></script>
+    <script defer src="matrix.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -67,7 +68,7 @@
       <section class="workspace">
         <div class="panel tasks">
           <div class="between heading">
-            <h2><i data-icon="list-checks"></i>待办清单</h2>
+            <h2><i data-icon="layout-grid"></i>待办四象限</h2>
             <div class="progress">
               <button class="link" data-do="examples" id="examples">添加示例</button>
               <svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true">
@@ -97,11 +98,21 @@
               maxlength="80"
               aria-label="任务名称"
               autocomplete="off"
-              placeholder="添加一件想做的事…"
+              placeholder="添加一件事，回车生成光点"
             />
             <button aria-label="添加任务"><i data-icon="corner-down-left"></i></button>
           </form>
-          <div id="tasks"></div>
+          <div id="matrix" role="group" aria-label="待办四象限" aria-describedby="matrix-hint">
+            <div class="zone" data-zone="0"><i data-icon="calendar-days"></i>重要不紧急</div>
+            <div class="zone" data-zone="1"><i data-icon="zap"></i>重要且紧急</div>
+            <div class="zone" data-zone="2"><i data-icon="circle-pause"></i>不重要不紧急</div>
+            <div class="zone" data-zone="3"><i data-icon="timer"></i>紧急不重要</div>
+            <div id="tasks"></div>
+            <button id="matrix-start" data-do="start-task">
+              <i data-icon="move"></i>拖动光点，安排优先级
+            </button>
+          </div>
+          <p id="matrix-hint" aria-live="polite"></p>
           <div class="plan between">
             <i data-icon="sunrise"></i>
             <div>
@@ -218,12 +229,38 @@
           <rect width="7" height="7" x="14" y="14" rx="1" />
           <rect width="7" height="7" x="3" y="14" rx="1" />
         </symbol>
-        <symbol id="lucide-list-checks" viewBox="0 0 24 24">
-          <path d="M13 5h8" />
-          <path d="M13 12h8" />
-          <path d="M13 19h8" />
-          <path d="m3 17 2 2 4-4" />
-          <path d="m3 7 2 2 4-4" />
+        <symbol id="lucide-calendar-days" viewBox="0 0 24 24">
+          <path d="M8 2v3" />
+          <path d="M16 2v3" />
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M3 9h18" />
+          <path d="M8 13h.01" />
+          <path d="M12 13h.01" />
+          <path d="M16 13h.01" />
+          <path d="M8 17h.01" />
+          <path d="M12 17h.01" />
+          <path d="M16 17h.01" />
+        </symbol>
+        <symbol id="lucide-circle-pause" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="10" x2="10" y1="15" y2="9" />
+          <line x1="14" x2="14" y1="15" y2="9" />
+        </symbol>
+        <symbol id="lucide-move" viewBox="0 0 24 24">
+          <path d="M12 2v20" />
+          <path d="m15 19-3 3-3-3" />
+          <path d="m19 9 3 3-3 3" />
+          <path d="M2 12h20" />
+          <path d="m5 9-3 3 3 3" />
+          <path d="m9 5 3-3 3 3" />
+        </symbol>
+        <symbol id="lucide-timer" viewBox="0 0 24 24">
+          <line x1="10" x2="14" y1="2" y2="2" />
+          <line x1="12" x2="15" y1="14" y2="11" />
+          <circle cx="12" cy="14" r="8" />
+        </symbol>
+        <symbol id="lucide-zap" viewBox="0 0 24 24">
+          <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />
         </symbol>
         <symbol id="lucide-mountain" viewBox="0 0 24 24">
           <path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" />
