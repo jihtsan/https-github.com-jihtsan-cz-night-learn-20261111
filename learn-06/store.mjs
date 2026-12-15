@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import Daybook from './web/workflow.js'
 
@@ -19,21 +20,35 @@ export function openStore(file, bot) {
     );
     UPDATE receipts SET delivery='unknown' WHERE delivery='sending';
   `)
-  function read(day) {
+  if (
+    !db
+      .prepare('PRAGMA table_info(receipts)')
+      .all()
+      .some((c) => c.name === 'digest')
+  ) {
+    db.exec('ALTER TABLE receipts ADD COLUMN digest TEXT')
+  }
+  function entry(day) {
     const base = Daybook.empty(day)
     const row = db.prepare('SELECT plan,version FROM days WHERE day=?').get(day)
     return {
       ...base,
       ...row,
-      channel: bot.name,
       tasks: db.prepare('SELECT id,title,result FROM tasks WHERE day=? ORDER BY id').all(day),
+    }
+  }
+  function read(day) {
+    return {
+      ...entry(day),
+      recent: Daybook.range(day, 7).slice(1).map(entry),
+      channel: bot.name,
       receipts: db.prepare('SELECT * FROM receipts WHERE day=? ORDER BY id DESC').all(day),
     }
   }
   function save(day, input) {
     db.exec('BEGIN IMMEDIATE')
     try {
-      const next = Daybook.update(read(day), input)
+      const next = Daybook.update(entry(day), input)
       db.prepare(
         `INSERT INTO days(day,plan,version) VALUES (?,?,?)
         ON CONFLICT(day) DO UPDATE SET plan=excluded.plan, version=excluded.version`
@@ -60,7 +75,8 @@ export function openStore(file, bot) {
   }
   async function notify(day, input) {
     const state = read(day)
-    const message = Daybook.message(state)
+    const message = Daybook.message(state, input.draft)
+    const digest = createHash('sha256').update(message).digest('hex')
     Daybook.check(
       input.confirmed === true &&
         input.version === state.version &&
@@ -68,7 +84,9 @@ export function openStore(file, bot) {
         input.message === message,
       '日报或渠道已变化，请重新预览后确认'
     )
-    const prior = state.receipts.find((r) => r.channel === bot.name && r.version === state.version)
+    const prior = state.receipts.find(
+      (r) => r.channel === bot.name && (r.digest ? r.digest === digest : r.version === state.version)
+    )
     Daybook.check(
       !prior ||
         prior.delivery === 'failed' ||
@@ -76,12 +94,14 @@ export function openStore(file, bot) {
         (prior.delivery === 'unknown' && input.retry === prior.id),
       '此版本已发出或送达待核对，请先查看记录'
     )
+    // 近几天有记录时，截止日也可能尚未创建。
+    db.prepare('INSERT OR IGNORE INTO days(day) VALUES (?)').run(day)
     const { lastInsertRowid } = db
       .prepare(
-        `INSERT INTO receipts(day,version,time,channel,delivery)
-      VALUES (?,?,?,?,'sending')`
+        `INSERT INTO receipts(day,version,time,channel,delivery,digest)
+      VALUES (?,?,?,?,'sending',?)`
       )
-      .run(day, state.version, new Date().toISOString(), bot.name)
+      .run(day, state.version, new Date().toISOString(), bot.name, digest)
     const delivery = await bot.send(message)
     db.prepare('UPDATE receipts SET delivery=? WHERE id=?').run(delivery, lastInsertRowid)
     return delivery

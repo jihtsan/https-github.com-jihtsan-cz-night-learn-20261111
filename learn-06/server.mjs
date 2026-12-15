@@ -4,6 +4,8 @@ import { readFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import { openStore } from './store.mjs'
+import { makeAI } from './ai.mjs'
+import Daybook from './web/workflow.js'
 import { makeBot } from './bot.mjs'
 
 const files = new Map(
@@ -12,6 +14,7 @@ const files = new Map(
     'app.css': 'text/css',
     'art.svg': 'image/svg+xml',
     'workflow.js': 'text/javascript',
+    'dashboard.js': 'text/javascript',
     'app.js': 'text/javascript',
   }).map(([file, type]) => [
     '/' + file,
@@ -19,7 +22,7 @@ const files = new Map(
   ])
 )
 
-export function createApp(store) {
+export function createApp(store, ai = null) {
   return createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -62,10 +65,20 @@ export function createApp(store) {
         }
         const input = JSON.parse(raw)
         if (!input || typeof input.action !== 'string') return json(400, { error: '缺少操作' })
+        if (input.action === 'summarize') {
+          Daybook.check(ai && input.target === ai.target, 'AI 配置已变化，请刷新后再试')
+          const state = store.read(day)
+          Daybook.validateSource(state, input)
+          const ctrl = new AbortController()
+          res.once('close', () => ctrl.abort())
+          const body = await ai.summarize(Daybook.report(state, input.span), ctrl.signal)
+          Daybook.validateSource(store.read(day), input)
+          return json(200, { body })
+        }
         if (input.action === 'notify') delivery = await store.notify(day, input)
         else store.save(day, input)
       } else if (req.method !== 'GET') return json(405, { error: '不支持的请求' })
-      json(200, { ...store.read(day), delivery })
+      json(200, { ...store.read(day), delivery, ai: ai?.target })
     } catch (error) {
       if (error instanceof SyntaxError) return json(400, { error: '无效的 JSON' })
       if (error.code) return json(500, { error: '保存失败，请检查本地数据库' })
@@ -79,7 +92,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   const bot = makeBot(process.env)
   const store = openStore(join(dir, 'personal.sqlite'), bot)
-  const app = createApp(store)
+  const app = createApp(store, makeAI(process.env))
   app.listen(Number(process.env.PORT || 8786), '127.0.0.1', () => {
     const address = 'http://127.0.0.1:' + app.address().port
     console.log('我的一天　' + address + '　·　' + bot.name + '　·　仅限本机')

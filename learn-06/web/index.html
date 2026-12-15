@@ -7,6 +7,7 @@
     <link rel="icon" href="art.svg" />
     <link rel="stylesheet" href="app.css" />
     <script defer src="workflow.js"></script>
+    <script defer src="dashboard.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -24,6 +25,7 @@
         <span id="mode"></span>
         <nav aria-label="工具">
           <button data-do="rows"><i data-icon="table"></i>数据表</button>
+          <button data-do="bot"><i data-icon="bot"></i>机器人</button>
           <button data-do="receipts"><i data-icon="bell"></i>通知记录</button>
         </nav>
       </div>
@@ -42,10 +44,15 @@
           <span id="ratio"></span>
         </div>
       </section>
+      <section class="panel shortcuts" aria-label="常用网站">
+        <h2><i data-icon="grid"></i>常用网站</h2>
+        <div id="links"></div>
+        <button class="link" data-do="links"><i data-icon="edit"></i>管理</button>
+      </section>
       <section class="workspace">
         <div class="panel tasks">
           <div class="between">
-            <h2><i data-icon="checklist"></i>任务清单</h2>
+            <h2><i data-icon="checklist"></i>待办清单</h2>
             <button class="link" data-do="examples" id="examples">试试示例</button>
           </div>
           <form id="add">
@@ -60,17 +67,39 @@
             <button class="btn primary"><i data-icon="plus"></i>添加</button>
           </form>
           <div id="tasks"></div>
+          <div class="plan between">
+            <div>
+              <h3>明日计划</h3>
+              <p id="plan-text"></p>
+            </div>
+            <button class="link" data-do="plan">写计划</button>
+          </div>
         </div>
         <div class="panel report">
           <div class="between">
-            <h2><i data-icon="paper"></i>日报预览</h2>
-            <span class="muted" id="report-date"></span>
+            <h2><i data-icon="paper"></i>个人日报</h2>
+            <div class="ranges" aria-label="汇总范围" role="group">
+              <button data-do="span:1">当天</button><button data-do="span:3">近 3 天</button
+              ><button data-do="span:7">近 7 天</button>
+            </div>
+          </div>
+          <div class="between modes">
+            <div>
+              <span id="report-date"></span>
+              <div id="source" aria-live="polite"></div>
+            </div>
+            <button data-do="ai" class="smart"><i data-icon="spark"></i>AI 整理</button>
           </div>
           <div id="report"></div>
+          <div class="between revisions">
+            <button class="link" data-do="revise"><i data-icon="edit"></i>编辑正文</button>
+            <button class="link" data-do="restore" hidden>恢复本机汇总</button>
+            <button class="link" data-do="old" hidden>查看上次草稿</button>
+          </div>
           <div class="actions">
             <button class="btn" data-do="copy"><i data-icon="copy"></i>复制</button>
             <button class="btn" data-do="download"><i data-icon="download"></i>下载</button>
-            <button class="btn primary" data-do="preview"><i data-icon="send"></i>预览通知</button>
+            <button class="btn primary" data-do="preview"><i data-icon="send"></i>发给机器人</button>
           </div>
           <p id="notice"></p>
         </div>
