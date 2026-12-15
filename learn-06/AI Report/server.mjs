@@ -1,8 +1,8 @@
 import { createServer } from 'node:http'
 import { spawn } from 'node:child_process'
-import { readFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { openStore } from './store.mjs'
 import { makeAI } from './ai.mjs'
 import Daybook from './web/workflow.js'
@@ -106,11 +106,22 @@ export function createApp(store, ai = null) {
   })
 }
 
+// 只有原课程布局才查找迁移前的数据库，避免独立副本误用上层目录的资料。
+export function databasePath(root) {
+  const current = join(root, '.workshop', 'personal.sqlite')
+  const parent = dirname(root)
+  if (basename(root) !== 'AI Report' || basename(parent) !== 'learn-06' || existsSync(current)) {
+    return current
+  }
+  const legacy = join(parent, '.workshop', 'personal.sqlite')
+  return existsSync(legacy) ? legacy : current
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const dir = fileURLToPath(new URL('./.workshop/', import.meta.url))
-  mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const file = databasePath(dirname(fileURLToPath(import.meta.url)))
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
   const bot = makeBot(process.env)
-  const store = openStore(join(dir, 'personal.sqlite'), bot)
+  const store = openStore(file, bot)
   const app = createApp(store, makeAI(process.env))
   app.listen(Number(process.env.PORT || 8786), '127.0.0.1', () => {
     const address = 'http://127.0.0.1:' + app.address().port

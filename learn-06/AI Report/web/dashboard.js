@@ -270,7 +270,7 @@ const Dashboard = (() => {
         dialog(
           '机器人 · ' + state.channel,
           `<p>${state.channel === '本地模拟' ? '当前仅做本地模拟，不会向群里发消息。' : '点「发给机器人」预览全文，确认后发到已配置的群。'}</p>
-        <div class="box">1. 在企业微信或飞书的测试群添加自定义机器人，复制 Webhook。\n2. 在课堂包的 learn-06 目录创建 .env 文件，写入 ROBOT_WEBHOOK=完整地址。飞书签名另填 FEISHU_SECRET。\n3. 停止旧服务，在该目录运行 node --env-file=.env server.mjs --open。</div><p class="muted">单文件版始终模拟。数据库版的任务独立保存。请勿将 Webhook 加入常用网站或截图分享。</p>`
+        <div class="box">1. 在企业微信或飞书的测试群添加自定义机器人，复制 Webhook。\n2. 在 AI Report 目录创建 .env 文件，写入 ROBOT_WEBHOOK=完整地址。飞书签名另填 FEISHU_SECRET。\n3. 停止旧服务，在该目录运行 node --env-file=.env server.mjs --open。</div><p class="muted">单文件版始终模拟。数据库版的任务独立保存。请勿将 Webhook 加入常用网站或截图分享。</p>`
         )
         break
     }

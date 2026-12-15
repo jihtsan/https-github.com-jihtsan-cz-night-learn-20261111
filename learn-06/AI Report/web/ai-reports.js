@@ -102,7 +102,7 @@ const AIReports = (() => {
       $('ai-day').dateTime = day
       $('ai-day').textContent = day.replaceAll('-', '.')
       if (local) {
-        empty('请打开数据库版', '先运行 learn-06 里的启动脚本，再查看 AI 日报。')
+        empty('请打开数据库版', '先运行 AI Report 里的启动脚本，再查看 AI 日报。')
         $('ai-local-link').hidden = false
       } else {
         empty('正在读取日报', '')
@@ -117,7 +117,7 @@ const AIReports = (() => {
       'AI 日报数据源',
       '<p>外部定时任务写入本机 SQLite。工作台按所选日期读取，不会调用模型或发送消息。</p>' +
         '<div class="box">' +
-        esc(database || 'learn-06/.workshop/personal.sqlite') +
+        esc(database || '连接恢复后可查看实际路径') +
         '</div>' +
         '<p>表名 <b>ai_reports</b>。day 填本地日期（YYYY-MM-DD），body 填纯文本，updated_at 记录 UTC 更新时间。每个日期保留一份日报。</p>' +
         (database ? '<button class="btn primary" data-do="copy-db">复制数据库路径</button>' : '')
