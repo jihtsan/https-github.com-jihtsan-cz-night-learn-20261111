@@ -14,6 +14,11 @@ export function openStore(file, bot) {
       day TEXT NOT NULL REFERENCES days(day), id INTEGER NOT NULL,
       title TEXT NOT NULL, result TEXT NOT NULL DEFAULT '', PRIMARY KEY (day,id)
     );
+    CREATE TABLE IF NOT EXISTS ai_reports (
+      day TEXT PRIMARY KEY NOT NULL CHECK (date(day, '+0 days') IS day),
+      body TEXT NOT NULL CHECK (length(trim(body, char(9,10,13,32))) > 0),
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS receipts (
       id INTEGER PRIMARY KEY, day TEXT NOT NULL REFERENCES days(day), version INTEGER NOT NULL,
       time TEXT NOT NULL, channel TEXT NOT NULL, delivery TEXT NOT NULL
@@ -61,6 +66,12 @@ export function openStore(file, bot) {
       channel: bot.name,
       receipts: db.prepare('SELECT * FROM receipts WHERE day=? ORDER BY id DESC').all(day),
     }
+  }
+  // 外部任务可以先写日报，当天不必有待办或 days 记录。
+  function aiReport(day) {
+    Daybook.validDay(day)
+    const report = db.prepare('SELECT body,updated_at FROM ai_reports WHERE day=?').get(day)
+    return { day, report: report ?? null, database: file }
   }
   function save(day, input) {
     db.exec('BEGIN IMMEDIATE')
@@ -133,5 +144,5 @@ export function openStore(file, bot) {
     db.prepare('UPDATE receipts SET delivery=? WHERE id=?').run(delivery, lastInsertRowid)
     return delivery
   }
-  return { read, save, notify, close: () => db.close() }
+  return { read, aiReport, save, notify, close: () => db.close() }
 }

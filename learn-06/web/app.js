@@ -111,6 +111,7 @@ async function load(day) {
     state = local ? withRecent(offlineRead(day)) : await api(day)
     $('add').reset()
     render()
+    AIReports.sync()
   } catch {
     if (!state) $('summary').textContent = '请启动本机服务，或双击 index.html 打开浏览器版。'
     toast('读取失败，请检查本机服务后刷新')
@@ -287,7 +288,7 @@ async function copy(body = Dashboard.draft.body, success = '已复制日报') {
   } catch {
     dialog(
       '手动复制',
-      '<textarea aria-label="日报正文" id="manual" rows="10" readonly>' + esc(body) + '</textarea>'
+      '<textarea aria-label="要复制的内容" id="manual" rows="10" readonly>' + esc(body) + '</textarea>'
     )
     $('manual').select()
   }
@@ -362,6 +363,16 @@ document.addEventListener('click', async (event) => {
       break
     case 'rows':
       rows()
+      break
+    case 'view':
+      AIReports.sync(param)
+      break
+    case 'ai-source':
+      AIReports.source()
+      break
+    case 'copy-db':
+      panel.close()
+      AIReports.copyPath()
       break
     case 'receipts':
       records()

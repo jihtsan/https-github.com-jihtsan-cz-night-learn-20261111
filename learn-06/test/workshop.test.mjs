@@ -161,10 +161,58 @@ test('无效日期、空标题和超长成果不会写入，长日报依然可�
   assert.ok(Daybook.report(state).length > 900)
 })
 
+test('AI 日报按日期只读，独立连接写入后可立即读取，不创建待办或发送记录', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'daybook-reports-'))
+  const file = join(dir, 'personal.sqlite')
+  const store = openStore(file, makeBot({}))
+  const writer = new DatabaseSync(file)
+  const app = createApp(store)
+  t.after(() => {
+    app.close()
+    writer.close()
+    store.close()
+    rmSync(dir, { recursive: true, force: true })
+  })
+  await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve))
+  const endpoint = 'http://127.0.0.1:' + app.address().port + '/api/ai-report'
+  const url = endpoint + '?day=' + day
+  const first = await fetch(url)
+  assert.equal(first.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await first.json(), { day, report: null, database: file })
+  assert.equal((await fetch(endpoint)).status, 400)
+  assert.equal((await fetch(endpoint + '?day=2026-02-30')).status, 400)
+  assert.equal((await fetch(url, { method: 'POST' })).status, 405)
+  const write = writer.prepare(`
+    INSERT INTO ai_reports(day,body) VALUES(?,?)
+    ON CONFLICT(day) DO UPDATE SET body=excluded.body, updated_at=CURRENT_TIMESTAMP
+  `)
+  assert.throws(() => write.run('2026-02-30', '无效日期'), /CHECK/)
+  assert.throws(() => write.run(day, '  \n'), /CHECK/)
+  write.run(day, '第一版')
+  assert.equal((await (await fetch(url)).json()).report.body, '第一版')
+  write.run('2026-12-14', '昨天的内容')
+  const body = "## 完成与成果\n整理了 Alice's 访谈。\n<示例>"
+  write.run(day, body)
+  const { report } = await (await fetch(url)).json()
+  assert.equal(report.body, body)
+  assert.match(report.updated_at, /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/)
+  assert.equal(store.aiReport('2026-12-14').report.body, '昨天的内容')
+  assert.equal(writer.prepare('SELECT COUNT(*) AS n FROM ai_reports').get().n, 2)
+  assert.equal(writer.prepare('SELECT COUNT(*) AS n FROM days').get().n, 0)
+  assert.equal(store.read(day).receipts.length, 0)
+  store.save(day, add)
+  assert.equal(store.aiReport(day).report.body, body)
+})
+
 test('页面与弹窗引用的操作图标均包含在本地 Lucide 图标集中', () => {
-  const [html, ...scripts] = ['index.html', 'app.js', 'desktop.js', 'dashboard.js', 'matrix.js'].map(
-    (file) => readFileSync(new URL('../web/' + file, import.meta.url), 'utf8')
-  )
+  const [html, ...scripts] = [
+    'index.html',
+    'app.js',
+    'desktop.js',
+    'dashboard.js',
+    'ai-reports.js',
+    'matrix.js',
+  ].map((file) => readFileSync(new URL('../web/' + file, import.meta.url), 'utf8'))
   const symbols = new Set([...html.matchAll(/<symbol id="lucide-([^"]+)"/g)].map((m) => m[1]))
   const icons = [
     ...html.matchAll(/data-icon="([^"]+)"/g),

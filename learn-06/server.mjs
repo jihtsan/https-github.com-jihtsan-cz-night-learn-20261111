@@ -21,6 +21,7 @@ const files = new Map(
     'icons/LUCIDE-LICENSE.txt': 'text/plain',
     'workflow.js': 'text/javascript',
     'dashboard.js': 'text/javascript',
+    'ai-reports.js': 'text/javascript',
     'matrix.js': 'text/javascript',
     'landscape.js': 'text/javascript',
     'desktop.js': 'text/javascript',
@@ -56,8 +57,17 @@ export function createApp(store, ai = null) {
         return res.end(file.content)
       }
     }
-    if (path !== '/api/day') return json(404, { error: '没有此页面' })
     const day = new URLSearchParams(query).get('day')
+    if (path === '/api/ai-report') {
+      if (req.method !== 'GET') return json(405, { error: '日报只支持读取' })
+      try {
+        return json(200, store.aiReport(day))
+      } catch (error) {
+        if (error.code) return json(503, { error: '暂时无法读取日报' })
+        return json(400, { error: '日期无效' })
+      }
+    }
+    if (path !== '/api/day') return json(404, { error: '没有此页面' })
     try {
       let delivery
       if (req.method === 'POST') {
