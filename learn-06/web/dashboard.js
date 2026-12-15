@@ -171,13 +171,14 @@ const Dashboard = (() => {
     document.querySelector('[data-do=ai]').innerHTML =
       icon('sparkles') + (pending ? '停止整理' : autoTarget ? '停止自动整理' : 'AI 整理')
   }
+  function stopAI() {
+    if (!pending && !autoTarget) return
+    stopRequest()
+    autoTarget = null
+    showReport()
+  }
   function aiDialog() {
-    if (pending || autoTarget) {
-      stopRequest()
-      autoTarget = null
-      showReport()
-      return
-    }
+    if (pending || autoTarget) return stopAI()
     const source = Daybook.report(state, span)
     const instructions = state.ai
       ? `<p>将以下记录交给 <b>${esc(state.ai)}</b> 整理。请先去掉隐私信息，云端模型可能计费。结果会替换当前草稿，不会发到群里。</p>
@@ -291,6 +292,7 @@ const Dashboard = (() => {
   }
   return {
     sync,
+    stopAI,
     action,
     submit,
     get draft() {

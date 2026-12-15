@@ -410,8 +410,127 @@ h3 {
   font-size: 14px;
   font-weight: 600;
 }
-.report h2 i {
+.report-head {
+  flex-wrap: wrap;
+}
+.report-tabs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.report-tabs button {
+  gap: 7px;
+  color: #abb7cd;
+  font-size: 16px;
+  font-weight: 500;
+  min-height: 34px;
+  white-space: nowrap;
+}
+.report-tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 18px;
+}
+.report-tabs button[aria-pressed='true'] i {
   color: #c9b3ff;
+}
+.report-tabs button[aria-pressed='true'] svg {
+  width: 21px;
+  height: 21px;
+}
+#personal-view,
+#ai-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+#ai-status,
+.ai-foot,
+.ai-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+#ai-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+#ai-status:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #81e9ce;
+  box-shadow: 0 0 9px #81e9ce55;
+}
+#ai-status.offline:before {
+  background: #ffc78d;
+  box-shadow: none;
+}
+.ai-meta {
+  margin: 19px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+#ai-empty {
+  flex: 1;
+  min-height: 250px;
+}
+#ai-local-link {
+  margin-top: 15px;
+}
+#ai-content {
+  margin: 16px 0 22px;
+  max-height: clamp(280px, 42svh, 520px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: #acbbdc55 transparent;
+  padding-right: 6px;
+}
+#ai-content h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 17px 0 5px;
+}
+#ai-content h3:first-child {
+  margin-top: 0;
+}
+#ai-content h3:before {
+  content: '';
+  height: 14px;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(#93dfff, #bea3ff);
+}
+#ai-content p {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  font-size: 14px;
+  color: #ced9ef;
+}
+.ai-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1050px) {
+  .report-tabs {
+    gap: 12px;
+  }
+  .report-tabs button {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .report-tabs button[aria-pressed='true'] {
+    font-size: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .report-tabs button[aria-pressed='false'] i {
+    display: none;
+  }
 }
 .link,
 .icon,
