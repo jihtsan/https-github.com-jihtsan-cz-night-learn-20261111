@@ -87,6 +87,20 @@ AI_KEY=替换为自己的密钥
 3. 重新运行 `node --env-file=.env server.mjs --open`，检查日报下方的实际渠道。点「发给机器人」只打开预览，检查包含「【AI夜校】」前缀的完整内容。确认后才会发送到配置的群，群成员可见。课堂消息超过 2000 字节时请精简或下载。
 4. 在「通知记录」查看状态。超时后先去群里核实，不会自动重发。同一截止日和渠道已接收的相同正文不能重复发送。先前日期发生变化时，刷新并重新预览。
 
+## 图标来源
+
+五个常用网站直接使用各自的官方图标，原文件随页面保存在 `web/icons/`。它们只用于标识链接指向的网站，品牌标识的权利归各自权利人所有。
+
+| 入口 | 素材出处 |
+| --- | --- |
+| WorkBuddy | [官网图标](https://assets.workbuddy.cn/web/workbuddy/37074787358e851892c311c923d9665f46f8771f/assets/logo.svg) |
+| 腾讯文档 | [桌面网页版标志](https://docs.gtimg.com/docs-design-resources/pc/svg/Logo-efe5613b73.svg) |
+| 飞书 | [官网分享图标](https://p1-hera.feishucdn.com/tos-cn-i-jbbdkfciu3/84a9f036fe2b44f99b899fff4beeb963~tplv-jbbdkfciu3-image:100:100.image) |
+| DeepSeek | [开发文档图标](https://api-docs.deepseek.com/img/favicon.svg) |
+| GitHub | [官网图标](https://github.githubassets.com/favicons/favicon.svg) |
+
+设置、复制、下载等操作图标来自 [Lucide Static](https://lucide.dev/guide/static) 1.92.0。页面内嵌了所用的 SVG 符号，保留了 [Lucide 与 Feather 许可](web/icons/LUCIDE-LICENSE.txt)。新增的其他网站默认显示名字的第一个字，打开工作台时不会向书签网站或第三方图标服务发请求。
+
 ## 验证
 
 在本目录运行 `node --test test/workshop.test.mjs`。测试使用临时数据库、本机模型接口替身和模拟机器人，无需密钥，不会向真实群发消息。

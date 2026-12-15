@@ -8,25 +8,6 @@ const Desktop = (() => {
     ocean,
     volume
   const two = (n) => String(n).padStart(2, '0')
-  const symbols = {
-    'www.workbuddy.cn':
-      '<rect width="40" height="40" rx="11" fill="#3470fe"/><path d="M7 12l6 16c1 2 4 2 5 0l4-10 4 10q3 4 5-1l4-13" stroke="white" stroke-width="4" stroke-linecap="round" fill="none"/><path fill="#bcffde" d="m27 5 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>',
-    'docs.qq.com':
-      '<rect width="40" height="40" rx="11" fill="#f4fbff"/><path d="M10 10q0-3 3-3h11l7 7v16q0 3-3 3H13q-3 0-3-3Z" fill="#1976ff"/><path d="M24 7v7h7" fill="#65dfff"/><path d="M15 20h11m-11 5h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
-    'www.feishu.cn':
-      '<rect width="40" height="40" rx="11" fill="white"/><path fill="#1974ff" d="M6 13q8 8 24 8-5 15-15 9Q9 27 6 13Z"/><path fill="#00c8ba" d="M11 21Q24 19 34 6q-1 16-15 20Z"/><path fill="#00a9ff" d="M10 29q3 1 13-5l-6 8H6Z"/>',
-    'chat.deepseek.com':
-      '<rect width="40" height="40" rx="11" fill="#f7fcff"/><path fill="#446df7" d="M6 18c1-11 12-7 16-2l6 6c1-1 1-4 0-6q-3-3-1-7 4 2 5 6l5-2q0 5-5 6c0 12-14 16-22 9-3-3-5-6-4-10Zm5-1c4 9 10 11 15 8-6 1-8-10-15-8Z"/><circle fill="white" cx="17" cy="16.5" r="1.3"/>',
-    'github.com':
-      '<rect width="40" height="40" rx="11" fill="#181925"/><path fill="#fff" d="M20 5a15 15 0 0 0-5 29v-3q-6 1-7-4c-2-2-1-2 1-1 2 2 3 3 6 2l1-2c-7 0-10-8-6-13l.3-5 5 2q5-1 9 0l5-2 .5 5c4 5 1 13-6 13q1 1 1 3v5A15 15 0 0 0 20 5Z"/>',
-  }
-  function symbol(name, url) {
-    const hostname = new URL(url).hostname
-    const art = Object.hasOwn(symbols, hostname) && symbols[hostname]
-    return art
-      ? '<svg viewBox="0 0 40 40" aria-hidden="true">' + art + '</svg>'
-      : esc(Array.from(name)[0].toUpperCase())
-  }
   // 只滚动真正变化的数字，屏幕阅读器始终读完整的值。
   function digits(el, value) {
     if (el.dataset.value === value) return
@@ -195,8 +176,8 @@ const Desktop = (() => {
         dialog(
           '我的工作台',
           `<p class="muted">${esc($('mode').textContent)}</p><div class="tool-list">
-          <button data-do="rows">${icon('table')}数据表</button><button data-do="bot">${icon('bot')}机器人 · ${esc(state.channel)}</button>
-          <button data-do="receipts">${icon('bell')}通知记录</button><button data-do="links">${icon('grid')}管理常用网站</button><button data-do="scenes">${icon('mountain')}场景与动效</button></div>`
+          <button data-do="rows">${icon('table-2')}数据表</button><button data-do="bot">${icon('bot')}机器人 · ${esc(state.channel)}</button>
+          <button data-do="receipts">${icon('bell')}通知记录</button><button data-do="links">${icon('layout-grid')}管理常用网站</button><button data-do="scenes">${icon('mountain')}场景与动效</button></div>`
         )
         break
       case 'scenes':
@@ -293,5 +274,5 @@ const Desktop = (() => {
       if (e.key === 'Escape' && focused && !panel.open) focus()
     })
   }
-  return { start, action, progress, symbol, celebrate }
+  return { start, action, progress, celebrate }
 })()

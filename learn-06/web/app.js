@@ -14,38 +14,8 @@ let state,
   busy = false,
   timer,
   temporary = false
-const paths = {
-  mountain: 'M2 19 9 6l5 9 3-5 5 9H2Z M15 5h.01 M7 10l2 1 2-1',
-  down: 'm6 9 6 6 6-6',
-  enter: 'M20 5v8H4m5-5-5 5 5 5',
-  sunrise: 'M2 18h20M7 18a5 5 0 0 1 10 0M12 3v5M9 6l3-3 3 3M3 10l2 2M21 10l-2 2M4 21h16',
-  sound: 'M3 10v4M7.5 6v12M12 2v20M16.5 8v8M21 10v4',
-  focus:
-    'M8 3H4q-1 0-1 1v4M16 3h4q1 0 1 1v4M21 16v4q0 1-1 1h-4M8 21H4q-1 0-1-1v-4M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
-  settings:
-    'm9 5 1-3h4l1 3 2 1 3-.5 2 3-2 2.5v2l2 2.5-2 3-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3L4 13v-2L2 8.5l2-3 3 .5 2-1ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
-  sliders:
-    'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
-  reset: 'M4 10a8 8 0 1 1 0 5M4 4v6h6',
-  grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
-  bot: 'M4 6h16v14H4z M12 6V2M10 2h4M1 11v4M23 11v4M9 11v2M15 11v2M10 17h4',
-  spark: 'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z M19 2v6 M16 5h6',
-  table: 'M3 4h18v16H3z M3 10h18M3 15h18M10 4v16',
-  bell: 'M4 17h16c-2-2-2-5-2-7a6 6 0 0 0-12 0c0 2 0 5-2 7Z M10 20q2 3 4 0 M12 2v2',
-  left: 'm15 6-6 6 6 6',
-  right: 'm9 6 6 6-6 6',
-  close: 'M6 6l12 12M6 18 18 6',
-  plus: 'M12 5v14M5 12h14',
-  download: 'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
-  copy: 'M9 9h12v12H9z M15 5V3H3v12h2',
-  send: 'M21 3 3 10l8 3 3 8Z M11 13 21 3',
-  paper: 'M5 3h9l5 5v13H5Z M14 3v6h5M9 12h6M9 16h6',
-  checklist: 'M3 6l2 2 4-4 M12 6h9M3 13l2 2 4-4M12 13h9M3 20h6M12 20h9',
-  check: 'm5 12 5 5L20 6',
-  edit: 'm4 16-1 5 5-1 13-13-4-4z M14 6l4 4',
-}
 function icon(name, size = 17) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#lucide-${name}"/></svg>`
 }
 document
   .querySelectorAll('[data-icon]')
@@ -70,7 +40,7 @@ function toast(message) {
 }
 function dialog(title, html) {
   panel.innerHTML = `<div class="between"><h2 id="panel-title">${esc(title)}</h2>
-    <button class="icon" data-do="close" aria-label="关闭">${icon('close', 21)}</button></div>
+    <button class="icon" data-do="close" aria-label="关闭">${icon('x', 21)}</button></div>
     <div class="stack">${html}</div><p id="error" class="error" role="alert"></p>`
   if (!panel.open) panel.showModal()
   panel.scrollTop = 0
@@ -196,7 +166,7 @@ function render() {
       <button data-do="complete:${t.id}" class="check ${t.result ? 'done-icon' : ''}" aria-label="${t.result ? '查看成果' : '记录成果'} · ${esc(t.title)}">${t.result ? icon('check', 15) : ''}</button>
       <div class="body"><button data-do="complete:${t.id}">${esc(t.title)}</button>${t.result ? '<p>' + esc(t.result) + '</p>' : ''}</div>
       ${t.result ? '' : '<button class="link" data-do="complete:' + t.id + '">完成</button>'}
-      <button class="icon" data-do="edit:${t.id}" aria-label="编辑任务 · ${esc(t.title)}">${icon('edit')}</button>
+      <button class="icon" data-do="edit:${t.id}" aria-label="编辑任务 · ${esc(t.title)}">${icon('pencil')}</button>
     </div>`
         )
         .join('')

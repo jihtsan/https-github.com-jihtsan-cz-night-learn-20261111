@@ -34,6 +34,21 @@ const Dashboard = (() => {
       return null
     }
   }
+  // 只读随网页提供的官网图标，打开工作台时不向书签网站发请求。
+  const siteIcons = {
+    'workbuddy.cn': 'icons/workbuddy.svg',
+    'docs.qq.com': 'icons/tencent-docs.svg',
+    'feishu.cn': 'icons/feishu.png',
+    'deepseek.com': 'icons/deepseek.svg',
+    'github.com': 'icons/github.svg',
+  }
+  function siteIcon(name, url) {
+    const host = new URL(url).hostname.replace(/^www\./, '')
+    const domain = host === 'chat.deepseek.com' ? 'deepseek.com' : host
+    const letter = esc(Array.from(name)[0].toUpperCase())
+    if (!Object.hasOwn(siteIcons, domain)) return letter
+    return `<img src="${siteIcons[domain]}" alt="${letter}" />`
+  }
   function renderLinks() {
     if (!links) {
       try {
@@ -45,7 +60,7 @@ const Dashboard = (() => {
       links
         .map(
           ({ name, url }, i) =>
-            `<a href="${esc(url)}" title="${esc(url)}" rel="noopener noreferrer" target="_blank"><b class="mark m${i % 5}">${Desktop.symbol(name, url)}</b><span>${esc(name)}</span></a>`
+            `<a href="${esc(url)}" title="${esc(url)}" rel="noopener noreferrer" target="_blank"><b class="mark m${i % 5}" aria-hidden="true">${siteIcon(name, url)}</b><span>${esc(name)}</span></a>`
         )
         .join('') +
       '<button class="new-link" data-do="shortcut" aria-label="添加网址">' +
@@ -60,7 +75,7 @@ const Dashboard = (() => {
       <div>${links
         .map(
           ({ name, url }, i) => `<div class="site between">
-      <button data-do="shortcut:${i}"><span>${esc(name)}<small>${esc(new URL(url).hostname)}</small></span>${icon('edit')}</button>
+      <button data-do="shortcut:${i}"><span>${esc(name)}<small>${esc(new URL(url).hostname)}</small></span>${icon('pencil')}</button>
       <button class="danger" data-do="remove:${i}">移除</button></div>`
         )
         .join('')}</div>
@@ -148,7 +163,7 @@ const Dashboard = (() => {
     document.querySelector('[data-do=restore]').hidden = pending || draft.kind === 'local'
     document.querySelector('[data-do=old]').hidden = !previous
     document.querySelector('[data-do=ai]').innerHTML =
-      icon('spark') + (pending ? '停止整理' : autoTarget ? '停止自动整理' : 'AI 整理')
+      icon('sparkles') + (pending ? '停止整理' : autoTarget ? '停止自动整理' : 'AI 整理')
   }
   function aiDialog() {
     if (pending || autoTarget) {

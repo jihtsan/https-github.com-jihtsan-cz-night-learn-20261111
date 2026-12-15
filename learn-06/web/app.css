@@ -305,11 +305,17 @@ h1 span {
   transform: translateY(calc(-13px * var(--lift, 0))) scale(calc(1 + 0.38 * var(--lift, 0)));
   transition: transform 0.22s cubic-bezier(0.2, 0.92, 0.38, 1.35);
 }
-.mark:has(svg:not([width])) {
-  background: none;
+.mark:has(img) {
+  background: #fff;
 }
-.mark svg:not([width]) {
-  width: 100%;
+.mark img {
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+}
+.lucide-sprite {
+  position: absolute;
+  pointer-events: none;
 }
 .m1 {
   background: linear-gradient(130deg, #31adbc, #285994);
@@ -1157,9 +1163,6 @@ th:nth-child(2) {
   #links a:not(:first-child),
   #links .new-link {
     width: 16%;
-  }
-  #links .mark svg:not([width]) {
-    height: 100%;
   }
   .today {
     left: calc(100% - 5px);
