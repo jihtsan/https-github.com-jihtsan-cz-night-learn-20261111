@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>搭档 · 周六 AI 体验课</title>
+    <title>我的一天 · 个人工作台</title>
     <link rel="icon" href="art.svg" />
     <link rel="stylesheet" href="app.css" />
     <script defer src="workflow.js"></script>
@@ -14,19 +14,69 @@
       <div class="wrap bar">
         <div class="brand">
           <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
-            <rect x="0" y="0" width="36" height="36" rx="11" fill="#365ff5" />
+            <rect width="36" height="36" rx="11" fill="#365ff5" />
             <path d="m6 14 21-6-9 11z" fill="#c7daff" />
             <path d="m14 18 13-10-8 19Z" fill="white" />
             <path d="m14 18 1 6 2-3" fill="#a5befe" />
           </svg>
-          搭档
+          我的一天
         </div>
-        <nav id="nav" aria-label="项目视图"></nav>
-        <div id="account"></div>
+        <span id="mode"></span>
+        <nav aria-label="工具">
+          <button data-do="rows"><i data-icon="table"></i>数据表</button>
+          <button data-do="receipts"><i data-icon="bell"></i>通知记录</button>
+        </nav>
       </div>
     </header>
-    <main class="wrap" id="app"><p>正在打开工作台…</p></main>
+    <main class="wrap">
+      <section class="hero">
+        <div class="date-row">
+          <button class="arrow" data-do="prev" aria-label="前一天"><i data-icon="left"></i></button>
+          <h1 id="day-title"></h1>
+          <button class="arrow" data-do="next" aria-label="后一天"><i data-icon="right"></i></button>
+          <button class="today" data-do="today" hidden>今天</button>
+        </div>
+        <p id="summary"></p>
+        <div class="progress">
+          <div class="track"><div id="fill"></div></div>
+          <span id="ratio"></span>
+        </div>
+      </section>
+      <section class="workspace">
+        <div class="panel tasks">
+          <div class="between">
+            <h2><i data-icon="checklist"></i>任务清单</h2>
+            <button class="link" data-do="examples" id="examples">试试示例</button>
+          </div>
+          <form id="add">
+            <input
+              name="title"
+              required
+              maxlength="80"
+              aria-label="任务名称"
+              autocomplete="off"
+              placeholder="记下一件要做的事…"
+            />
+            <button class="btn primary"><i data-icon="plus"></i>添加</button>
+          </form>
+          <div id="tasks"></div>
+        </div>
+        <div class="panel report">
+          <div class="between">
+            <h2><i data-icon="paper"></i>日报预览</h2>
+            <span class="muted" id="report-date"></span>
+          </div>
+          <div id="report"></div>
+          <div class="actions">
+            <button class="btn" data-do="copy"><i data-icon="copy"></i>复制</button>
+            <button class="btn" data-do="download"><i data-icon="download"></i>下载</button>
+            <button class="btn primary" data-do="preview"><i data-icon="send"></i>预览通知</button>
+          </div>
+          <p id="notice"></p>
+        </div>
+      </section>
+    </main>
     <dialog id="panel" aria-labelledby="panel-title"></dialog>
-    <div id="toast" role="status" hidden></div>
+    <div id="toast" hidden role="status"></div>
   </body>
 </html>

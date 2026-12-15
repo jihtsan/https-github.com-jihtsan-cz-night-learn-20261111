@@ -1,121 +1,90 @@
 import { DatabaseSync } from 'node:sqlite'
-import { randomBytes } from 'node:crypto'
-import workshop from './web/workflow.js'
+import Daybook from './web/workflow.js'
 
 export function openStore(file, bot) {
   const db = new DatabaseSync(file)
   db.exec(`
     PRAGMA foreign_keys = ON;
     PRAGMA busy_timeout = 3000;
-    CREATE TABLE IF NOT EXISTS members (
-      id INTEGER PRIMARY KEY, name TEXT NOT NULL, code TEXT NOT NULL UNIQUE
+    CREATE TABLE IF NOT EXISTS days (
+      day TEXT PRIMARY KEY, plan TEXT NOT NULL DEFAULT '', version INTEGER NOT NULL DEFAULT 0
     );
     CREATE TABLE IF NOT EXISTS tasks (
-      id INTEGER PRIMARY KEY, job INTEGER NOT NULL REFERENCES members(id),
-      title TEXT NOT NULL, output TEXT NOT NULL, checks TEXT NOT NULL, sample TEXT NOT NULL,
-      stage INTEGER NOT NULL CHECK(stage BETWEEN 0 AND 3), owner INTEGER REFERENCES members(id),
-      version INTEGER NOT NULL, body TEXT NOT NULL, note TEXT NOT NULL
+      day TEXT NOT NULL REFERENCES days(day), id INTEGER NOT NULL,
+      title TEXT NOT NULL, result TEXT NOT NULL DEFAULT '', PRIMARY KEY (day,id)
     );
-    CREATE TABLE IF NOT EXISTS events (
-      id INTEGER PRIMARY KEY, taskId INTEGER NOT NULL REFERENCES tasks(id),
-      actor INTEGER NOT NULL REFERENCES members(id), label TEXT NOT NULL, time TEXT NOT NULL,
-      message TEXT NOT NULL, channel TEXT NOT NULL, delivery TEXT NOT NULL
+    CREATE TABLE IF NOT EXISTS receipts (
+      id INTEGER PRIMARY KEY, day TEXT NOT NULL REFERENCES days(day), version INTEGER NOT NULL,
+      time TEXT NOT NULL, channel TEXT NOT NULL, delivery TEXT NOT NULL
     );
-    UPDATE events SET delivery='unknown' WHERE delivery='sending';
+    UPDATE receipts SET delivery='unknown' WHERE delivery='sending';
   `)
-  function transaction(change) {
+  function read(day) {
+    const base = Daybook.empty(day)
+    const row = db.prepare('SELECT plan,version FROM days WHERE day=?').get(day)
+    return {
+      ...base,
+      ...row,
+      channel: bot.name,
+      tasks: db.prepare('SELECT id,title,result FROM tasks WHERE day=? ORDER BY id').all(day),
+      receipts: db.prepare('SELECT * FROM receipts WHERE day=? ORDER BY id DESC').all(day),
+    }
+  }
+  function save(day, input) {
     db.exec('BEGIN IMMEDIATE')
     try {
-      const result = change()
+      const next = Daybook.update(read(day), input)
+      db.prepare(
+        `INSERT INTO days(day,plan,version) VALUES (?,?,?)
+        ON CONFLICT(day) DO UPDATE SET plan=excluded.plan, version=excluded.version`
+      ).run(day, next.plan, next.version)
+      if (input.action === 'add') {
+        const t = next.tasks.at(-1)
+        db.prepare('INSERT INTO tasks(day,id,title) VALUES(?,?,?)').run(day, t.id, t.title)
+      } else if (input.action === 'delete') {
+        db.prepare('DELETE FROM tasks WHERE day=? AND id=?').run(day, input.id)
+      } else if (input.action !== 'plan') {
+        const t = next.tasks.find((task) => task.id === input.id)
+        db.prepare('UPDATE tasks SET title=?, result=? WHERE day=? AND id=?').run(
+          t.title,
+          t.result,
+          day,
+          t.id
+        )
+      }
       db.exec('COMMIT')
-      return result
     } catch (error) {
       db.exec('ROLLBACK')
       throw error
     }
   }
-  const add = db.prepare(
-    'INSERT INTO tasks (id,job,title,output,checks,sample,stage,owner,version,body,note) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
-  )
-  function insert(t) {
-    add.run(
-      t.id,
-      t.job,
-      t.title,
-      t.output,
-      JSON.stringify(t.checks),
-      t.sample,
-      t.stage,
-      t.owner,
-      t.version,
-      t.body,
-      t.note
+  async function notify(day, input) {
+    const state = read(day)
+    const message = Daybook.message(state)
+    Daybook.check(
+      input.confirmed === true &&
+        input.version === state.version &&
+        input.channel === bot.name &&
+        input.message === message,
+      '日报或渠道已变化，请重新预览后确认'
     )
-  }
-  transaction(() => {
-    if (!db.prepare('SELECT id FROM members LIMIT 1').get()) {
-      const create = db.prepare('INSERT INTO members VALUES(?,?,?)')
-      workshop.people.forEach((p, i) => create.run(i, p.name, randomBytes(8).toString('hex')))
-      workshop.initial().forEach(insert)
-    }
-  })
-  function tasks() {
-    return db
-      .prepare('SELECT * FROM tasks ORDER BY id')
-      .all()
-      .map((t) => ({ ...t, checks: JSON.parse(t.checks) }))
-  }
-  function snapshot(me) {
-    return {
-      me,
-      tasks: tasks(),
-      events: db.prepare('SELECT * FROM events ORDER BY id DESC').all(),
-      channel: bot.name,
-    }
-  }
-  async function dispatch(id, message) {
+    const prior = state.receipts.find((r) => r.channel === bot.name && r.version === state.version)
+    Daybook.check(
+      !prior ||
+        prior.delivery === 'failed' ||
+        prior.delivery === 'preview' ||
+        (prior.delivery === 'unknown' && input.retry === prior.id),
+      '此版本已发出或送达待核对，请先查看记录'
+    )
+    const { lastInsertRowid } = db
+      .prepare(
+        `INSERT INTO receipts(day,version,time,channel,delivery)
+      VALUES (?,?,?,?,'sending')`
+      )
+      .run(day, state.version, new Date().toISOString(), bot.name)
     const delivery = await bot.send(message)
-    db.prepare('UPDATE events SET delivery=? WHERE id=?').run(delivery, id)
+    db.prepare('UPDATE receipts SET delivery=? WHERE id=?').run(delivery, lastInsertRowid)
+    return delivery
   }
-  async function change(actor, input) {
-    if (input.action === 'retry') {
-      const item = db.prepare(`UPDATE events SET delivery='sending' WHERE id=? AND channel=?
-        AND delivery IN ('failed','unknown') RETURNING message`)
-      const event = actor === 0 && Number.isInteger(input.id) && item.get(input.id, bot.name)
-      if (!event) throw new Error('仅负责人可重试当前渠道的失败通知')
-      await dispatch(input.id, event.message)
-      return input.id
-    }
-    // 认领、角色校验、状态变更和通知记录在同一个写事务中完成。
-    const entry = transaction(() => {
-      const { task: t, event: e } = workshop.apply(tasks(), actor, input)
-      if (input.action === 'create') insert(t)
-      else {
-        const result = db
-          .prepare(
-            `UPDATE tasks SET stage=?,owner=?,body=?,note=?,version=?
-          WHERE id=? AND version=?`
-          )
-          .run(t.stage, t.owner, t.body, t.note, t.version, t.id, input.version)
-        if (result.changes !== 1) throw new Error('任务已变更，请刷新后再试')
-      }
-      const { lastInsertRowid } = db
-        .prepare(
-          `INSERT INTO events
-        (taskId,actor,label,time,message,channel,delivery) VALUES(?,?,?,?,?,?,?)`
-        )
-        .run(e.taskId, e.actor, e.label, e.time, e.message, bot.name, e.message ? 'sending' : 'log')
-      return { id: lastInsertRowid, message: e.message }
-    })
-    // 网络失败不回滚成果，也不会阻塞其他小组成员写入。
-    if (entry.message) await dispatch(entry.id, entry.message)
-    return entry.id
-  }
-  return {
-    snapshot,
-    change,
-    credentials: () => db.prepare('SELECT name,code FROM members ORDER BY id').all(),
-    identify: (code) => db.prepare('SELECT id FROM members WHERE code=?').get(code)?.id,
-    close: () => db.close(),
-  }
+  return { read, save, notify, close: () => db.close() }
 }
