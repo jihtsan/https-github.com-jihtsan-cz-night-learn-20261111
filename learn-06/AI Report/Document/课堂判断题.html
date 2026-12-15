@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作台要加什么？ · 第六课课堂判断题</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    color: #142f38;
+    background: #f8f8f3;
+    font: 500 clamp(16px, 1.5vw, 23px)/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  main { width: min(90%, 1120px); margin: auto; padding: clamp(18px, 4vh, 60px) 0 }
+  header, footer, nav, .choices button { display: flex; align-items: center; gap: .65em }
+  header, footer { justify-content: space-between; flex-wrap: wrap }
+  header { border-bottom: 2px solid; padding-bottom: .7em; font-weight: 700 }
+  header span { color: #9b421e; font-variant-numeric: tabular-nums }
+  h1 { font-size: 1.05em; margin: 1.5em 0 .5em; color: #17685b }
+  h2 { font-size: clamp(26px, 3.2vw, 48px); line-height: 1.4; margin: 0; min-height: 2.8em; text-wrap: balance }
+  p { margin: 0 }
+  .hint { color: #4d6062; margin: 1em 0 .8em; font-size: .9em }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: .7em }
+  button { font: inherit; color: inherit; cursor: pointer; background: transparent; border: 1px solid #82918d; border-radius: .5em; padding: .45em 1em; min-height: 44px }
+  button:focus-visible { outline: 3px solid #3767bf; outline-offset: 3px }
+  button:disabled { cursor: default; opacity: .45 }
+  .choices button { font-size: 1.15em; font-weight: 650; background: #fff; padding: .65em .9em }
+  b { font: 700 .85em/1.8 ui-monospace, monospace; width: 1.8em; border-radius: .25em; background: #e8eeeb; color: #28584e }
+  button:hover:enabled { border-color: #17685b; box-shadow: inset 0 0 0 1px #17685b }
+  .choices [aria-pressed="true"], #next { background: #135e52; color: white; border-color: #135e52 }
+  .choices [aria-pressed="true"]::after { content: "已选"; font-size: .7em; margin-left: auto; white-space: nowrap }
+  .feedback { margin: 1.2em 0; min-height: 5.2em; padding-left: 1em; border-left: 4px solid #cb642d }
+  strong { display: block; margin-bottom: .3em; color: #913a15 }
+  footer { border-top: 1px solid #a3aeaa; padding-top: 1em }
+  small { color: #4d6062 }
+  @media(max-width: 620px) {
+    .choices { grid-template-columns: 1fr; gap: .5em }
+    .choices button { padding: .4em .65em }
+    header, small { font-size: .85em }
+    h1 { margin-top: 1em }
+    h2, .feedback { min-height: 0 }
+    nav { width: 100%; justify-content: space-between }
+  }
+</style>
+<main>
+  <header>AI 夜校　/　第六课　·　课堂判断题 <span id="count"></span></header>
+  <section aria-live="polite" aria-atomic="true">
+    <h1>工作台要加后端吗？要加数据库吗？</h1>
+    <h2 id="question"></h2>
+  </section>
+  <p class="hint">每题都从纯前端网页出发。选一个够用的方案，云端定时服务也算后端。</p>
+  <div class="choices" role="group" aria-labelledby="question">
+    <button aria-pressed="false"><b>A</b>两者都不用加</button>
+    <button aria-pressed="false"><b>B</b>只加后端</button>
+    <button aria-pressed="false"><b>C</b>只加数据库</button>
+    <button aria-pressed="false"><b>D</b>两者都加</button>
+  </div>
+  <div class="feedback" role="status" aria-atomic="true">
+    <strong id="result"></strong>
+    <p id="reason"></p>
+  </div>
+  <footer>
+    <small>按 A–D 选择　·　按 ← → 切题</small>
+    <nav aria-label="切换题目">
+      <button id="prev">上一题</button>
+      <button id="next">下一题</button>
+    </nav>
+  </footer>
+</main>
+<script>
+  const cases = [
+    {
+      question: '我记了三条待办。刷新后能找回，晚上还能下载一份日报带走。',
+      answer: 'A',
+      why: '用当前浏览器的本地存储记住待办，下载 TXT 留下当时的正文。换到另一台电脑，文件可以带走，待办不会自动跟过去。'
+    },
+    {
+      question: '五点提醒我盘点。到时候网页已经关了，手机还开着，提醒内容每天都一样。',
+      answer: 'A',
+      why: '提前在手机里设好重复提醒，系统就能按时提醒。本课工作台上的「17:00」只记录计划时间，还没有设置系统提醒。'
+    },
+    {
+      question: '电脑关机后，五点还得查门店已有的在线库存接口。缺货就通知店长，无需另存历史。',
+      answer: 'B',
+      why: '让有权限的在线服务到点查询，再决定是否通知。库存系统已经保存了商品记录，工作台可以直接使用结果。'
+    },
+    {
+      question: '只在这台电脑的同一浏览器里离线盘点。要按日期和货号检索上万条明细，还要防止同日同货号重复。',
+      answer: 'C',
+      why: '浏览器内置的 IndexedDB 能按日期和货号建立索引，用两者共同标识一条记录。无需额外运行服务。这是可选方案，本课浏览器版只用简单的本地存储。'
+    },
+    {
+      question: '大家点一下就能用公司的付费模型改写文案。密钥必须保密，工作台用完不留稿。',
+      answer: 'B',
+      why: '让可信的后端核验调用权限、保管密钥，再把改写结果交回网页。只处理这一次请求，无需专门建表保存文案。'
+    },
+    {
+      question: '外部程序每天写日报，网页通过本机接口按日期取回。当天重跑只留一份，往日记录随时可查。',
+      answer: 'D',
+      why: '本课选用 Node.js 后端接收查询，用 SQLite 按日期保存日报。生成由另外安排的任务负责。页面每 30 秒读一次，读得再勤也不会多生成一份。'
+    }
+  ]
+  const choices = [...document.querySelectorAll('.choices button')]
+  const get = id => document.getElementById(id)
+  let index = 0
+
+  function show(i) {
+    index = i
+    get('count').textContent = '第 ' + (i + 1) + ' 题 / 共 ' + cases.length + ' 题'
+    get('question').textContent = cases[i].question
+    get('prev').disabled = i === 0
+    get('next').textContent = i === cases.length - 1 ? '回到第一题' : '下一题'
+    choices.forEach(button => button.setAttribute('aria-pressed', 'false'))
+    get('result').textContent = '选之前，先说理由'
+    get('reason').textContent = '这件事交给谁执行？以后要按什么条件查找或修改记录？'
+  }
+
+  function choose(button) {
+    const task = cases[index]
+    const selected = button.querySelector('b').textContent
+    choices.forEach(option => option.setAttribute('aria-pressed', String(option === button)))
+    const label = selected === task.answer ? '选对了' : '你选了 ' + selected
+    get('result').textContent = label + '　·　参考方案 ' + task.answer
+    get('reason').textContent = task.why
+  }
+
+  choices.forEach(button => button.onclick = () => choose(button))
+  get('prev').onclick = () => show(index - 1)
+  get('next').onclick = () => show((index + 1) % cases.length)
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.isComposing) return
+    const key = event.key.toUpperCase()
+    if (/^[A-D]$/.test(key)) choices['ABCD'.indexOf(key)].click()
+    else if (key === 'ARROWLEFT') get('prev').click()
+    else if (key === 'ARROWRIGHT') get('next').click()
+    else return
+    event.preventDefault()
+  })
+  show(0)
+</script>
+</html>
