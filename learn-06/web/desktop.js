@@ -58,7 +58,9 @@ const Desktop = (() => {
       hour < 6 ? '夜深了' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好'
     const first = Daybook.focusTask(state.tasks)
     $('summary').textContent = focused
-      ? first?.title || '留给自己 25 分钟'
+      ? first
+        ? [Daybook.timeLabel(first), first.title].filter(Boolean).join('  ')
+        : '留给自己 25 分钟'
       : state.day !== key()
         ? count
           ? '这一天完成了 ' + done + ' 件事'
@@ -212,13 +214,13 @@ const Desktop = (() => {
   }
   function celebrate(id, all) {
     if (Landscape.paused()) return
-    const btn = id ? document.querySelector('.point[data-do="complete:' + id + '"] .orb-core') : $('clock')
+    const btn = id ? document.querySelector('.point[data-do="complete:' + id + '"] .pin') : $('clock')
     const rect = btn.getBoundingClientRect()
     for (let i = 0; i < (all ? 60 : 12); i++) {
       const dot = document.createElement('b')
       dot.className = 'particle'
-      dot.style.left = (all ? innerWidth * 0.5 : rect.x + 11) + 'px'
-      dot.style.top = (all ? innerHeight * 0.45 : rect.y + 11) + 'px'
+      dot.style.left = (all ? innerWidth * 0.5 : rect.x + rect.width / 2) + 'px'
+      dot.style.top = (all ? innerHeight * 0.45 : rect.y + rect.height / 2) + 'px'
       dot.style.color = ['#81ffdd', '#ffd690', '#96bcff', '#d7a2ff'][i % 4]
       document.body.append(dot)
       const angle = i * 2.4,

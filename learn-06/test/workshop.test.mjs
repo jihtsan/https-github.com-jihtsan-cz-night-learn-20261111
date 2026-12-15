@@ -87,6 +87,56 @@ test('四象限允许任意落点，移动保留原稿和任务内容，专注�
   }
 })
 
+test('可直接输入时间或时间段，识别首尾的独立时刻，拒绝无效安排', () => {
+  assert.deepEqual(Daybook.quickTask('9：05 准备提纲'), {
+    title: '准备提纲',
+    start: '09:05',
+    end: '',
+  })
+  for (const line of ['14:30-15:30 录制', '录制 14:30 – 15:30', '14:30至15:30 录制']) {
+    assert.deepEqual(Daybook.quickTask(line), { title: '录制', start: '14:30', end: '15:30' })
+  }
+  for (const title of ['准备 14:30 的电话', '看 https://example.com:8000', '第 2 课']) {
+    assert.deepEqual(Daybook.quickTask(title), { title })
+  }
+  assert.throws(() => Daybook.quickTask('9:60 开会'), /24 小时/)
+  assert.throws(() => Daybook.quickTask('23:30-00:10 开会'), /晚于/)
+  for (const [start, end] of [
+    ['24:00', ''],
+    ['12:00', '12:00'],
+    ['', '10:00'],
+    [false, null],
+  ]) {
+    assert.throws(() => Daybook.update(Daybook.empty(day), { ...add, start, end }))
+  }
+})
+
+test('计划时间可新增、修改或清除，改时间不改变任务落点、成果或日报草稿', (t) => {
+  const s = openStore(':memory:', makeBot({}))
+  t.after(() => s.close())
+  s.save(day, { ...add, start: '09:00' })
+  const first = s.read(day)
+  const draft = { span: 1, stamp: Daybook.stamp(first, 1), body: '手动编辑的日报' }
+  assert.equal(Daybook.timeLabel(first.tasks[0]), '09:00')
+  s.save(day, { action: 'move', id: 1, urgency: 0.6, importance: 0.77, version: 1 })
+  const edit = { action: 'edit', id: 1, title: add.title, version: 1 }
+  s.save(day, { ...edit, start: '14:30', end: '15:30' })
+  const moved = s.read(day)
+  assert.equal(Daybook.timeLabel(moved.tasks[0]), '14:30–15:30')
+  assert.equal(moved.tasks[0].urgency, 0.6)
+  assert.equal(moved.tasks[0].result, '')
+  assert.equal(Daybook.report(moved), Daybook.report(first))
+  assert.match(Daybook.message(moved, draft), /手动编辑的日报/)
+  assert.throws(() => s.save(day, { ...edit, start: '16:00', end: '15:00' }), /晚于/)
+  s.save(day, { action: 'complete', id: 1, version: 1, result: '已录好' })
+  assert.equal(s.read(day).tasks[0].start, '14:30')
+  s.save(day, { ...edit, version: 2, start: '', end: '' })
+  const cleared = s.read(day).tasks[0]
+  assert.equal(Daybook.timeLabel(cleared), '')
+  assert.equal(cleared.result, '已录好')
+  assert.equal(cleared.importance, 0.77)
+})
+
 test('无效日期、空标题和超长成果不会写入，长日报依然可以导出', () => {
   assert.throws(() => Daybook.empty('2026-02-30'), /日期/)
   let state = Daybook.empty(day)
@@ -331,6 +381,8 @@ test('旧版 SQLite 的任务和发送记录升级后仍保留', async (t) => {
     rmSync(dir, { recursive: true, force: true })
   })
   assert.equal(s.read(day).tasks[0].title, '原任务')
+  assert.equal(Daybook.timeLabel(s.read(day).tasks[0]), '')
+  s.save(day, { action: 'edit', id: 1, title: '原任务', version: 1, start: '00:00', end: '00:45' })
   assert.equal(Daybook.zone(s.read(day).tasks[0]), -1)
   const move = { action: 'move', id: 1, urgency: 0.326, importance: 0.81, version: 1 }
   s.save(day, move)
@@ -341,6 +393,7 @@ test('旧版 SQLite 的任务和发送记录升级后仍保留', async (t) => {
   assert.equal(Daybook.zone(s.read('2026-12-14').tasks[0]), -1)
   assert.equal(s.read(day).tasks[0].urgency, 0.326)
   assert.equal(s.read(day).tasks[0].importance, 0.81)
+  assert.equal(Daybook.timeLabel(s.read(day).tasks[0]), '00:00–00:45')
   assert.equal(s.read(day).receipts[0].digest, null)
   await assert.rejects(s.notify(day, confirmation(s.read(day))), /已发出/)
 })

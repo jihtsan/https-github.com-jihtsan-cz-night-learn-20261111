@@ -160,36 +160,70 @@ function render(added) {
   $('mode').textContent = local ? (temporary ? '仅本次打开有效' : '保存在浏览器') : '保存在本机 SQLite'
   Desktop.progress(done, tasks.length)
   Matrix.render(added)
-  $('plan-text').textContent = state.plan || '给明天留一件最重要的事。'
-  document.querySelector('[data-do=plan]').textContent = state.plan ? '编辑' : '写计划'
+  $('plan-text').textContent = state.plan
+  document.querySelector('[data-do=plan]').textContent = state.plan ? '编辑' : '添加计划'
   Dashboard.sync()
   $('notice').textContent =
     channel === '本地模拟' ? '本地模拟 · 未外发' : channel + '机器人 · 确认后才会发到群里'
 }
-function taskForm(t, finish) {
+let picked = Daybook.schedule()
+function pickTime(time) {
+  picked = time
+  $('add').elements.title.placeholder = time.start ? '任务名称' : '添加待办，如 14:30 剪片'
+  $('picked-time').textContent = Daybook.timeLabel(time) || '时间'
+  $('pick-time').classList.toggle('scheduled', Boolean(time.start))
+  $('pick-time').setAttribute('aria-label', '设置计划时间 ' + Daybook.timeLabel(time))
+}
+$('add').addEventListener('reset', () => pickTime(Daybook.schedule()))
+
+function timeFields(time, label = '计划时间') {
+  return `<div class="times">
+    <div class="between"><span>${label}</span>
+      <button type="button" class="link" data-do="clear-time">清除时间</button></div>
+    <div class="time-inputs">
+      <label><span>开始</span><input type="time" name="start" aria-label="开始时间" value="${esc(time.start || '')}"></label>
+      <span>–</span>
+      <label><span>结束</span><input type="time" name="end" aria-label="结束时间" value="${esc(time.end || '')}"></label>
+    </div>
+    <small class="muted">可只填开始时间，也可以留空。</small>
+  </div>`
+}
+function timeDialog() {
+  const parsed = Daybook.quickTask($('add').elements.title.value)
+  dialog(
+    '安排时间',
+    `<form id="schedule">
+    ${timeFields(parsed.start ? parsed : picked, state.day.replaceAll('-', '.'))}
+    <button class="btn primary">确定</button>
+    </form>`
+  )
+}
+function taskForm(t, focusTime) {
   const example = Daybook.examples.find((e) => e[1] === t.title)
   dialog(
-    finish ? (t.result ? '查看成果' : '记录成果') : '编辑任务',
-    `<form id="entry" data-id="${t.id}" data-finish="${finish}">
-    ${
-      finish
-        ? `<div class="between task-info"><b>${esc(t.title)}</b>
-            <button type="button" class="link" data-do="edit:${t.id}">${icon('pencil')}编辑</button>
-          </div>
-          <span class="muted">${Matrix.description(t)}</span>
-          <label>具体做完了什么？<textarea name="result" rows="4" autofocus required maxlength="500"
-       placeholder="${esc(example?.[2] || '写下产出、数字或结论，方便写日报。')}">${esc(t.result)}</textarea></label>`
-        : `<label>任务名称<input name="title" autofocus required maxlength="80" value="${esc(t.title)}"></label>`
-    }
-    <div class="between"><div>${
-      !finish
-        ? `<button class="danger" type="button" data-do="delete:${t.id}">删除任务</button>`
-        : t.result
-          ? `<button type="button" class="link" data-do="reopen:${t.id}">改回待跟进</button>`
-          : ''
-    }</div>
-    <button class="btn primary">${finish && !t.result ? '完成并记录' : '保存修改'}</button></div></form>`
+    t.result ? '已完成的任务' : '编辑任务',
+    `<form id="entry" data-id="${t.id}">
+      <div class="task-context" data-zone="${Daybook.zone(t)}">${state.day.replaceAll('-', '.')}<span>${Matrix.description(t)}</span></div>
+      <label>任务名称<input name="title" required maxlength="80" value="${esc(t.title)}"></label>
+      ${timeFields(t)}
+      <label>完成成果<textarea name="result" rows="2" maxlength="500" ${t.result ? 'required' : ''}
+        placeholder="${esc(example?.[2] || '完成后再填写，例如，录好 15 秒片头。')}">${esc(t.result)}</textarea></label>
+      <div class="between task-actions">
+        <button class="danger" type="button" data-do="delete:${t.id}">删除</button>
+        ${t.result ? `<button type="button" class="link" data-do="reopen:${t.id}">改回待跟进</button>` : ''}
+        <button class="btn primary">保存修改</button>
+      </div>
+    </form>`
   )
+  const form = $('entry')
+  if (focusTime) form.elements.start.focus()
+  if (!t.result) {
+    form.elements.result.addEventListener('input', () => {
+      form.querySelector('.primary').textContent = form.elements.result.value.trim()
+        ? '完成并记录'
+        : '保存修改'
+    })
+  }
 }
 let confirmation
 async function preview() {
@@ -230,9 +264,9 @@ function records() {
 function rows() {
   dialog(
     '任务表 · ' + state.day,
-    `<p>${local ? '当前是浏览器记录，尚未连接数据库。' : '来自本机 SQLite 的 tasks 表。'}成果为空表示还没完成。拖动光点会更新重要程度和紧急程度。</p>
+    `<p>${local ? '当前是浏览器记录，尚未连接数据库。' : '来自本机 SQLite 的 tasks 表。'}成果为空表示还没完成。拖动任务会更新重要程度和紧急程度。</p>
     <table><thead><tr><th>id</th><th>title · 任务</th><th>所在象限</th><th>result · 成果</th></tr></thead>
-    <tbody>${state.tasks.map((t) => `<tr><td>${t.id}</td><td>${esc(t.title)}</td><td>${Daybook.zones[Daybook.zone(t)] || '未分区'}</td><td>${esc(t.result) || '空'}</td></tr>`).join('') || '<tr><td colspan="4">这一天没有任务</td></tr>'}</tbody></table>
+    <tbody>${state.tasks.map((t) => `<tr><td>${t.id}</td><td>${esc(t.title)}<small class="table-time">${esc(Daybook.timeLabel(t))}</small></td><td>${Daybook.zones[Daybook.zone(t)] || '未分区'}</td><td>${esc(t.result) || '空'}</td></tr>`).join('') || '<tr><td colspan="4">这一天没有任务</td></tr>'}</tbody></table>
     <p class="muted">按 day 字段查询当天记录。新增会写入一行，填写成果会更新原来那行，删除会移除该行。</p>`
   )
 }
@@ -268,11 +302,35 @@ document.addEventListener('click', async (event) => {
     case 'prev':
     case 'next':
     case 'today': {
-      if ($('add').elements.title.value.trim() && !confirm('输入的任务还没添加，放弃并切换日期？'))
+      if (
+        ($('add').elements.title.value.trim() || picked.start) &&
+        !confirm('输入的任务还没添加，放弃并切换日期？')
+      )
         return
       const d = new Date(state.day + 'T12:00:00')
       d.setDate(d.getDate() + (action === 'next' ? 1 : -1))
       load(action === 'today' ? key() : key(d))
+      break
+    }
+    case 'matrix-help':
+      dialog(
+        '待办四象限',
+        `<p>向上拖更重要，向右拖更紧急。点任务就能修改名称、安排时间和记录成果。</p>
+        <p>也可以直接输入「14:30 剪片」或「14:30-15:30 剪片」。时间属于当前选中的日期。</p>
+        <p class="muted">用 Tab 选中任务，再用方向键移动。按住 Shift 可微调，拖动时按 Esc 取消。</p>`
+      )
+      break
+    case 'schedule':
+      try {
+        timeDialog()
+      } catch (err) {
+        error(err.message)
+      }
+      break
+    case 'clear-time': {
+      const fields = button.form.elements
+      fields.start.value = fields.end.value = ''
+      $('error').textContent = ''
       break
     }
     case 'start-task':
@@ -285,8 +343,7 @@ document.addEventListener('click', async (event) => {
       save({ action: 'add', title: Daybook.examples[id][1] })
       break
     case 'complete':
-    case 'edit':
-      taskForm(task, action === 'complete')
+      taskForm(task, Boolean(event.target.closest('time')))
       break
     case 'delete':
     case 'reopen':
@@ -344,8 +401,25 @@ document.addEventListener('submit', (event) => {
     }
     return
   }
-  const action = form.id === 'entry' ? (form.dataset.finish === 'true' ? 'complete' : 'edit') : form.id
-  save({ action, ...fields, id: Number(form.dataset.id) })
+  try {
+    if (form.id === 'schedule') {
+      const time = Daybook.schedule(fields.start, fields.end)
+      const title = $('add').elements.title
+      title.value = Daybook.quickTask(title.value).title
+      pickTime(time)
+      panel.close()
+      title.focus()
+    } else if (form.id === 'add') {
+      const task = Daybook.quickTask(fields.title)
+      Daybook.check(task.title, '请写下任务名称')
+      save({ action: 'add', ...picked, ...task })
+    } else if (form.id === 'entry') {
+      const action = fields.result.trim() ? 'complete' : 'edit'
+      save({ action, ...fields, id: Number(form.dataset.id) })
+    } else save({ action: form.id, ...fields })
+  } catch (err) {
+    error(err.message)
+  }
 })
 panel.addEventListener('cancel', (event) => {
   if (busy) event.preventDefault()

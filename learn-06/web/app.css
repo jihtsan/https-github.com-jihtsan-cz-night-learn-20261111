@@ -455,12 +455,6 @@ textarea {
   border-radius: 13px;
   padding: 11px 14px;
 }
-#add {
-  margin: 13px 0 12px;
-  gap: 10px;
-  color: var(--muted);
-  padding: 9px 11px 9px 15px;
-}
 #add input {
   background: none;
   border: none;
@@ -468,81 +462,153 @@ textarea {
   padding: 0;
   color: white;
 }
-#add:focus-within,
 dialog input:focus,
 textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px #77dcc411;
   outline: none;
 }
+.tasks {
+  background: linear-gradient(155deg, #202639ed, #111728f5 75%);
+  border-color: #e0e7ff2e;
+}
+.tasks h2 {
+  gap: 6px;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+.matrix-help {
+  padding: 3px;
+  margin-top: 1px;
+}
+.tasks .matrix-help i {
+  color: #8d9bb4;
+}
+.matrix-help svg {
+  width: 15px;
+  height: 15px;
+}
+.tasks .progress {
+  color: #d7deec;
+  gap: 5px;
+}
+.tasks #ratio {
+  font-size: 13px;
+  font-weight: 500;
+}
+.tasks .progress .link {
+  padding-right: 16px;
+  border-right: 1px solid var(--line);
+}
+#add {
+  color: var(--muted);
+  gap: 8px;
+  border-radius: 12px;
+  border-color: #d2dbef19;
+  background: #e0eaff09;
+  padding: 7px 8px 7px 13px;
+  margin: 15px 0 0;
+}
+#add input {
+  font-size: 14px;
+}
+#add input::placeholder {
+  color: #9ba7be;
+}
+#add:focus-within {
+  border-color: #dae7ff4d;
+  box-shadow: none;
+}
 #add button {
-  padding: 5px 8px;
-  color: #cbd7ed;
-  background: #fff1;
+  justify-content: center;
+  flex: none;
+  font-size: 13px;
+  height: 29px;
+  padding: 0 8px;
+  color: #c7d1e5;
   border-radius: 7px;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
 }
-#add:focus-within button {
-  background: var(--accent);
-  color: #08192d;
+#add .submit-task,
+#add button:hover {
+  background: #dce8ff12;
+  color: #edf2ff;
 }
-/* 颜色只提示四个方向。点可自由落在整个区域里。 */
+#add #pick-time.scheduled {
+  color: var(--accent);
+}
+#add:focus-within .submit-task {
+  background: #e8eef9;
+  color: #182032;
+}
+#pick-time svg {
+  width: 15px;
+  height: 15px;
+}
 #matrix {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   display: grid;
   grid-template: 1fr 1fr / 1fr 1fr;
-  height: clamp(262px, 30svh, 342px);
+  height: clamp(276px, 32svh, 354px);
   flex: 1 0 auto;
   max-height: 390px;
-  border-radius: 18px;
-  overflow: hidden;
+  margin: 16px 0 17px;
+  border-radius: 14px;
   user-select: none;
   -webkit-user-select: none;
-  background:
-    radial-gradient(ellipse at 0 0, #15b8983b, transparent 59%),
-    radial-gradient(ellipse at 100% 0, #f55d7f40, transparent 59%),
-    radial-gradient(ellipse at 0 100%, #8d74fb36, transparent 59%),
-    radial-gradient(ellipse at 100% 100%, #eeac5340, transparent 59%), #0a142b;
-  box-shadow: inset 0 0 0 1px #d2e6ff24;
+  background: #080e1e73;
+  box-shadow: inset 0 0 0 1px #d8e8ff0a;
 }
 #matrix:before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, #d4e4ff29 0.75px, transparent 1px) center / 19px 19px;
-  mask-image: radial-gradient(ellipse, #000 36%, #0004);
+  border-radius: inherit;
   pointer-events: none;
+  background: repeating-radial-gradient(
+    ellipse 63% 125% at 6% -6%,
+    transparent 0 19px,
+    #a6cefa0a 19.5px 20px,
+    transparent 20.5px 26px
+  );
+  mask-image: linear-gradient(115deg, #000c, transparent 41%, #000b);
 }
 [data-zone='0'] {
-  --tone: #70f5d2;
+  --tone: #7dd8c1;
 }
 [data-zone='1'] {
-  --tone: #ff92a0;
+  --tone: #f0a598;
 }
 [data-zone='2'] {
-  --tone: #b9acff;
+  --tone: #ada9d6;
 }
 [data-zone='3'] {
-  --tone: #ffca77;
+  --tone: #e6c287;
 }
 .zone {
   display: flex;
   gap: 6px;
-  padding: 12px 15px;
-  color: var(--tone);
+  padding: 13px 15px;
+  color: #a6b1c8;
   line-height: 18px;
-  font-weight: 550;
-  font-size: 13px;
+  font-weight: 450;
+  font-size: 12px;
   pointer-events: none;
-  transition: background 0.2s;
+  transition:
+    color 0.18s,
+    background 0.18s;
 }
 .zone i {
   height: 18px;
   align-items: center;
+  color: var(--tone);
 }
 .zone svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 .zone:nth-child(even) {
   justify-content: flex-end;
@@ -551,157 +617,254 @@ textarea:focus {
   align-items: end;
 }
 .zone.active {
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--tone) 22%, transparent),
-    transparent 74%
-  );
+  color: var(--tone);
 }
 #tasks {
   position: absolute;
-  inset: 45px 23px;
+  inset: 57px 20px;
 }
 #matrix-start {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: max-content;
   height: max-content;
+  width: max-content;
   flex-direction: column;
-  gap: 11px;
-  font-size: 13px;
-  color: #ccdaef;
+  gap: 6px;
+  color: #d4def1;
+  font-weight: 500;
+  font-size: 14px;
 }
-#matrix-start i {
-  border: 1px solid #dcecff55;
-  border-radius: 50%;
-  padding: 11px;
-  background: #adcfff14;
-  box-shadow:
-    0 0 0 7px #b8ddff08,
-    0 0 34px #83d2ff33;
+#matrix-start small {
+  color: #9ca8bf;
+  font-size: 12px;
+  font-weight: 400;
 }
 #matrix-hint {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  translate: -50% 0;
+  pointer-events: none;
   color: var(--tone, var(--muted));
+  background: #171e30;
+  border-radius: 8px;
+  box-shadow: 0 2px 16px #070b1633;
+  padding: 6px 12px;
   font-size: 12px;
-  text-align: center;
-  margin: 8px 0 10px;
-  min-height: 19px;
+  white-space: nowrap;
+}
+#matrix-hint:empty {
+  display: none;
 }
 .point {
   position: absolute;
   translate: -50% -50%;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  max-width: min(48%, 180px);
+  border-radius: 10px;
+  gap: 8px;
+  padding: 6px 11px;
+  border: 1px solid color-mix(in srgb, var(--tone, #c9d2e3) 15%, transparent);
+  background: color-mix(in srgb, var(--tone, #c9d2e3) 7%, #141b2c);
+  box-shadow: 0 2px 5px #0307191a;
+  cursor: grab;
   touch-action: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  border-radius: 50%;
-  cursor: grab;
-  outline-offset: 0;
+  outline-offset: 2px;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s,
+    box-shadow 0.18s;
 }
 .point:not(:disabled):active {
   transform: none;
 }
-.orb-core {
-  position: relative;
+.pin {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-top: 6.5px;
+  background: var(--tone, #d0d9ef);
+  border-radius: 50%;
   display: flex;
-  justify-content: center;
   align-items: center;
-  width: 18px;
-  height: 18px;
-  color: var(--tone, #d9eeff);
-  background: radial-gradient(
-    circle at 35% 25%,
-    white,
-    currentColor 43%,
-    color-mix(in srgb, currentColor 66%, #101734)
-  );
-  border: 1px solid color-mix(in srgb, currentColor, white);
-  border-radius: 50%;
-  box-shadow:
-    0 0 14px color-mix(in srgb, currentColor 65%, transparent),
-    0 0 35px color-mix(in srgb, currentColor 35%, transparent);
-  transition:
-    transform 0.18s ease,
-    color 0.15s;
-}
-.orb-core:after {
-  position: absolute;
-  content: '';
-  inset: -6px;
-  border: 1px solid currentColor;
-  opacity: 0.42;
-  border-radius: 50%;
+  justify-content: center;
 }
 .point-label {
-  position: absolute;
-  translate: -50% 0;
+  min-width: 0;
+  display: block;
+  text-align: left;
+  color: #eff2fa;
   font-size: 13px;
+  font-weight: 500;
   line-height: 20px;
-  font-weight: 550;
-  text-shadow:
-    0 1px 4px #000e,
-    0 0 12px #081226;
-  width: max-content;
   white-space: nowrap;
+}
+.point-label > span {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.point.crowded:not(:hover, :focus-visible, .dragging) .point-label {
-  visibility: hidden;
+.point-label time {
+  display: block;
+  cursor: pointer;
+  font-size: 11.5px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: #acb8cb;
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
-.finished .orb-core {
-  background: #101c34;
-  border-color: currentColor;
-  box-shadow: none;
+.finished .pin {
+  background: none;
+  color: var(--tone, #c6cfe2);
 }
-.finished .orb-core:after {
-  opacity: 0.2;
+.finished .pin svg {
+  stroke-width: 2.4;
 }
-.finished .point-label {
+.finished .point-label > span {
   text-decoration: line-through;
-  color: #b3bfd5;
+  color: #a1acc0;
+  font-weight: 400;
 }
-.point.dragging {
-  cursor: grabbing;
+.finished .point-label time {
+  color: #8e9bb4;
 }
 .point:is(:hover, :focus-visible, .dragging) {
   z-index: 2;
+  background: color-mix(in srgb, var(--tone, #c9d2e3) 12%, #141b2c);
+  border-color: color-mix(in srgb, var(--tone, #c9d2e3) 38%, transparent);
 }
-.point:is(:hover, :focus-visible, .dragging) .point-label {
-  color: white;
-  background: #0a152aea;
-  box-shadow: 0 0 0 3px #0a152aea;
-  border-radius: 4px;
+.point:not(.dragging) time:hover {
+  color: var(--tone, #fff);
 }
-.point:is(:hover, :focus-visible, .dragging) .orb-core {
-  transform: scale(1.22);
+.point.dragging {
+  cursor: grabbing;
+  box-shadow: 0 6px 20px #0004;
+  z-index: 3;
 }
-.point.dragging .orb-core:after {
-  animation: beacon 1s ease-out infinite;
+.task-context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  gap: 8px;
 }
-@keyframes beacon {
-  from {
-    transform: scale(0.7);
-    opacity: 0.9;
-  }
-  to {
-    transform: scale(2);
-    opacity: 0;
-  }
+.task-context span {
+  color: var(--tone, var(--muted));
 }
-.task-info b {
+.times {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+}
+.time-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.time-inputs label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  background: #070f204d;
+  border: 1px solid #cedbfc30;
+  border-radius: 12px;
   min-width: 0;
+  font-size: 13px;
 }
-.task-info button {
-  flex-shrink: 0;
+.time-inputs label:focus-within {
+  border-color: var(--accent);
 }
-.task-info + .muted {
-  margin-top: -12px;
+.time-inputs label span {
+  white-space: nowrap;
+}
+.time-inputs input,
+.time-inputs input:focus {
+  background: none;
+  border: none;
+  padding: 10px 0;
+  box-shadow: none;
+  color: #edf2ff;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
+.table-time {
+  display: block;
+  color: var(--muted);
+}
+.task-actions .danger {
+  font-size: 14px;
+}
+@media (max-width: 500px) {
+  .time-inputs {
+    gap: 5px;
+  }
+  .time-inputs label {
+    display: grid;
+    gap: 0;
+    padding: 6px 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .time-inputs input,
+  .time-inputs input:focus {
+    font-size: 16px;
+    padding: 3px 0;
+  }
+  .task-actions .btn {
+    padding-inline: 10px;
+  }
+  .tasks h2 {
+    font-size: 16px;
+    gap: 3px;
+  }
+  .tasks .progress .link {
+    padding-right: 8px;
+    margin-right: 3px;
+  }
+  #add {
+    gap: 4px;
+    padding-left: 9px;
+  }
+  #add input {
+    font-size: 16px;
+  }
+  #add button {
+    padding: 0 6px;
+  }
+  #add > i {
+    display: none;
+  }
+  #add #pick-time:not(.scheduled) span {
+    display: none;
+  }
+  #add .scheduled i {
+    display: none;
+  }
+  .point {
+    padding: 6px 8px;
+    gap: 6px;
+    max-width: 49%;
+  }
+  .point-label {
+    font-size: 12px;
+  }
+  .point-label time {
+    font-size: 11px;
+  }
+  #tasks {
+    inset: 58px 12px;
+  }
+}
 .example,
 .site,
 .tool-list button {
@@ -763,21 +926,33 @@ textarea:focus {
 }
 .plan {
   border-top: 1px solid var(--line);
-  padding-top: 11px;
-  align-items: baseline;
+  padding-top: 14px;
+  align-items: center;
   margin-top: auto;
 }
 .plan i {
-  color: #ffd595;
-  transform: translateY(3px);
+  color: var(--muted);
 }
 .plan div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.plan h3 {
+  white-space: nowrap;
+  color: #d8deeb;
+  font-weight: 500;
+}
+.plan p {
+  margin: 0;
+  color: #a5b1c7;
+  font-size: 13px;
+}
 .plan .link {
-  color: var(--accent);
+  color: #c5d1e9;
   margin-left: 10px;
 }
 .ranges {
@@ -1231,16 +1406,18 @@ th:nth-child(2) {
     padding: 0 4%;
   }
   .zone {
-    padding: 11px;
-    font-size: 12px;
     gap: 4px;
+    font-size: 11px;
+    padding: 12px;
+  }
+  #matrix-hint {
+    top: 68px;
+    z-index: 4;
   }
   #matrix {
     height: 296px;
   }
-  .point-label {
-    font-size: 12px;
-  }
+
   .hero {
     height: 186px;
   }
@@ -1364,7 +1541,7 @@ th:nth-child(2) {
   .panel {
     padding: 14px;
   }
-  .heading h2 i,
+  .heading h2 > i,
   .actions i {
     display: none;
   }
@@ -1404,7 +1581,7 @@ th:nth-child(2) {
     height: 60px;
   }
   #matrix {
-    height: 232px;
+    height: 260px;
   }
   .hero {
     height: 154px;

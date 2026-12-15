@@ -47,6 +47,29 @@ const Daybook = (() => {
           (b.urgency ?? 0) - (a.urgency ?? 0)
       )[0]
   }
+  function schedule(start = '', end = '') {
+    const isTime = (v) => typeof v === 'string' && (!v || /^([01]\d|2[0-3]):[0-5]\d$/.test(v))
+    check(isTime(start) && isTime(end), '请使用 24 小时制，例如 14:30')
+    check(!end || start, '请先填写开始时间')
+    check(!end || end > start, '结束时间需要晚于开始时间，且在当天')
+    return { start, end }
+  }
+  function timeLabel(task) {
+    return task.start ? task.start + (task.end ? '–' + task.end : '') : ''
+  }
+  // 只解析独立出现在首尾的时刻，保留标题中的数字、网址等内容。
+  function quickTask(value) {
+    const title = value.trim()
+    const found = /(?:^|\s)(\d{1,2}[:：]\d{2})(?:\s*[-–—~至]\s*(\d{1,2}[:：]\d{2}))?(?=\s|$)/g
+    for (const match of title.matchAll(found)) {
+      const tail = match.index + match[0].length
+      if (match.index && tail !== title.length) continue
+      const clock = (s) => (s ? s.replace('：', ':').padStart(5, '0') : '')
+      const name = (title.slice(0, match.index) + title.slice(tail)).trim()
+      return { title: name, ...schedule(clock(match[1]), clock(match[2])) }
+    }
+    return { title }
+  }
   function update(state, input) {
     check(input.version === state.version, '记录已变化，请刷新后再试')
     const { action, id } = input
@@ -54,7 +77,13 @@ const Daybook = (() => {
     if (action === 'plan') {
       next.plan = text(input.plan, 400, true)
     } else if (action === 'add') {
-      next.tasks.push({ id: next.version, title: text(input.title, 80), result: '' })
+      const time = schedule(input.start, input.end)
+      next.tasks.push({
+        id: next.version,
+        title: text(input.title, 80),
+        result: '',
+        ...(time.start ? time : {}),
+      })
     } else {
       const index = state.tasks.findIndex((t) => t.id === id)
       check(index !== -1, '找不到这件事')
@@ -66,9 +95,15 @@ const Daybook = (() => {
         next.version = state.version
         next.tasks[index] = { ...task, urgency, importance }
       } else if (action === 'delete') next.tasks.splice(index, 1)
-      else if (action === 'edit') next.tasks[index] = { ...task, title: text(input.title, 80) }
-      else if (action === 'complete') next.tasks[index] = { ...task, result: text(input.result, 500) }
-      else if (action === 'reopen') next.tasks[index] = { ...task, result: '' }
+      else if (action === 'edit' || action === 'complete') {
+        const title =
+          action === 'complete' && input.title === undefined ? task.title : text(input.title, 80)
+        const result = action === 'complete' ? text(input.result, 500) : task.result
+        const time = 'start' in input || 'end' in input ? schedule(input.start, input.end) : {}
+        // 计划时间不会作为实际成果发送给模型或机器人。
+        if (title === task.title && result === task.result) next.version = state.version
+        next.tasks[index] = { ...task, title, result, ...time }
+      } else if (action === 'reopen') next.tasks[index] = { ...task, result: '' }
       else throw new Error('未知操作')
     }
     return next
@@ -167,6 +202,9 @@ const Daybook = (() => {
   }
   return {
     examples,
+    schedule,
+    timeLabel,
+    quickTask,
     zones,
     zone,
     focusTask,
