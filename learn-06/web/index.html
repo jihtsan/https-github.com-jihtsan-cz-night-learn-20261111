@@ -3,71 +3,107 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>我的一天 · 个人工作台</title>
+    <meta name="theme-color" content="#0a1123" />
+    <title>光屿 · 我的一天</title>
     <link rel="icon" href="art.svg" />
     <link rel="stylesheet" href="app.css" />
     <script defer src="workflow.js"></script>
+    <script defer src="landscape.js"></script>
+    <script defer src="desktop.js"></script>
     <script defer src="dashboard.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
-    <header>
-      <div class="wrap bar">
-        <div class="brand">
-          <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
-            <rect width="36" height="36" rx="11" fill="#365ff5" />
-            <path d="m6 14 21-6-9 11z" fill="#c7daff" />
-            <path d="m14 18 13-10-8 19Z" fill="white" />
-            <path d="m14 18 1 6 2-3" fill="#a5befe" />
-          </svg>
-          我的一天
-        </div>
-        <span id="mode"></span>
-        <nav aria-label="工具">
-          <button data-do="rows"><i data-icon="table"></i>数据表</button>
-          <button data-do="bot"><i data-icon="bot"></i>机器人</button>
-          <button data-do="receipts"><i data-icon="bell"></i>通知记录</button>
-        </nav>
+    <canvas id="lake" aria-hidden="true"></canvas>
+    <header class="bar">
+      <div class="brand">
+        <img src="art.svg" width="35" height="35" alt="" />光屿<span>我的一天</span>
       </div>
+      <nav aria-label="桌面工具">
+        <button class="glass" data-do="scenes" aria-label="切换场景">
+          <i data-icon="mountain"></i><span id="scene-name">极光湖</span><i data-icon="down"></i>
+        </button>
+        <button class="glass" data-do="focus" aria-label="专注模式">
+          <i data-icon="focus"></i><span>专注模式</span>
+        </button>
+        <button
+          class="round"
+          data-do="sound"
+          aria-label="播放海浪声"
+          title="播放海浪声"
+          aria-pressed="false"
+        >
+          <i data-icon="sound"></i>
+        </button>
+        <button class="round" data-do="tools" aria-label="工作台设置" title="工作台设置">
+          <i data-icon="settings"></i>
+        </button>
+      </nav>
     </header>
     <main class="wrap">
-      <section class="hero">
+      <section class="hero" aria-label="时钟与日期">
         <div class="date-row">
           <button class="arrow" data-do="prev" aria-label="前一天"><i data-icon="left"></i></button>
           <h1 id="day-title"></h1>
           <button class="arrow" data-do="next" aria-label="后一天"><i data-icon="right"></i></button>
           <button class="today" data-do="today" hidden>今天</button>
         </div>
+        <time id="clock" aria-label="当前时间"></time>
         <p id="summary"></p>
-        <div class="progress">
-          <div class="track"><div id="fill"></div></div>
-          <span id="ratio"></span>
+        <div class="timer-controls" hidden>
+          <button class="btn primary" data-do="run">开始专注</button>
+          <button class="glass" data-do="reset" aria-label="重置计时" title="重置计时">
+            <i data-icon="reset"></i>
+          </button>
+          <button class="glass" data-do="focus">退出专注</button>
         </div>
       </section>
-      <section class="panel shortcuts" aria-label="常用网站">
-        <h2><i data-icon="grid"></i>常用网站</h2>
+      <section class="shortcuts" aria-label="常用网站">
         <div id="links"></div>
-        <button class="link" data-do="links"><i data-icon="edit"></i>管理</button>
+        <button class="dock-edit" data-do="links" aria-label="管理常用网站">
+          <i data-icon="sliders"></i><span>管理</span>
+        </button>
       </section>
       <section class="workspace">
         <div class="panel tasks">
-          <div class="between">
+          <div class="between heading">
             <h2><i data-icon="checklist"></i>待办清单</h2>
-            <button class="link" data-do="examples" id="examples">试试示例</button>
+            <div class="progress">
+              <button class="link" data-do="examples" id="examples">添加示例</button>
+              <svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true">
+                <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="4" />
+                <circle
+                  id="fill"
+                  cx="16"
+                  cy="16"
+                  r="12"
+                  fill="none"
+                  stroke-width="4"
+                  pathLength="100"
+                  stroke-dasharray="100"
+                  stroke-dashoffset="100"
+                  stroke-linecap="round"
+                  transform="rotate(-90 16 16)"
+                />
+              </svg>
+              <span id="ratio"></span>
+            </div>
           </div>
           <form id="add">
+            <i data-icon="plus"></i>
             <input
               name="title"
               required
               maxlength="80"
               aria-label="任务名称"
               autocomplete="off"
-              placeholder="记下一件要做的事…"
+              placeholder="添加一件想做的事…"
             />
-            <button class="btn primary"><i data-icon="plus"></i>添加</button>
+            <button aria-label="添加任务"><i data-icon="enter"></i></button>
           </form>
           <div id="tasks"></div>
           <div class="plan between">
+            <i data-icon="sunrise"></i>
             <div>
               <h3>明日计划</h3>
               <p id="plan-text"></p>
@@ -76,11 +112,12 @@
           </div>
         </div>
         <div class="panel report">
-          <div class="between">
+          <div class="between heading">
             <h2><i data-icon="paper"></i>个人日报</h2>
             <div class="ranges" aria-label="汇总范围" role="group">
-              <button data-do="span:1">当天</button><button data-do="span:3">近 3 天</button
-              ><button data-do="span:7">近 7 天</button>
+              <button data-do="span:1">当天</button>
+              <button data-do="span:3">近 3 天</button>
+              <button data-do="span:7">近 7 天</button>
             </div>
           </div>
           <div class="between modes">
@@ -101,9 +138,15 @@
             <button class="btn" data-do="download"><i data-icon="download"></i>下载</button>
             <button class="btn primary" data-do="preview"><i data-icon="send"></i>发给机器人</button>
           </div>
-          <p id="notice"></p>
+          <div class="between notice">
+            <button data-do="bot"><i data-icon="bot"></i><span id="notice"></span></button
+            ><button data-do="receipts">通知记录<i data-icon="right"></i></button>
+          </div>
         </div>
       </section>
+      <footer>
+        <span id="mode"></span><button data-do="rows"><i data-icon="table"></i>数据表</button>
+      </footer>
     </main>
     <dialog id="panel" aria-labelledby="panel-title"></dialog>
     <div id="toast" hidden role="status"></div>
