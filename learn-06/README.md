@@ -5,7 +5,7 @@
 | 你想做什么 | 从这里开始 |
 | --- | --- |
 | 直接用成品 | 双击 `AI Report/web/index.html`。需要数据库时，在 `AI Report` 中运行 `node server.mjs --open` |
-| 让 WorkBuddy 从需求生成 | [复制一段提示词](./AI%20Report/Document/从零生成.md)，用 [Agent.md](./AI%20Report/Agent.md) 作为入口 |
+| 让 WorkBuddy 从需求生成 | [复制一段提示词](./AI%20Report/Document/从零生成.md)，用 [AGENTS.md](./AI%20Report/AGENTS.md) 作为入口 |
 | 讲课或练习 | [讲师手册](./AI%20Report/Document/讲师手册.md) · [学员任务书](./AI%20Report/Document/课堂任务书.md) |
 | 接入外部 AI 日报 | [查看表名、写入规则和 SQL](./AI%20Report/Document/AI日报写入说明.md) |
 
