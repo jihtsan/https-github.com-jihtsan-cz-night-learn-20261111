@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { createServer } from 'node:http'
 import { makeAI } from '../ai.mjs'
 import { createHmac } from 'node:crypto'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createApp } from '../server.mjs'
@@ -70,6 +70,16 @@ test('无效日期、空标题和超长成果不会写入，长日报依然可�
   assert.ok(Daybook.report(state).length > 900)
 })
 
+test('页面与弹窗引用的操作图标均包含在本地 Lucide 图标集中', () => {
+  const [html, ...scripts] = ['index.html', 'app.js', 'desktop.js', 'dashboard.js'].map((file) =>
+    readFileSync(new URL('../web/' + file, import.meta.url), 'utf8')
+  )
+  const symbols = new Set([...html.matchAll(/<symbol id="lucide-([^"]+)"/g)].map((m) => m[1]))
+  const icons = [...html.matchAll(/data-icon="([^"]+)"/g), ...scripts.join('\n').matchAll(/icon\('([^']+)'/g)]
+  assert.ok(icons.length > 0)
+  for (const [, name] of icons) assert.ok(symbols.has(name), '缺少图标 ' + name)
+})
+
 test('默认模拟，无需加入码，预览不发送，真实服务只接收同源写入', async (t) => {
   const store = openStore(
     ':memory:',
@@ -90,6 +100,14 @@ test('默认模拟，无需加入码，预览不发送，真实服务只接收�
       body: JSON.stringify(data),
     })
   assert.equal((await fetch(origin)).status, 200)
+  for (const file of ['workbuddy.svg', 'tencent-docs.svg', 'feishu.png', 'deepseek.svg', 'github.svg']) {
+    const response = await fetch(origin + '/icons/' + file)
+    assert.equal(response.status, 200)
+    const mime = file.endsWith('.png') ? 'image/png' : 'image/svg+xml'
+    assert.equal(response.headers.get('content-type').split(';')[0], mime)
+    const original = readFileSync(new URL('../web/icons/' + file, import.meta.url))
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), original)
+  }
   assert.equal((await fetch(url)).status, 200)
   for (const path of [
     '/server.mjs',
