@@ -15,6 +15,10 @@ let state,
   timer,
   temporary = false
 const paths = {
+  grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  bot: 'M4 6h16v14H4z M12 6V2M10 2h4M1 11v4M23 11v4M9 11v2M15 11v2M10 17h4',
+  spark: 'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z M19 2v6 M16 5h6',
+  out: 'M6 18 18 6M6 6h12v12',
   table: 'M3 4h18v16H3z M3 10h18M3 15h18M10 4v16',
   bell: 'M4 17h16c-2-2-2-5-2-7a6 6 0 0 0-12 0c0 2 0 5-2 7Z M10 20q2 3 4 0 M12 2v2',
   left: 'm15 6-6 6 6 6',
@@ -64,12 +68,13 @@ function error(message) {
   if (panel.open) $('error').textContent = message
   else toast(message)
 }
-async function api(day, input) {
+async function api(day, input, signal) {
   const res = await fetch(
     '/api/day?day=' + encodeURIComponent(day),
     input
       ? {
           method: 'POST',
+          signal,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(input),
         }
@@ -90,11 +95,18 @@ function offlineRead(day) {
   }
   return memory.get(day) || { ...Daybook.empty(day), channel: '本地模拟' }
 }
+function withRecent(entry) {
+  return { ...entry, recent: Daybook.range(entry.day, 7).slice(1).map(offlineRead) }
+}
 function offlineWrite(input) {
   const now = offlineRead(state.day)
   Daybook.check(now.version === state.version, '其他窗口已更新，请先刷新')
   let next
   if (input.action === 'notify') {
+    Daybook.check(
+      Daybook.message(withRecent(now), input.draft) === input.message,
+      '内容已变化，请重新预览'
+    )
     const receipt = {
       time: new Date().toISOString(),
       channel: now.channel,
@@ -109,13 +121,13 @@ function offlineWrite(input) {
   } catch {
     temporary = true
   }
-  return next
+  return withRecent(next)
 }
 async function load(day) {
   if (busy) return
   busy = true
   try {
-    state = local ? offlineRead(day) : await api(day)
+    state = local ? withRecent(offlineRead(day)) : await api(day)
     $('add').reset()
     render()
   } catch {
@@ -178,16 +190,9 @@ function render() {
         )
         .join('')
     : '<p class="muted">或点一个示例加入清单</p>' + examples()
-  $('report-date').textContent = day.replaceAll('-', '.')
-  const blanks = ['完成任务后，成果会显示在这里。', '还没有待跟进的事。', '给明天留一件最重要的事。']
-  $('report').innerHTML = Daybook.sections(state)
-    .map(
-      ([title, items], i) => `
-    <div class="chunk"><div class="between"><h3>${title}</h3>${i === 2 ? '<button class="link" data-do="plan">' + (state.plan ? '编辑' : '写计划') + '</button>' : ''}</div>
-    ${items.length ? '<ul>' + items.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '<p class="muted">' + blanks[i] + '</p>'}</div>`
-    )
-    .join('')
-  document.querySelectorAll('.report .btn').forEach((b) => (b.disabled = !Daybook.hasContent(state)))
+  $('plan-text').textContent = state.plan || '给明天留一件最重要的事。'
+  document.querySelector('[data-do=plan]').textContent = state.plan ? '编辑' : '写计划'
+  Dashboard.sync()
   $('notice').textContent =
     channel === '本地模拟' ? '本地模拟 · 不会发到群里' : channel + '机器人 · 确认后才会发到群里'
 }
@@ -212,13 +217,23 @@ function taskForm(t, finish) {
     <button class="btn primary">${finish && !t.result ? '完成并记录' : '保存修改'}</button></div></form>`
   )
 }
-function preview() {
+let confirmation
+async function preview() {
   const channel = state.channel
-  const prior = state.receipts.find((r) => r.version === state.version && r.channel === channel)
+  const draft = Dashboard.draft
+  const message = Daybook.message(state, draft)
+  let digest
+  if (channel !== '本地模拟') {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(message))
+    digest = Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('')
+  }
+  const prior = state.receipts.find(
+    (r) => r.channel === channel && (r.digest ? r.digest === digest : r.version === state.version)
+  )
+  confirmation = { action: 'notify', confirmed: true, draft, channel, message, retry: prior?.id }
   const simulated = channel === '本地模拟'
   const sent = prior && ['sent', 'sending'].includes(prior.delivery)
   const label = simulated ? '模拟发送' : sent ? '此版本已发送或正在发送' : '确认发送到' + channel + '群'
-  const message = Daybook.message(state)
   dialog(
     '通知预览 · ' + channel,
     `<p>${simulated ? '只在本机生成一条模拟记录，不向外发送。' : '请核对以下全部内容。确认后将发到已配置的群，群成员均可看到。'}</p>
@@ -233,7 +248,7 @@ function records() {
     state.receipts
       .map(
         (r) =>
-          `<div class="box"><div class="between"><b>${esc(r.channel)}</b>${statusNames[r.delivery]}</div><div class="small">${new Date(r.time).toLocaleTimeString('zh-CN')} · 日报版本 ${r.version}</div></div>`
+          `<div class="box"><div class="between"><b>${esc(r.channel)}</b>${statusNames[r.delivery]}</div><div class="small">${new Date(r.time).toLocaleTimeString('zh-CN')} · 当天数据版本 ${r.version}</div></div>`
       )
       .join('') || '<p class="muted">这天还没有发送记录。保存任务不会自动发送通知。</p>'
   )
@@ -249,28 +264,27 @@ function rows() {
 }
 function download() {
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(
-    new Blob([Daybook.report(state)], { type: 'text/plain;charset=utf-8' })
-  )
-  link.download = state.day + '-我的日报.txt'
+  link.href = URL.createObjectURL(new Blob([Dashboard.draft.body], { type: 'text/plain;charset=utf-8' }))
+  link.download =
+    state.day +
+    (Dashboard.draft.span === 1 ? '-我的日报' : '-近' + Dashboard.draft.span + '天小结') +
+    '.txt'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
-async function copy() {
+async function copy(body = Dashboard.draft.body, success = '已复制日报') {
   try {
-    await navigator.clipboard.writeText(Daybook.report(state))
-    toast('已复制日报')
+    await navigator.clipboard.writeText(body)
+    toast(success)
   } catch {
     dialog(
       '手动复制',
-      '<textarea aria-label="日报正文" id="manual" rows="10" readonly>' +
-        esc(Daybook.report(state)) +
-        '</textarea>'
+      '<textarea aria-label="日报正文" id="manual" rows="10" readonly>' + esc(body) + '</textarea>'
     )
     $('manual').select()
   }
 }
-document.addEventListener('click', (event) => {
+document.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-do]')
   if (!button || busy || !state) return
   const [action, param] = button.dataset.do.split(':')
@@ -325,28 +339,34 @@ document.addEventListener('click', (event) => {
       break
     case 'preview':
       try {
-        preview()
+        busy = true
+        await preview()
       } catch (err) {
         error(err.message)
+      } finally {
+        busy = false
       }
       break
     case 'confirm':
-      save({
-        action: 'notify',
-        confirmed: true,
-        message: Daybook.message(state),
-        channel: state.channel,
-        retry: state.receipts.find((r) => r.version === state.version && r.channel === state.channel)
-          ?.id,
-      })
+      save(confirmation)
       break
+    default:
+      Dashboard.action(action, id)
   }
 })
 document.addEventListener('submit', (event) => {
   event.preventDefault()
-  if (!state) return
+  if (!state || busy) return
   const form = event.target
   const fields = Object.fromEntries(new FormData(form))
+  if (form.id === 'site' || form.id === 'revision') {
+    try {
+      Dashboard.submit(form, fields)
+    } catch (err) {
+      error(err.message)
+    }
+    return
+  }
   const action = form.id === 'entry' ? (form.dataset.finish === 'true' ? 'complete' : 'edit') : form.id
   save({ action, ...fields, id: Number(form.dataset.id) })
 })

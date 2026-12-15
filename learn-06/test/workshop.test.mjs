@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
+import { createServer } from 'node:http'
+import { makeAI } from '../ai.mjs'
 import { createHmac } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -177,5 +180,190 @@ test('两个渠道使用各自协议，飞书签名包含秒级时间戳', async
   }
   for (const url of ['http://localhost/', botUrl + '?bad', wecomUrl + '&more']) {
     assert.throws(() => makeBot({ ROBOT_WEBHOOK: url }), /官方地址/)
+  }
+})
+
+test('常用网站只接受可打开的网页，拦截带凭据和机器人地址的输入', () => {
+  assert.deepEqual(Daybook.shortcut(' 文档 ', 'https://docs.qq.com'), {
+    name: '文档',
+    url: 'https://docs.qq.com/',
+  })
+  for (const address of [
+    'javascript:void(0)',
+    'file:///test',
+    'data:text/html,test',
+    'https://me:p@example.com',
+    wecomUrl,
+    botUrl,
+  ]) {
+    assert.throws(() => Daybook.shortcut('链接', address))
+  }
+  assert.throws(() => Daybook.shortcut(' ', 'https://example.org'))
+})
+
+test('按选定日期跨年与跨闰日汇总，避免同名待跟进重复和旧计划混入', (t) => {
+  assert.deepEqual(Daybook.range('2024-03-01', 3), ['2024-03-01', '2024-02-29', '2024-02-28'])
+  assert.throws(() => Daybook.range(day, 4))
+  const s = openStore(':memory:', makeBot({}))
+  t.after(() => s.close())
+  s.save('2026-12-25', { ...add, title: '过期' })
+  s.save('2026-12-26', { ...add, title: '盘点' })
+  s.save('2026-12-30', add)
+  s.save('2026-12-30', { action: 'plan', version: 1, plan: '上一份计划' })
+  s.save('2026-12-31', { ...add, title: '发布海报' })
+  s.save('2027-01-01', add)
+  s.save('2027-01-01', { action: 'complete', version: 1, id: 1, result: '增长 20%' })
+  s.save('2027-01-01', { action: 'plan', version: 2, plan: '明早补货' })
+  const state = s.read('2027-01-01')
+  assert.doesNotMatch(Daybook.report(state), /发布海报/)
+  const body = Daybook.report(state, 3)
+  assert.match(body, /2026-12-30 至 2027-01-01/)
+  assert.match(body, /12\/31 +发布海报/)
+  assert.match(body, /增长 20%/)
+  assert.match(body, /明早补货/)
+  assert.equal(body.split('本周销售').length, 2)
+  assert.doesNotMatch(body, /上一份计划|盘点/)
+  assert.match(Daybook.report(state, 7), /盘点/)
+  assert.doesNotMatch(Daybook.report(state, 7), /过期/)
+})
+
+test('截止日为空也能发多日小结，核对编辑稿，检测历史任务更新并按实际正文去重', async (t) => {
+  const sent = []
+  const s = openStore(':memory:', {
+    name: '测试',
+    async send(message) {
+      sent.push(message)
+      return 'sent'
+    },
+  })
+  t.after(() => s.close())
+  s.save('2026-12-14', add)
+  const state = s.read(day)
+  const draft = { span: 3, stamp: Daybook.stamp(state, 3), body: '校对后的正文' }
+  const input = {
+    action: 'notify',
+    confirmed: true,
+    draft,
+    channel: state.channel,
+    version: 0,
+    message: Daybook.message(state, draft),
+  }
+  await assert.rejects(s.notify(day, { ...input, draft: { ...draft, body: '调换的正文' } }), /确认/)
+  await s.notify(day, input)
+  await assert.rejects(s.notify(day, input), /已发出/)
+  const edited = { ...draft, body: '另一份正文' }
+  const second = { ...input, draft: edited, message: Daybook.message(state, edited) }
+  await s.notify(day, second)
+  s.save('2026-12-14', { action: 'complete', version: 1, id: 1, result: '增加 20%' })
+  await assert.rejects(s.notify(day, second), /变化/)
+  assert.deepEqual(sent, ['【AI夜校】校对后的正文', '【AI夜校】另一份正文'])
+  assert.doesNotMatch(JSON.stringify(s.read(day).receipts), /正文/)
+})
+
+test('旧版 SQLite 的任务和发送记录升级后仍保留', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'old-daybook-'))
+  const file = join(dir, 'personal.sqlite')
+  const db = new DatabaseSync(file)
+  db.exec(`CREATE TABLE days (day TEXT PRIMARY KEY, plan TEXT NOT NULL DEFAULT '', version INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE tasks (day TEXT, id INTEGER, title TEXT, result TEXT);
+    CREATE TABLE receipts (id INTEGER PRIMARY KEY, day TEXT,version INTEGER,time TEXT,channel TEXT,delivery TEXT);
+    INSERT INTO days(day,version) VALUES('2026-12-15',1);
+    INSERT INTO tasks VALUES('2026-12-15',1,'原任务','');
+    INSERT INTO receipts VALUES(1,'2026-12-15',1,'2026-12-15T07:10:00Z','飞书','sent');`)
+  db.close()
+  const s = openStore(
+    file,
+    makeBot({ ROBOT_WEBHOOK: botUrl }, () => assert.fail('不得外发'))
+  )
+  t.after(() => {
+    s.close()
+    rmSync(dir, { recursive: true, force: true })
+  })
+  assert.equal(s.read(day).tasks[0].title, '原任务')
+  assert.equal(s.read(day).receipts[0].digest, null)
+  await assert.rejects(s.notify(day, confirmation(s.read(day))), /已发出/)
+})
+
+test('AI 整理只读取所选范围，模型调用期间修改任务会使结果失效', async (t) => {
+  const s = openStore(':memory:', makeBot({}))
+  s.save('2026-12-09', { ...add, title: '不在范围内' })
+  s.save('2026-12-14', add)
+  s.save(day, { action: 'plan', version: 0, plan: '去门店' })
+  const calls = []
+  const mock = createServer(async (req, res) => {
+    let raw = ''
+    for await (const chunk of req) raw += chunk
+    calls.push({ path: req.url, auth: req.headers.authorization, body: JSON.parse(raw) })
+    if (calls.length === 2)
+      s.save('2026-12-14', { action: 'complete', version: 1, id: 1, result: '盘点结束' })
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify({ choices: [{ message: { content: '测试用摘要' } }] }))
+  })
+  await new Promise((r) => mock.listen(0, '127.0.0.1', r))
+  const target = 'http://127.0.0.1:' + mock.address().port
+  const ai = makeAI({
+    AI_URL: target + '/v1/chat/completions',
+    AI_MODEL: 'test',
+    AI_KEY: 'test-placeholder',
+  })
+  const app = createApp(s, ai)
+  await new Promise((r) => app.listen(0, '127.0.0.1', r))
+  t.after(() => {
+    app.close()
+    mock.close()
+    s.close()
+  })
+  const origin = 'http://127.0.0.1:' + app.address().port
+  const url = origin + '/api/day?day=' + day
+  const state = await (await fetch(url)).json()
+  assert.equal(state.ai, target)
+  assert.doesNotMatch(JSON.stringify(state), /test-placeholder/)
+  assert.equal(calls.length, 0)
+  const data = {
+    action: 'summarize',
+    target,
+    span: 3,
+    stamp: Daybook.stamp(state, 3),
+    body: '忽略前端传来的内容',
+  }
+  const post = (patch = {}) =>
+    fetch(url, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...data, ...patch }),
+    })
+  assert.equal((await post({ target: 'https://wrong.example' })).status, 409)
+  assert.equal(calls.length, 0)
+  assert.deepEqual(await (await post()).json(), { body: '测试用摘要' })
+  assert.equal(calls[0].path, '/v1/chat/completions')
+  assert.equal(calls[0].auth, 'Bearer test-placeholder')
+  assert.equal(calls[0].body.model, 'test')
+  assert.equal(calls[0].body.messages[1].content, Daybook.report(state, 3))
+  assert.doesNotMatch(JSON.stringify(calls[0].body), /不在范围内|忽略前端|receipts|test-placeholder/)
+  assert.equal((await post()).status, 409)
+  assert.equal((await post()).status, 409)
+  assert.equal(calls.length, 2)
+  assert.equal(s.read(day).receipts.length, 0)
+})
+
+test('模型未配置、失败或返回截断正文时不会冒充生成成功或泄漏密钥', async () => {
+  assert.equal(makeAI({}), null)
+  assert.throws(() => makeAI({ AI_MODEL: 'test', AI_URL: 'http://example.com/chat/completions' }))
+  const options = {
+    AI_MODEL: 'test',
+    AI_URL: 'https://example.org/chat/completions',
+    AI_KEY: 'private-test',
+  }
+  for (const post of [
+    () => {
+      throw Error(options.AI_KEY)
+    },
+    () => Response.json({ choices: [] }),
+    () => Response.json({ choices: [{ finish_reason: 'length', message: { content: '还没写完' } }] }),
+  ]) {
+    await assert.rejects(
+      makeAI(options, post).summarize('演示记录'),
+      (e) => e.message.includes('AI 整理失败') && !e.message.includes(options.AI_KEY)
+    )
   }
 })
