@@ -15,6 +15,8 @@ const files = new Map(
     'art.svg': 'image/svg+xml',
     'workflow.js': 'text/javascript',
     'dashboard.js': 'text/javascript',
+    'landscape.js': 'text/javascript',
+    'desktop.js': 'text/javascript',
     'app.js': 'text/javascript',
   }).map(([file, type]) => [
     '/' + file,

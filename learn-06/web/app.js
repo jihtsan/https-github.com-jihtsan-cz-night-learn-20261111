@@ -15,10 +15,21 @@ let state,
   timer,
   temporary = false
 const paths = {
+  mountain: 'M2 19 9 6l5 9 3-5 5 9H2Z M15 5h.01 M7 10l2 1 2-1',
+  down: 'm6 9 6 6 6-6',
+  enter: 'M20 5v8H4m5-5-5 5 5 5',
+  sunrise: 'M2 18h20M7 18a5 5 0 0 1 10 0M12 3v5M9 6l3-3 3 3M3 10l2 2M21 10l-2 2M4 21h16',
+  sound: 'M3 10v4M7.5 6v12M12 2v20M16.5 8v8M21 10v4',
+  focus:
+    'M8 3H4q-1 0-1 1v4M16 3h4q1 0 1 1v4M21 16v4q0 1-1 1h-4M8 21H4q-1 0-1-1v-4M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  settings:
+    'm9 5 1-3h4l1 3 2 1 3-.5 2 3-2 2.5v2l2 2.5-2 3-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3L4 13v-2L2 8.5l2-3 3 .5 2-1ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+  sliders:
+    'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+  reset: 'M4 10a8 8 0 1 1 0 5M4 4v6h6',
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   bot: 'M4 6h16v14H4z M12 6V2M10 2h4M1 11v4M23 11v4M9 11v2M15 11v2M10 17h4',
   spark: 'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z M19 2v6 M16 5h6',
-  out: 'M6 18 18 6M6 6h12v12',
   table: 'M3 4h18v16H3z M3 10h18M3 15h18M10 4v16',
   bell: 'M4 17h16c-2-2-2-5-2-7a6 6 0 0 0-12 0c0 2 0 5-2 7Z M10 20q2 3 4 0 M12 2v2',
   left: 'm15 6-6 6 6 6',
@@ -144,10 +155,17 @@ async function save(input) {
   const confirm = panel.querySelector('[data-do=confirm]')
   if (confirm) confirm.disabled = true
   try {
+    const newlyDone =
+      input.action === 'complete' && state.tasks.some((t) => t.id === input.id && !t.result)
     state = local ? offlineWrite(input) : await api(state.day, input)
     if (input.action === 'add' && !panel.open) $('add').reset()
     panel.close()
     render()
+    if (newlyDone)
+      Desktop.celebrate(
+        input.id,
+        state.tasks.every((task) => task.result)
+      )
     if (input.action === 'notify') toast(statusNames[state.delivery])
     else if (temporary) toast('未能写入浏览器存储，关闭前请下载日报')
   } catch (err) {
@@ -158,7 +176,7 @@ async function save(input) {
   }
 }
 function examples() {
-  return `<div>${Daybook.examples.map(([name, title], i) => `<button class="example" data-do="example:${i}"><b class="e${i}">${name}</b><span>${title}</span>${icon('plus')}</button>`).join('')}</div>`
+  return `<div class="suggestions">${Daybook.examples.map(([name, title], i) => `<button class="example" data-do="example:${i}"><b class="e${i}">${name}</b><span>${title}</span>${icon('plus')}</button>`).join('')}</div>`
 }
 function render() {
   const { day, tasks, channel } = state
@@ -168,14 +186,7 @@ function render() {
     `${date.getMonth() + 1} 月 ${date.getDate()} 日<span>星期${'日一二三四五六'[date.getDay()]}</span>`
   document.querySelector('[data-do=today]').hidden = day === key()
   $('mode').textContent = local ? (temporary ? '仅本次打开有效' : '保存在浏览器') : '保存在本机 SQLite'
-  $('summary').textContent = !tasks.length
-    ? '先从一件想做的事开始。'
-    : done === tasks.length
-      ? '计划都完成了，看看今天的收获。'
-      : '已完成 ' + done + ' 件，还有 ' + (tasks.length - done) + ' 件待跟进。'
-  const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0
-  $('fill').style.width = percent + '%'
-  $('ratio').textContent = percent + '%'
+  Desktop.progress(done, tasks.length)
   $('examples').hidden = !tasks.length
   $('tasks').innerHTML = tasks.length
     ? tasks
@@ -189,12 +200,12 @@ function render() {
     </div>`
         )
         .join('')
-    : '<p class="muted">或点一个示例加入清单</p>' + examples()
+    : '<p class="muted">从一件小事开始</p>' + examples()
   $('plan-text').textContent = state.plan || '给明天留一件最重要的事。'
   document.querySelector('[data-do=plan]').textContent = state.plan ? '编辑' : '写计划'
   Dashboard.sync()
   $('notice').textContent =
-    channel === '本地模拟' ? '本地模拟 · 不会发到群里' : channel + '机器人 · 确认后才会发到群里'
+    channel === '本地模拟' ? '本地模拟 · 未外发' : channel + '机器人 · 确认后才会发到群里'
 }
 function taskForm(t, finish) {
   const example = Daybook.examples.find((e) => e[1] === t.title)
@@ -351,7 +362,7 @@ document.addEventListener('click', async (event) => {
       save(confirmation)
       break
     default:
-      Dashboard.action(action, id)
+      if (!Desktop.action(action, id)) Dashboard.action(action, id)
   }
 })
 document.addEventListener('submit', (event) => {
@@ -373,4 +384,5 @@ document.addEventListener('submit', (event) => {
 panel.addEventListener('cancel', (event) => {
   if (busy) event.preventDefault()
 })
+Desktop.start()
 load(key())

@@ -45,12 +45,13 @@ const Dashboard = (() => {
       links
         .map(
           ({ name, url }, i) =>
-            `<a href="${esc(url)}" title="${esc(url)}" rel="noopener noreferrer" target="_blank"><b class="mark m${i % 5}">${esc(Array.from(name)[0].toUpperCase())}</b><span>${esc(name)}</span>${icon('out', 14)}</a>`
+            `<a href="${esc(url)}" title="${esc(url)}" rel="noopener noreferrer" target="_blank"><b class="mark m${i % 5}">${Desktop.symbol(name, url)}</b><span>${esc(name)}</span></a>`
         )
         .join('') +
       '<button class="new-link" data-do="shortcut" aria-label="添加网址">' +
+      '<b class="mark">' +
       icon('plus') +
-      '</button>'
+      '</b><span>添加</span></button>'
   }
   function manage() {
     dialog(
@@ -128,7 +129,12 @@ const Dashboard = (() => {
       '还没有待跟进的事。',
       '在清单下写下明天的第一件事。',
     ]
-    if (draft.kind === 'local') {
+    document.querySelector('.report').classList.toggle('empty', !ready)
+    document.querySelector('.report').classList.toggle('thinking', pending)
+    if (!ready) {
+      $('report').innerHTML =
+        '<div class="waiting"><div class="orb" aria-hidden="true"><div></div></div><h3>还没有工作记录</h3><p>写下第一件待办，日报就会开始更新。</p></div>'
+    } else if (draft.kind === 'local') {
       $('report').innerHTML = Daybook.sections(state, span)
         .map(
           ([title, items], i) =>
