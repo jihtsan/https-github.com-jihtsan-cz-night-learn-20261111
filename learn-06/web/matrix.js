@@ -11,93 +11,73 @@ const Matrix = (() => {
   const unit = (v) => clamp(v, 0, 1)
   function description(task) {
     const zone = Daybook.zone(task)
-    return zone < 0 ? '尚未分区 · 拖动光点设置优先级' : Daybook.zones[zone] + ' · ' + actions[zone]
+    return zone < 0 ? '未分区' : Daybook.zones[zone] + ' · ' + actions[zone]
   }
   function highlight(position) {
     const zone = position ? Daybook.zone(position) : -1
     for (const region of frame.querySelectorAll('.zone')) {
       region.classList.toggle('active', Number(region.dataset.zone) === zone)
     }
-    hint.textContent = position
-      ? description(position)
-      : surface.childElementCount
-        ? '向上拖更重要，向右拖更紧急 · 点按记录成果'
-        : '越往上越重要，越往右越紧急'
+    hint.textContent = position ? description(position) : ''
     hint.dataset.zone = zone
   }
-  // 坐标保存在 0 到 1 之间。同一处的点仅在显示时错开，绝不覆盖原始落点。
-  function slot(task, placed, w, h) {
-    const zone = Daybook.zone(task)
-    const x = (task.urgency ?? 0.5) * w
-    const y = (1 - (task.importance ?? 0.5)) * h
-    const free = (a, b) =>
+  // 落点按比例存储。仅在边缘或相互遮挡时调整显示位置。
+  function position(point, x, y, w, h, placed) {
+    const width = point.offsetWidth,
+      height = point.offsetHeight
+    const xPad = Math.max(0, width / 2 - 5),
+      yPad = Math.max(0, height / 2 - 23)
+    const zone = Number(point.dataset.zone)
+    const fit = (left, top) => ({
+      x: clamp(left, xPad, w - xPad),
+      y: clamp(top, yPad, h - yPad),
+      width,
+      height,
+    })
+    const free = (p) =>
       placed.every(
-        (p) =>
-          Math.abs(p.x - a) >= (zone < 0 ? Math.min(w / 3, 124) : 36) ||
-          Math.abs(p.y - b) >= (zone < 0 ? 60 : 36)
+        (q) =>
+          Math.abs(q.x - p.x) >= (p.width + q.width) / 2 + 6 ||
+          Math.abs(q.y - p.y) >= (p.height + q.height) / 2 + 6
       )
-    if (free(x, y)) return { x, y }
-    if (zone < 0) {
-      for (const a of [w / 6, (w * 5) / 6]) if (free(a, y)) return { x: a, y }
+    let target = fit(x, y)
+    if (placed && !free(target)) {
+      // 优先保留同一象限，再按距真实落点的距离找空位。
+      let nearest = Infinity,
+        bestGap = 0
+      for (let i = 1; i <= 200; i++) {
+        const r = 19 * Math.sqrt(i)
+        const p = fit(x + r * Math.cos(i * 2.4), y + r * Math.sin(i * 2.4))
+        if (zone >= 0 && Daybook.zone({ urgency: p.x / w, importance: 1 - p.y / h }) !== zone) continue
+        const distance = Math.hypot(p.x - x, p.y - y)
+        if (nearest === Infinity) {
+          const gap = Math.min(...placed.map((q) => Math.hypot(p.x - q.x, p.y - q.y)))
+          if (gap > bestGap) {
+            bestGap = gap
+            target = p
+          }
+        }
+        if (distance < nearest && free(p)) {
+          nearest = distance
+          target = p
+        }
+      }
     }
-    let fallback
-    for (let i = 1; i <= 180; i++) {
-      const r = 16 * Math.sqrt(i)
-      const a = x + r * Math.cos(i * 2.4)
-      const b = y + r * Math.sin(i * 2.4)
-      if (a < 0 || a > w || b < 0 || b > h) continue
-      if (zone >= 0 && Daybook.zone({ urgency: a / w, importance: 1 - b / h }) !== zone) continue
-      if (free(a, b)) return { x: a, y: b }
-      if (!fallback && placed.every((p) => Math.hypot(p.x - a, p.y - b) >= 30)) fallback = { x: a, y: b }
-    }
-    return fallback || { x, y }
-  }
-  // 先让标题避开所有光点，再避开其他标题。密集处仍可聚焦或点按查看全文。
-  function place(point, x, y, w, h, obstacles = []) {
-    point.style.left = x + 'px'
-    point.style.top = y + 'px'
-    const label = point.querySelector('.point-label')
-    const width = Math.min(label.scrollWidth, 144, w * 0.42)
-    const cx = clamp(x, width / 2 - 12, w - width / 2 + 12)
-    const offset = width / 2 + 21
-    const options = [
-      [cx, y + 29],
-      [cx, y - 29],
-      [x + offset, y],
-      [x - offset, y],
-    ]
-    const choice = options.find(
-      ([a, b]) =>
-        a - width / 2 >= -13 &&
-        a + width / 2 <= w + 13 &&
-        b >= -2 &&
-        b <= h + 2 &&
-        obstacles.every(
-          (box) => Math.abs(a - box.x) >= width / 2 + box.hw || Math.abs(b - box.y) >= 10 + box.hh
-        )
-    )
-    const [a, b] = choice || options[y > h / 2 ? 1 : 0]
-    point.classList.toggle('crowded', !choice)
-    label.style.maxWidth = width + 'px'
-    label.style.left = 21 + a - x + 'px'
-    label.style.top = 11 + b - y + 'px'
-    if (choice) obstacles.push({ x: a, y: b, hw: width / 2 + 5, hh: 14 })
+    placed?.push(target)
+    point.style.left = target.x + 'px'
+    point.style.top = target.y + 'px'
   }
   function layout() {
     const w = surface.clientWidth,
       h = surface.clientHeight
     if (!w || !h || !surface.childElementCount || drag) return
     const placed = []
-    // 已定位的优先占位。新添加的任务从中心开始，老任务向两侧让开。
     const points = Array.from(surface.children).reverse()
     points.sort((a, b) => Number(a.dataset.zone < 0) - Number(b.dataset.zone < 0))
     for (const point of points) {
       const task = state.tasks.find((t) => t.id === Number(point.dataset.id))
-      const pos = slot(task, placed, w, h)
-      placed.push({ ...pos, point })
+      position(point, (task.urgency ?? 0.5) * w, (1 - (task.importance ?? 0.5)) * h, w, h, placed)
     }
-    const obstacles = placed.map(({ x, y }) => ({ x, y, hw: 18, hh: 17 }))
-    for (const { point, x, y } of placed) place(point, x, y, w, h, obstacles)
   }
   function render(added) {
     drag = null
@@ -106,10 +86,10 @@ const Matrix = (() => {
       .map(
         (t) =>
           `<button class="point${t.result ? ' finished' : ''}" data-id="${t.id}" data-zone="${Daybook.zone(t)}"
-        data-do="complete:${t.id}" aria-label="${esc(t.title)}，${description(t)}，${t.result ? '查看成果' : '记录成果'}"
+        data-do="complete:${t.id}" aria-label="${esc(t.title)} ${esc(Daybook.timeLabel(t))}，${description(t)}，${t.result ? '已完成' : '编辑任务'}"
         aria-description="方向键移动，按回车查看任务" aria-describedby="matrix-hint">
-        <span class="orb-core">${t.result ? icon('check', 14) : ''}</span>
-        <span class="point-label">${esc(t.title)}</span>
+        <span class="pin">${t.result ? icon('check', 12) : ''}</span>
+        <span class="point-label"><span>${esc(t.title)}</span>${t.start ? `<time>${esc(Daybook.timeLabel(t))}</time>` : ''}</span>
       </button>`
       )
       .join('')
@@ -118,16 +98,13 @@ const Matrix = (() => {
     layout()
     if (active) surface.querySelector(`[data-id="${active}"]`)?.focus({ preventScroll: true })
     if (added && !Landscape.paused()) {
-      surface.lastElementChild
-        .querySelector('.orb-core')
-        .animate(
-          [
-            { transform: 'scale(0)' },
-            { transform: 'scale(1.65)', offset: 0.55 },
-            { transform: 'scale(1)' },
-          ],
-          { duration: 520, easing: 'ease-out' }
-        )
+      surface.lastElementChild.animate(
+        [
+          { opacity: 0, transform: 'translateY(5px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 240, easing: 'ease-out' }
+      )
     }
   }
   function track(event) {
@@ -145,13 +122,13 @@ const Matrix = (() => {
     drag.position = { urgency, importance }
     drag.point.classList.add('dragging')
     drag.point.dataset.zone = zone
-    place(drag.point, urgency * w, (1 - importance) * h, w, h)
+    position(drag.point, urgency * w, (1 - importance) * h, w, h)
   }
   function end(cancel) {
     if (!drag) return
-    const { point, pointer, position } = drag
+    const { point, captor, pointer, position } = drag
     drag = null
-    if (point.hasPointerCapture(pointer)) point.releasePointerCapture(pointer)
+    if (captor.hasPointerCapture(pointer)) captor.releasePointerCapture(pointer)
     if (cancel || position) suppressClick = true
     if (!position) return
     point.classList.remove('dragging')
@@ -163,8 +140,10 @@ const Matrix = (() => {
     const point = e.target.closest('.point')
     if (!point || !e.isPrimary || e.button !== 0 || busy || drag) return
     suppressClick = false
-    point.setPointerCapture(e.pointerId)
+    const captor = e.target.closest('time') || point
+    captor.setPointerCapture(e.pointerId)
     drag = {
+      captor,
       point,
       pointer: e.pointerId,
       startX: e.clientX,

@@ -35,6 +35,11 @@ export function openStore(file, bot) {
       db.exec(`ALTER TABLE tasks ADD COLUMN ${field} REAL CHECK (${field} BETWEEN 0 AND 1)`)
     }
   }
+  for (const field of ['start_time', 'end_time']) {
+    if (!columns.some((c) => c.name === field)) {
+      db.exec(`ALTER TABLE tasks ADD COLUMN ${field} TEXT NOT NULL DEFAULT ''`)
+    }
+  }
   function entry(day) {
     const base = Daybook.empty(day)
     const row = db.prepare('SELECT plan,version FROM days WHERE day=?').get(day)
@@ -42,7 +47,10 @@ export function openStore(file, bot) {
       ...base,
       ...row,
       tasks: db
-        .prepare('SELECT id,title,result,urgency,importance FROM tasks WHERE day=? ORDER BY id')
+        .prepare(
+          `SELECT id,title,result,urgency,importance,start_time AS start,end_time AS "end"
+          FROM tasks WHERE day=? ORDER BY id`
+        )
         .all(day),
     }
   }
@@ -64,7 +72,13 @@ export function openStore(file, bot) {
       ).run(day, next.plan, next.version)
       if (input.action === 'add') {
         const t = next.tasks.at(-1)
-        db.prepare('INSERT INTO tasks(day,id,title) VALUES(?,?,?)').run(day, t.id, t.title)
+        db.prepare('INSERT INTO tasks(day,id,title,start_time,end_time) VALUES(?,?,?,?,?)').run(
+          day,
+          t.id,
+          t.title,
+          t.start || '',
+          t.end || ''
+        )
       } else if (input.action === 'move') {
         db.prepare('UPDATE tasks SET urgency=?, importance=? WHERE day=? AND id=?').run(
           input.urgency,
@@ -76,12 +90,9 @@ export function openStore(file, bot) {
         db.prepare('DELETE FROM tasks WHERE day=? AND id=?').run(day, input.id)
       } else if (input.action !== 'plan') {
         const t = next.tasks.find((task) => task.id === input.id)
-        db.prepare('UPDATE tasks SET title=?, result=? WHERE day=? AND id=?').run(
-          t.title,
-          t.result,
-          day,
-          t.id
-        )
+        db.prepare(
+          'UPDATE tasks SET title=?, result=?, start_time=?, end_time=? WHERE day=? AND id=?'
+        ).run(t.title, t.result, t.start, t.end, day, t.id)
       }
       db.exec('COMMIT')
     } catch (error) {
