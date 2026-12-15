@@ -1,0 +1,9 @@
+{
+  "projectname": "ask-card",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "setting": {
+    "es6": true
+  }
+}

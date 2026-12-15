@@ -1,0 +1,47 @@
+<view class="card">
+  <view class="hero">
+    <view>
+      <view class="title">AI 提问卡</view>
+      <view class="intro">写下需求，复制给你常用的 AI。</view>
+    </view>
+    <image class="buddies" src="/components/ask-card/buddies.svg" mode="aspectFit" />
+  </view>
+  <view class="tabs">
+    <button wx:for="{{tabs}}" wx:key="*this" data-index="{{index}}" bindtap="onScene"
+      class="tab {{index === active ? 'chosen' : ''}}" aria-label="{{item}}{{index === active ? '，已选' : ''}}">{{item}}</button>
+  </view>
+
+  <view class="sheet">
+    <view wx:for="{{fields}}" wx:key="label" class="field">
+      <view class="line">
+        <text class="number">0{{index + 1}}</text>
+        <text class="label">{{item.label}}</text>
+        <button wx:if="{{index === 0 && (canClear || canUndo)}}" class="clear" bindtap="onClear">{{canUndo ? '撤销清空' : '清空'}}</button>
+      </view>
+      <textarea class="answer {{index === 0 && missing ? 'invalid' : ''}}" value="{{values[index]}}"
+        placeholder="{{item.hint}}" placeholder-class="placeholder" aria-label="{{item.label}}"
+        maxlength="{{item.limit}}" data-index="{{index}}" bindinput="onEdit" auto-height cursor-spacing="96" />
+      <view class="error" wx:if="{{index === 0 && missing}}">请先写下想让 AI 做的事</view>
+    </view>
+  </view>
+
+  <view class="paper">
+    <view class="line heading">
+      <view class="quote">“</view>
+      <text class="label">提问预览</text>
+      <text class="count">{{count}} 字</text>
+    </view>
+    <text wx:if="{{prompt}}" class="result" user-select="{{true}}">{{prompt}}</text>
+    <text wx:else class="hint">写好第一栏，这里就会出现你的提问。</text>
+    <view wx:if="{{manual}}" class="error">复制失败，请长按上方文字手动复制。</view>
+    <button class="line option" bindtap="onToggle" aria-label="信息不足时先问我，{{clarify ? '已开启' : '已关闭'}}">
+      <text>信息不足时先问我</text>
+      <view class="switch {{clarify ? 'on' : ''}}"><view class="knob" /></view>
+    </button>
+  </view>
+  <view class="actions">
+    <button class="copy" hover-class="pressed" bindtap="onCopy">
+      <image class="copy-icon" src="/components/ask-card/copy.svg" />复制提问
+    </button>
+  </view>
+</view>
