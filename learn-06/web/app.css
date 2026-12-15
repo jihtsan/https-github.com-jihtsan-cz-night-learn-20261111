@@ -550,9 +550,10 @@ textarea:focus {
   position: relative;
   isolation: isolate;
   overflow: clip;
+  container-type: inline-size;
   display: grid;
   grid-template: 1fr 1fr / 1fr 1fr;
-  height: clamp(276px, 32svh, 354px);
+  height: clamp(300px, 35svh, 360px);
   flex: 1 0 auto;
   max-height: 390px;
   margin: 16px 0 17px;
@@ -568,13 +569,8 @@ textarea:focus {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: repeating-radial-gradient(
-    ellipse 63% 125% at 6% -6%,
-    transparent 0 19px,
-    #a6cefa0a 19.5px 20px,
-    transparent 20.5px 26px
-  );
-  mask-image: linear-gradient(115deg, #000c, transparent 41%, #000b);
+  background: radial-gradient(circle, #c7dbff30 0.75px, transparent 1.1px) center / 17px 17px;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
 }
 [data-zone='0'] {
   --tone: #7dd8c1;
@@ -589,6 +585,8 @@ textarea:focus {
   --tone: #e6c287;
 }
 .zone {
+  position: relative;
+  isolation: isolate;
   display: flex;
   gap: 6px;
   padding: 13px 15px;
@@ -597,9 +595,29 @@ textarea:focus {
   font-weight: 450;
   font-size: 12px;
   pointer-events: none;
-  transition:
-    color 0.18s,
-    background 0.18s;
+  transition: color 0.18s;
+}
+.zone::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 79% 105% at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--tone) 34%, transparent),
+    color-mix(in srgb, var(--tone) 12%, transparent) 46%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.24s ease-out;
+}
+.zone.active::before {
+  opacity: 1;
+  transition-duration: 0.14s;
+}
+.still .zone::before {
+  --spot-x: 50% !important;
+  --spot-y: 50% !important;
 }
 .zone i {
   height: 18px;
@@ -619,26 +637,109 @@ textarea:focus {
 .zone.active {
   color: var(--tone);
 }
+.axes {
+  position: absolute;
+  inset: 0;
+  color: #9eafc8;
+  pointer-events: none;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.axis-x,
+.axis-y {
+  position: absolute;
+  background: #bbceed59;
+}
+.axis-x {
+  inset: 50% 15px auto;
+  height: 1px;
+}
+.axis-y {
+  inset: 15px auto 15px 50%;
+  width: 1px;
+}
+.axis-x::after,
+.axis-y::after {
+  position: absolute;
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid #b4c5db;
+  border-right: 1px solid #b4c5db;
+}
+.axis-x::after {
+  top: -3px;
+  right: 0;
+  transform: rotate(45deg);
+}
+.axis-y::after {
+  top: 0;
+  left: -3px;
+  transform: rotate(-45deg);
+}
+.axis-x span,
+.axis-y span {
+  position: absolute;
+}
+.axes b {
+  font-size: 11px;
+  color: #c2cee1;
+  font-weight: 600;
+}
+.axis-x span {
+  right: 0;
+  bottom: 6px;
+}
+.axis-y span {
+  top: -1px;
+  left: 9px;
+}
+.origin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  color: #dce5f4;
+  background: #172135;
+  border: 1px solid #a0b6d975;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 500;
+}
+@container (max-width: 430px) {
+  .axis-y span,
+  .axis-x span {
+    font-size: 0;
+  }
+  .axis-x {
+    right: 10px;
+    left: 10px;
+  }
+}
 #tasks {
   position: absolute;
   inset: 57px 20px;
 }
 #matrix-start {
   position: absolute;
-  inset: 0;
-  margin: auto;
-  height: max-content;
+  left: 50%;
+  top: calc(50% + 23px);
+  translate: -50% 0;
   width: max-content;
-  flex-direction: column;
+  padding: 7px 12px;
+  border: 1px solid #c9dcff26;
+  border-radius: 10px;
+  background: #1b2539;
   gap: 6px;
   color: #d4def1;
   font-weight: 500;
-  font-size: 14px;
-}
-#matrix-start small {
-  color: #9ca8bf;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
 }
 #matrix-hint {
   position: absolute;
@@ -1415,7 +1516,7 @@ th:nth-child(2) {
     z-index: 4;
   }
   #matrix {
-    height: 296px;
+    height: 328px;
   }
 
   .hero {
@@ -1579,9 +1680,6 @@ th:nth-child(2) {
 @media (max-height: 760px) and (min-width: 801px) {
   .bar {
     height: 60px;
-  }
-  #matrix {
-    height: 260px;
   }
   .hero {
     height: 154px;

@@ -55,6 +55,15 @@ test('独立记录每天的任务，重新打开数据库后还能修改、完�
   assert.equal(s.read(day).plan, '拜访门店')
 })
 
+test('以画布中央为界，向右更紧急，向上更重要，压线时归入较高的一侧', () => {
+  const label = (urgency, importance) => Daybook.zones[Daybook.zone({ urgency, importance })]
+  assert.equal(label(0.49, 0.49), '不重要不紧急')
+  assert.equal(label(0.5, 0.49), '紧急不重要')
+  assert.equal(label(0.49, 0.5), '重要不紧急')
+  assert.equal(label(0.5, 0.5), '重要且紧急')
+  assert.equal(label(0.51, 0.51), '重要且紧急')
+})
+
 test('四象限允许任意落点，移动保留原稿和任务内容，专注优先选重要且紧急的任务', () => {
   let state = Daybook.update(Daybook.empty(day), add)
   state = Daybook.update(state, { ...add, title: '交付海报', version: 1 })
