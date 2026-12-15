@@ -29,6 +29,24 @@ const Daybook = (() => {
     )
     return value.trim()
   }
+  // 重要程度向上增加，紧急程度向右增加。没有摆放过的任务保持未分区。
+  const zones = ['重要不紧急', '重要且紧急', '不重要不紧急', '紧急不重要']
+  const level = (value) => Number.isFinite(value) && value >= 0 && value <= 1
+  function zone({ urgency, importance }) {
+    if (!level(urgency) || !level(importance)) return -1
+    return (importance >= 0.5 ? 0 : 2) + (urgency >= 0.5 ? 1 : 0)
+  }
+  function focusTask(tasks) {
+    const order = [1, 0, -1, 3, 2]
+    return tasks
+      .filter((t) => !t.result)
+      .sort(
+        (a, b) =>
+          order.indexOf(zone(a)) - order.indexOf(zone(b)) ||
+          (b.importance ?? 0) - (a.importance ?? 0) ||
+          (b.urgency ?? 0) - (a.urgency ?? 0)
+      )[0]
+  }
   function update(state, input) {
     check(input.version === state.version, '记录已变化，请刷新后再试')
     const { action, id } = input
@@ -41,7 +59,13 @@ const Daybook = (() => {
       const index = state.tasks.findIndex((t) => t.id === id)
       check(index !== -1, '找不到这件事')
       const task = state.tasks[index]
-      if (action === 'delete') next.tasks.splice(index, 1)
+      if (action === 'move') {
+        const { urgency, importance } = input
+        check(level(urgency) && level(importance), '请将任务放在四象限内')
+        // 移动不会修改日报内容，保留原有草稿、AI 请求和通知版本。
+        next.version = state.version
+        next.tasks[index] = { ...task, urgency, importance }
+      } else if (action === 'delete') next.tasks.splice(index, 1)
       else if (action === 'edit') next.tasks[index] = { ...task, title: text(input.title, 80) }
       else if (action === 'complete') next.tasks[index] = { ...task, result: text(input.result, 500) }
       else if (action === 'reopen') next.tasks[index] = { ...task, result: '' }
@@ -143,6 +167,9 @@ const Daybook = (() => {
   }
   return {
     examples,
+    zones,
+    zone,
+    focusTask,
     validDay,
     empty,
     update,

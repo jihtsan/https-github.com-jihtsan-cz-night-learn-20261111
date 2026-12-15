@@ -130,7 +130,8 @@ async function save(input) {
     state = local ? offlineWrite(input) : await api(state.day, input)
     if (input.action === 'add' && !panel.open) $('add').reset()
     panel.close()
-    render()
+    if (input.action === 'move') Matrix.render()
+    else render(input.action === 'add' ? state.tasks.at(-1).id : undefined)
     if (newlyDone)
       Desktop.celebrate(
         input.id,
@@ -139,6 +140,7 @@ async function save(input) {
     if (input.action === 'notify') toast(statusNames[state.delivery])
     else if (temporary) toast('未能写入浏览器存储，关闭前请下载日报')
   } catch (err) {
+    if (input.action === 'move') Matrix.render()
     error(err.message)
   } finally {
     busy = false
@@ -148,7 +150,7 @@ async function save(input) {
 function examples() {
   return `<div class="suggestions">${Daybook.examples.map(([name, title], i) => `<button class="example" data-do="example:${i}"><b class="e${i}">${name}</b><span>${title}</span>${icon('plus')}</button>`).join('')}</div>`
 }
-function render() {
+function render(added) {
   const { day, tasks, channel } = state
   const date = new Date(day + 'T12:00:00')
   const done = tasks.filter((t) => t.result).length
@@ -157,20 +159,7 @@ function render() {
   document.querySelector('[data-do=today]').hidden = day === key()
   $('mode').textContent = local ? (temporary ? '仅本次打开有效' : '保存在浏览器') : '保存在本机 SQLite'
   Desktop.progress(done, tasks.length)
-  $('examples').hidden = !tasks.length
-  $('tasks').innerHTML = tasks.length
-    ? tasks
-        .map(
-          (t) => `
-    <div class="row">
-      <button data-do="complete:${t.id}" class="check ${t.result ? 'done-icon' : ''}" aria-label="${t.result ? '查看成果' : '记录成果'} · ${esc(t.title)}">${t.result ? icon('check', 15) : ''}</button>
-      <div class="body"><button data-do="complete:${t.id}">${esc(t.title)}</button>${t.result ? '<p>' + esc(t.result) + '</p>' : ''}</div>
-      ${t.result ? '' : '<button class="link" data-do="complete:' + t.id + '">完成</button>'}
-      <button class="icon" data-do="edit:${t.id}" aria-label="编辑任务 · ${esc(t.title)}">${icon('pencil')}</button>
-    </div>`
-        )
-        .join('')
-    : '<p class="muted">从一件小事开始</p>' + examples()
+  Matrix.render(added)
   $('plan-text').textContent = state.plan || '给明天留一件最重要的事。'
   document.querySelector('[data-do=plan]').textContent = state.plan ? '编辑' : '写计划'
   Dashboard.sync()
@@ -180,11 +169,15 @@ function render() {
 function taskForm(t, finish) {
   const example = Daybook.examples.find((e) => e[1] === t.title)
   dialog(
-    finish ? '记录成果' : '编辑任务',
+    finish ? (t.result ? '查看成果' : '记录成果') : '编辑任务',
     `<form id="entry" data-id="${t.id}" data-finish="${finish}">
     ${
       finish
-        ? `<b>${esc(t.title)}</b><label>具体做完了什么？<textarea name="result" rows="4" autofocus required maxlength="500"
+        ? `<div class="between task-info"><b>${esc(t.title)}</b>
+            <button type="button" class="link" data-do="edit:${t.id}">${icon('pencil')}编辑</button>
+          </div>
+          <span class="muted">${Matrix.description(t)}</span>
+          <label>具体做完了什么？<textarea name="result" rows="4" autofocus required maxlength="500"
        placeholder="${esc(example?.[2] || '写下产出、数字或结论，方便写日报。')}">${esc(t.result)}</textarea></label>`
         : `<label>任务名称<input name="title" autofocus required maxlength="80" value="${esc(t.title)}"></label>`
     }
@@ -237,9 +230,9 @@ function records() {
 function rows() {
   dialog(
     '任务表 · ' + state.day,
-    `<p>${local ? '当前是浏览器记录，尚未连接数据库。' : '来自本机 SQLite 的 tasks 表。'}结果为空表示还没完成。</p>
-    <table><thead><tr><th>id</th><th>title · 任务</th><th>result · 成果</th></tr></thead>
-    <tbody>${state.tasks.map((t) => `<tr><td>${t.id}</td><td>${esc(t.title)}</td><td>${esc(t.result) || '空'}</td></tr>`).join('') || '<tr><td colspan="3">这一天没有任务</td></tr>'}</tbody></table>
+    `<p>${local ? '当前是浏览器记录，尚未连接数据库。' : '来自本机 SQLite 的 tasks 表。'}成果为空表示还没完成。拖动光点会更新重要程度和紧急程度。</p>
+    <table><thead><tr><th>id</th><th>title · 任务</th><th>所在象限</th><th>result · 成果</th></tr></thead>
+    <tbody>${state.tasks.map((t) => `<tr><td>${t.id}</td><td>${esc(t.title)}</td><td>${Daybook.zones[Daybook.zone(t)] || '未分区'}</td><td>${esc(t.result) || '空'}</td></tr>`).join('') || '<tr><td colspan="4">这一天没有任务</td></tr>'}</tbody></table>
     <p class="muted">按 day 字段查询当天记录。新增会写入一行，填写成果会更新原来那行，删除会移除该行。</p>`
   )
 }
@@ -282,6 +275,9 @@ document.addEventListener('click', async (event) => {
       load(action === 'today' ? key() : key(d))
       break
     }
+    case 'start-task':
+      $('add').elements.title.focus()
+      break
     case 'examples':
       dialog('选择一个示例', examples())
       break
