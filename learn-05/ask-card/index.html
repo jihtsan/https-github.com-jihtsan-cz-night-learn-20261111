@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 提问卡 · AI 夜校</title>
+  <link rel="icon" href="miniprogram/components/ask-card/buddies.svg">
+  <link rel="stylesheet" href="preview.css">
+  <script defer src="miniprogram/components/ask-card/model.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="brand"><span class="mark">✳</span> AI 夜校</div>
+        <h1>AI 提问卡</h1>
+        <p>写下需求，复制给你常用的 AI。</p>
+      </div>
+      <img class="buddies" src="miniprogram/components/ask-card/buddies.svg" alt="">
+    </header>
+    <div class="toolbar">
+      <div id="tabs" role="group" aria-label="选择示例或自己写"></div>
+      <span class="local">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+        仅在本机处理
+      </span>
+    </div>
+
+    <div class="workspace">
+      <section class="sheet" aria-label="编辑提问">
+        <button id="clear" type="button">清空</button>
+        <div id="fields"></div>
+        <template id="field">
+          <label>
+            <span class="line"><span class="number" aria-hidden="true"></span><strong></strong></span>
+            <textarea rows="2" autocomplete="off" spellcheck="false"></textarea>
+          </label>
+        </template>
+        <span id="missing" class="error" hidden>请先写下想让 AI 做的事</span>
+      </section>
+
+      <section class="paper" aria-labelledby="preview-title">
+        <div class="heading">
+          <span class="quote" aria-hidden="true">“</span>
+          <h2 id="preview-title">提问预览</h2>
+          <span id="count"></span>
+        </div>
+        <div id="result" tabindex="0"></div>
+        <p id="hint" hidden>写好第一栏，这里就会出现你的提问。</p>
+        <button id="clarify" role="switch" aria-checked="true" type="button">
+          信息不足时先问我<span class="switch"></span>
+        </button>
+        <div class="actions">
+          <p id="status" role="status"></p>
+          <button id="copy" type="button">
+            <img width="20" height="20" src="miniprogram/components/ask-card/copy.svg" alt="">
+            <span>复制提问</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

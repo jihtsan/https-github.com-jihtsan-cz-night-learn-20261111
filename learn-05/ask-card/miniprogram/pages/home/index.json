@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "ask-card": "/components/ask-card/index"
+  }
+}
