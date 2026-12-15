@@ -55,6 +55,7 @@
 | 需要实现什么，怎样才算做完 | [需求文档](./Document/PRD.md) · [验收清单](./Document/验收清单.md) |
 | 界面怎样布局，拖动和动效怎样反馈 | [设计方案](./Document/Design.md) · [产品调研](./Document/消费级工作台设计调研.md) |
 | 数据怎么流动，接口和表怎么对接 | [技术设计](./Document/Architecture.md) · [AI 日报写入说明](./Document/AI日报写入说明.md) |
+| 什么时候需要后端或数据库 | [讲师教案](./Document/什么时候需要后端和数据库.md) · [离线课堂判断题](./Document/课堂判断题.html) · [选型资料](./Document/后端与数据库选型资料.md) |
 | 如何授课、配置可选模型和机器人、核对图标来源 | [讲师手册](./Document/讲师手册.md) · [课堂任务书](./Document/课堂任务书.md) · [图标许可](./web/icons/LUCIDE-LICENSE.txt) |
 
 在本目录执行 `node --test` 即可回归测试。测试用临时数据库、本机模型替身和模拟机器人，不需要账号。仅分享源码和课堂资料，保留图标许可，排除 `.workshop/`、`*.sqlite*`、`.env` 和 `.env.*`。
