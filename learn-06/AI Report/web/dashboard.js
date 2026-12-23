@@ -168,8 +168,9 @@ const Dashboard = (() => {
       .forEach((b) => (b.disabled = !ready || pending))
     document.querySelector('[data-do=restore]').hidden = pending || draft.kind === 'local'
     document.querySelector('[data-do=old]').hidden = !previous
+    const action = state.deepSeek ? 'DeepSeek 整理' : 'AI 整理'
     document.querySelector('[data-do=ai]').innerHTML =
-      icon('sparkles') + (pending ? '停止整理' : autoTarget ? '停止自动整理' : 'AI 整理')
+      icon('sparkles') + (pending ? '停止整理' : autoTarget ? '停止自动整理' : action)
   }
   function stopAI() {
     if (!pending && !autoTarget) return
@@ -189,12 +190,13 @@ const Dashboard = (() => {
       : `<p>当前为本机汇总，未连接大模型。先检查隐私，再复制以下内容到 WorkBuddy。生成后用「编辑正文」贴回。</p>
       <div class="box">${esc(Daybook.instruction + '\n\n' + source)}</div>
       <button class="btn primary" data-do="prompt">复制给 WorkBuddy</button>
-      <p class="muted">需要自动整理时，请按讲义在数据库版配置 AI_URL 和 AI_MODEL，启用后可以随任务更新。请勿在网页填写密钥。</p>`
+      <button class="btn" data-do="deepseek">配置 DeepSeek</button>`
     dialog(
       'AI 整理日报',
       Daybook.hasContent(state, span)
         ? instructions
-        : '<p>先添加一件待办或写下计划，也可以选择有记录的日期范围。</p>'
+        : '<p>先添加一件待办或写下计划，也可以选择有记录的日期范围。</p>' +
+          (state.ai ? '' : '<button class="btn" data-do="deepseek">配置 DeepSeek</button>')
     )
   }
   async function generate() {

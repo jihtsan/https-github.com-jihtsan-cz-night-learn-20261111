@@ -1843,3 +1843,79 @@ th:nth-child(2) {
     padding-top: 8px;
   }
 }
+
+/* 天气与模型设置 */
+dialog .muted a,
+.weather-day strong {
+  color: var(--accent);
+}
+#city-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+#city-form button {
+  height: 46px;
+}
+#forecast {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+}
+.weather-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.weather-day {
+  display: grid;
+  text-align: center;
+  gap: 4px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 2px;
+  font-variant-numeric: tabular-nums;
+}
+.weather-day small {
+  color: var(--muted);
+}
+.weather-day strong {
+  font-size: 17px;
+}
+@media (max-width: 680px) {
+  nav [data-do='weather'] span {
+    display: none;
+  }
+  nav [data-do='weather'] {
+    width: 35px;
+    padding: 0;
+  }
+}
+@media (max-width: 420px) {
+  nav #scene-name {
+    display: none;
+  }
+  nav [data-do='scenes'] {
+    width: 35px;
+    padding: 0;
+  }
+  dialog:has(#city-form) {
+    padding: 16px;
+  }
+  .weather-days {
+    grid-template-columns: 1fr;
+  }
+  .weather-day {
+    grid-template-columns: 0.85fr 1.15fr 1.7fr;
+    align-items: center;
+    padding: 9px;
+  }
+  .weather-day div {
+    grid-row: span 2;
+    display: grid;
+  }
+  .weather-day strong {
+    font-size: 14px;
+  }
+}

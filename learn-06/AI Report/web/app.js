@@ -361,6 +361,18 @@ document.addEventListener('click', async (event) => {
         `<form id="plan"><label>明天先做什么？<textarea name="plan" rows="4" maxlength="400" autofocus placeholder="例如，上午整理好销售简报。">${esc(state.plan)}</textarea></label><button class="btn primary">保存计划</button></form>`
       )
       break
+    case 'deepseek':
+      Assistant.settings()
+      break
+    case 'clear-deepseek':
+      if (confirm('清除保存在此工作台的 DeepSeek 密钥？')) Assistant.configure(null)
+      break
+    case 'weather':
+      Assistant.weather()
+      break
+    case 'outfit':
+      Assistant.outfit()
+      break
     case 'rows':
       rows()
       break
@@ -404,6 +416,8 @@ document.addEventListener('submit', (event) => {
   event.preventDefault()
   if (!state || busy) return
   const form = event.target
+  if (form.id === 'key-form') return Assistant.configure(form.elements.secret.value.trim())
+  if (form.id === 'city-form') return Assistant.query(form.elements.city.value.trim())
   const fields = Object.fromEntries(new FormData(form))
   if (form.id === 'site' || form.id === 'revision') {
     try {
@@ -432,6 +446,9 @@ document.addEventListener('submit', (event) => {
   } catch (err) {
     error(err.message)
   }
+})
+panel.addEventListener('close', () => {
+  if (!panel.open) Assistant.closed()
 })
 panel.addEventListener('cancel', (event) => {
   if (busy) event.preventDefault()
