@@ -178,6 +178,8 @@ const Desktop = (() => {
         dialog(
           '我的工作台',
           `<p class="muted">${esc($('mode').textContent)}</p><div class="tool-list">
+          <button data-do="deepseek">${icon('sparkles')}DeepSeek 设置<span class="muted">${state.deepSeek ? '已保存密钥' : 'API Key'}</span></button>
+          <button data-do="weather">${icon('sunrise')}三天天气与穿衣推荐</button>
           <button data-do="rows">${icon('table-2')}数据表</button><button data-do="bot">${icon('bot')}机器人 · ${esc(state.channel)}</button>
           <button data-do="receipts">${icon('bell')}通知记录</button><button data-do="links">${icon('layout-grid')}管理常用网站</button><button data-do="scenes">${icon('mountain')}场景与动效</button></div>`
         )

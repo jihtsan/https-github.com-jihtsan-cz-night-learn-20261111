@@ -210,6 +210,7 @@ test('页面与弹窗引用的操作图标均包含在本地 Lucide 图标集中
     'app.js',
     'desktop.js',
     'dashboard.js',
+    'assistant.js',
     'ai-reports.js',
     'matrix.js',
   ].map((file) => readFileSync(new URL('../web/' + file, import.meta.url), 'utf8'))

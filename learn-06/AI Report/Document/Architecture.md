@@ -23,6 +23,7 @@
 | `web/index.html`、`web/app.css` | 静态结构、响应式样式、Lucide 符号、对话框和状态区 |
 | `web/workflow.js` | 日期、时间、字段、任务更新、分区、专注优先级、汇总和消息校验。提供浏览器全局对象 `Daybook` 和 Node.js 可加载的导出 |
 | `web/landscape.js`、`web/desktop.js` | Canvas 场景、音频、时钟、设置、专注、完成反馈 |
+| `web/assistant.js`、`weather.mjs` | 密钥与天气弹窗、城市匹配、三天预报校验、推荐材料 |
 | `web/dashboard.js` | 网址、范围、草稿、本机汇总和用户授权的整理流程 |
 | `web/ai-reports.js` | 只读日报的日期、轮询、可见性、过期请求和数据源 |
 | `web/matrix.js` | 标签布局、光效、指针捕获、键盘、碰撞避让和拖动落点 |
@@ -31,7 +32,7 @@
 | `ai.mjs`、`bot.mjs` | 模型、企业微信与飞书适配。服务端读取配置，支持测试替身 |
 | `start.command`、`start.cmd`、`test/` | 从脚本自身目录启动，找不到 SQLite 支持时回退浏览器版。用内置测试运行器验证 |
 
-前端用相对路径和普通 `defer` 脚本。依次加载 workflow、landscape、desktop、dashboard、ai-reports、matrix、app。保留 `web/art.svg` 和 `web/icons/`。避免对 file 页面使用需要 HTTP 服务才能加载的模块或绝对根路径。添加前端文件时同步服务端白名单。
+前端用相对路径和普通 `defer` 脚本。依次加载 workflow、landscape、desktop、assistant、dashboard、ai-reports、matrix、app。保留 `web/art.svg` 和 `web/icons/`。避免对 file 页面使用需要 HTTP 服务才能加载的模块或绝对根路径。添加前端文件时同步服务端白名单。
 
 ## 3. 持久化与兼容
 
@@ -46,7 +47,7 @@
 
 启用 SQLite 外键，忙等待 3000 毫秒。启动时用 `CREATE TABLE IF NOT EXISTS` 建表。老库按列检查，缺什么补什么，保留原任务和发送记录。真实任务写入用 `BEGIN IMMEDIATE`，读取当前日、检查版本、写入 days 和具体任务，出错回滚。只读展示不改动工作记录。
 
-**浏览器存储。** `daybook-v1-日期` 存浏览器版的当天任务、计划和模拟回执。`daybook-links` 存网站，`daybook-scene` 存主题和动态偏好，`daybook-draft-日期-范围` 存草稿。浏览器存储按来源隔离，换端口、域名、文件位置或浏览器都可能导致记录不可见。内存回退只能保留到当前页面关闭。
+**浏览器存储。** `daybook-v1-日期` 存浏览器版的当天任务、计划和模拟回执。`daybook-city` 存上次查询成功的城市，`daybook-links` 存网站，`daybook-scene` 存主题和动态偏好，`daybook-draft-日期-范围` 存草稿。浏览器存储按来源隔离，换端口、域名、文件位置或浏览器都可能导致记录不可见。内存回退只能保留到当前页面关闭。
 
 ## 4. 本机 HTTP 接口
 
@@ -54,7 +55,7 @@
 
 | 方法与路径 | 返回或作用 |
 | --- | --- |
-| `GET /api/day?day=YYYY-MM-DD` | 当天的 day、tasks、plan、version、receipts，另有 recent 数组（前六天）、channel。已配模型时有 ai 目标来源 |
+| `GET /api/day?day=YYYY-MM-DD` | 当天的 day、tasks、plan、version、receipts，另有 recent 数组（前六天）、channel。ai 为模型目标来源或 null，deepSeek 表示是否启用设置中保存的密钥 |
 | `POST /api/day?day=YYYY-MM-DD` | 按下表处理 action。普通操作返回最新日期状态，通知还返回 delivery。模型整理单独返回 body |
 | `GET /api/ai-report?day=YYYY-MM-DD` | 返回 day、database 实际路径与 report。report 为 null 或含 body、updated_at 的对象。写请求返回 405 |
 
@@ -75,6 +76,9 @@
 | reopen / delete | version、id。前者清空成果，后者删除这一行 |
 | plan | version、plan，空串可清空 |
 | summarize | span、stamp、target。执行前后都校验范围和版本，返回草稿正文。浏览器不传密钥 |
+| setDeepSeek / clearDeepSeek | 保存时传 key，清除时无需其他字段。仅返回 ai 与 deepSeek，不返回密钥 |
+| weather | city 为城市名。返回 id、location、timezone、expires（毫秒时间戳）与 days。每天有 date、condition、low、high、rain（%）和 wind（km/h） |
+| outfit | forecast 为上次查询返回的 id，target 为当前模型来源。返回 body 纯文本，不接受浏览器自拟的提示词或天气数据 |
 | notify | version、confirmed、channel、message，可带 draft 和 retry。后端重新生成并比对待发送消息、当前版本与渠道 |
 
 任务中的前端时间字段为 `start`、`end`，显示前处理缺省值。标题、日期、时间、成果、坐标、版本均由后端复核。常见响应包括成功 200、无效请求 400、来源不符 403、未知路径 404、方法不允许 405、冲突或校验错误 409、请求体超过 12000 字符 413、保存失败 500、日报临时不可读 503。错误体为含 error 的 JSON，避免暴露内部异常或密钥。
@@ -87,7 +91,11 @@
 
 **轮询。** 保留所选日期、活动视图、上次正文、定时器和请求控制器。前台立即查询，每 30 秒再查，单次超时 10 秒。切日期或切视图时取消旧请求，隐藏时停表。返回后检查请求身份和日期。同日失败保留旧文，成功返回 null 清空，正文未变时保留滚动。将外部内容写为文本节点，识别行首双井号加空格的小标题。禁止把正文作为 HTML 解释。
 
-**模型。** 只有个人日报经用户授权后可调用。服务端使用 `AI_URL`、`AI_MODEL` 和可选的 `AI_KEY`，接口路径以 `/chat/completions` 结尾。远程只用 HTTPS，本机可用 HTTP，禁重定向。提交所选范围的规则汇总，不带网站和凭据。自动更新合并 1 秒内的改动，模型超时 60 秒。空结果、截断、过长或资料变化时不采纳。
+**DeepSeek 设置。** 同源提交的密钥由服务端保存在项目内 `.workshop/deepseek.key`，与旧库路径无关。使用权限 0600 创建临时文件后替换，明文存储，排除于 Git 和静态资源白名单之外。密钥固定用于 [DeepSeek 官方接口](https://api-docs.deepseek.com/zh-cn/) 的 `deepseek-flash`，优先于启动时配置。清除后恢复原模型。保存不会调用模型。
+
+**天气。** 用户主动打开天气并指定城市后，服务端用 [Open-Meteo 地名查询](https://open-meteo.com/en/docs/geocoding-api) 首条匹配的经纬度查[当地预报](https://open-meteo.com/en/docs)，总超时 15 秒。核对当地日期、天气代码和温度等字段，在服务内存中保留最近 20 次查询。预报超过一小时或当地换日后须重新查询。穿衣推荐仅在按钮点击后调用模型，以预报编号取得三天的天气数据，排除地名和工作记录。两种模型请求均在完成后核对配置是否仍有效。
+
+**个人日报整理。** 用户确认后才调用。未在设置中保存密钥时，服务端使用 `AI_URL`、`AI_MODEL` 和可选的 `AI_KEY`，接口路径以 `/chat/completions` 结尾。远程只用 HTTPS，本机可用 HTTP，禁重定向。提交所选范围的规则汇总，不带网站和凭据。自动更新合并 1 秒内的改动，模型超时 60 秒。空结果、截断、过长或资料变化时不采纳。
 
 **通知。** 消息前缀为 `【AI夜校】`，全文不超过 2000 个 UTF-8 字节。无 `ROBOT_WEBHOOK` 时模拟。配置后只支持企业微信、飞书官方机器人端点，飞书可用 `FEISHU_SECRET`。确认后保存 sending 和 SHA-256 消息摘要，再请求渠道，超时 5 秒。preview 为模拟，sent 表示平台接收，failed 表示已知失败，unknown 表示送达待核实。同一天同渠道的相同正文已接收或正在发送时禁止重复。未知状态需人工核实、再次携带原回执编号确认。
 
