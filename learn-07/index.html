@@ -17,10 +17,14 @@ header,.row,footer{display:flex;align-items:center;justify-content:space-between
 header svg{width:clamp(78px,14vw,155px);flex:none;transform:rotate(9deg)}
 small,.tag{font-size:14px;font-weight:650;letter-spacing:.05em}
 .tag{color:var(--green)}
-nav{display:grid;grid-template-columns:repeat(4,1fr);margin:30px 0 20px;border-bottom:2px solid var(--ink)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);margin:30px 0 20px;border-bottom:2px solid var(--ink)}
 button,select{font:inherit;font-weight:600;cursor:pointer;color:inherit;background:var(--paper);border:1px solid var(--ink);border-radius:9px;padding:9px 17px}
 button:hover:not(:disabled),select:hover{background:#ffe3b8;color:var(--ink)}
 button:disabled{opacity:.6;cursor:wait}
+#deliver:disabled{cursor:not-allowed}
+.actions label{display:grid;gap:4px;font-size:15px}
+.ticket p{margin-top:8px;overflow-wrap:anywhere}
+pre{margin-bottom:0}
 button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #de6c07;outline-offset:3px}
 nav button{border:0;border-radius:12px 12px 0 0;background:transparent;font-size:20px;padding:13px 4px}
 nav button[aria-pressed=true]{background:var(--ink);color:white}
@@ -59,6 +63,8 @@ footer{margin-top:10px}
 #route{max-height:180px}
 }
 @media(max-width:760px){
+nav{grid-template-columns:repeat(3,1fr);gap:4px;border:none}
+nav button{border-radius:9px;padding:9px 0}
 section{grid-template-columns:1fr}nav button{font-size:16px}body{font-size:16px}
 header svg{display:none}nav{margin-top:20px}.row{flex-wrap:wrap}
 button,select{padding:9px 12px}footer small{width:100%;order:3}
@@ -69,7 +75,7 @@ button,select{padding:9px 12px}footer small{width:100%;order:3}
 <div>
 <div class="tag">AI 夜校　/　第 07 课　认识开放平台</div>
 <h1>下课后，买杯奶茶</h1>
-<p>查天气、找门店、叫外卖、付钱。你愿意让 AI 做到哪一步？</p>
+<p>查天气、找店、点单、付款，再让 AI 写一条提醒。谁把它发到群里？</p>
 </div>
 <svg viewBox="0 0 150 155" fill="none" stroke="#163d33" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
 <ellipse cx="74" cy="141" rx="55" ry="7" fill="#d4dfcd" stroke="none"/>
@@ -84,6 +90,7 @@ button,select{padding:9px 12px}footer small{width:100%;order:3}
 <nav aria-label="选择课堂环节">
 <button aria-pressed="true">01 天气</button><button aria-pressed="false">02 地图</button>
 <button aria-pressed="false">03 外卖</button><button aria-pressed="false">04 支付</button>
+<button aria-pressed="false">05 AI 调用</button><button aria-pressed="false">06 群机器人</button>
 </nav>
 
 <section>
@@ -184,6 +191,54 @@ button,select{padding:9px 12px}footer small{width:100%;order:3}
 <details><summary>同一笔订单通知了两次呢？</summary><p>先查这笔订单是否已经处理过。无论成功消息来几次，业务结果都相同，这叫幂等。</p></details>
 </aside>
 </section>
+
+<section hidden>
+<article>
+<div class="tag">本地模拟 · 用模板演示，不调用付费模型</div>
+<h2>让 AI 写一条下课提醒</h2>
+<p id="facts"></p>
+<div class="actions">
+<label>选择平台<select id="model"><option value="deepseek-v4-pro">DeepSeek</option><option value="qwen-plus">阿里云百炼 · 千问</option></select></label>
+<label>提示词要求<select id="style"><option value="brief">只报天气</option><option value="advice">加一句出行建议</option></select></label>
+</div>
+<details><summary>查看模型请求 · POST /chat/completions</summary><pre id="request"></pre></details>
+<div><button class="primary" id="generate">模拟调用模型</button></div>
+<div class="ticket"><b>回复草稿</b><p id="draft" role="status"></p></div>
+<details id="responsePanel" hidden><summary>查看模拟返回 · JSON 节选</summary><pre id="response"></pre></details>
+<div><button id="review" hidden>去核对群消息 →</button></div>
+</article>
+<aside>
+<div class="tag">能力 05　调用大模型</div>
+<h3>这段话是怎么来的？</h3>
+<p>取第 01 页第二时段的预报。把事实和写作要求放进 messages，用 model 选模型。比较两种要求下的措辞，核对时间和概率。</p>
+<div><a href="https://api-docs.deepseek.com/zh-cn/quick_start/your_first_api_call/" target="_blank" rel="noopener">DeepSeek · 首次调用 ↗</a><p>找出 API 地址、模型名和 API Key 的位置。实际接入时让后端保管密钥。</p></div>
+<div><a href="https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope" target="_blank" rel="noopener">阿里云百炼 · 千问 ↗</a><p>对照兼容接口，查看地域、模型权限与用量计费。示例省略了身份凭据。</p></div>
+<details><summary>模型写完，群里就收到了吗？</summary><p>此时程序只拿到了文字。先核对原始数据，再决定是否调用群机器人。</p></details>
+</aside>
+</section>
+
+<section hidden>
+<article>
+<div class="tag">Webhook 演练 · 仅本页预览，不连接真实群</div>
+<h2>同一句话，怎么发到两个平台？</h2>
+<div class="actions">
+<label>目标平台<select id="bot"><option value="feishu">飞书</option><option value="wecom">企业微信</option></select></label>
+<label>模拟结果<select id="outcome"><option value="ok">平台接受</option><option value="error">地址失效</option></select></label>
+</div>
+<div class="ticket"><b id="destination"></b><p id="preview"></p></div>
+<details open><summary>Webhook 请求体 · POST</summary><pre id="payload"></pre></details>
+<div class="actions"><button id="edit">返回 AI 调用</button><button id="deliver" class="primary">核对并模拟推送</button></div>
+<p id="delivery" role="status"></p>
+</article>
+<aside>
+<div class="tag">能力 06　推送群通知</div>
+<h3>谁在调用谁？</h3>
+<p>支付回调时，平台通知商家。这里方向反过来，你的程序把消息提交给群机器人的专属 Webhook 地址。</p>
+<div><a href="https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot?lang=zh-CN" target="_blank" rel="noopener">飞书 · 自定义机器人 ↗</a><p>消息类型用 msg_type，正文放在 content.text。查看关键词、签名等安全设置。</p></div>
+<div><a href="https://developer.work.weixin.qq.com/document/path/91770" target="_blank" rel="noopener">企业微信 · 消息推送 ↗</a><p>原名「群机器人」。消息类型用 msgtype，正文放在 text.content。不要公开 Webhook 地址。</p></div>
+<details><summary>能读取群聊，自动回答同学吗？</summary><p>本例只演示向群里推送。要接收提问，需另查平台的消息接收能力和授权条件。</p></details>
+</aside>
+</section>
 <footer><button id="prev">← 上一环节</button><small>读文档时先找　身份 / 输入 / 返回 / 影响 / 费用</small><button id="next">下一环节 →</button></footer>
 </main>
 <script>
@@ -198,7 +253,7 @@ function show(index) {
     tabs[i].setAttribute('aria-pressed', String(i === step))
   })
   byId('prev').hidden = !step
-  byId('next').textContent = step === 3 ? '回到天气 ↑' : '下一环节 →'
+  byId('next').textContent = step === parts.length - 1 ? '回到天气 ↑' : '下一环节 →'
   if (document.querySelector('nav').getBoundingClientRect().top < 0) {
     document.querySelector('nav').scrollIntoView()
   }
@@ -215,6 +270,61 @@ const cities = [
 ]
 const city = byId('city')
 const query = byId('fetch')
+let weatherFact, draft
+const model = byId('model')
+const styleChoice = byId('style')
+const bot = byId('bot')
+const outcome = byId('outcome')
+
+function resetDraft() {
+  draft = ''
+  const instruction = styleChoice.value === 'brief' ? '只报天气。' : '再给一句出行建议。'
+  const request = {
+    model: model.value,
+    messages: [
+      {role:'system', content:'为夜校同学写一条群提醒。保留数据来源、城市、时间和降水概率。' + instruction},
+      {role:'user', content:weatherFact.text}
+    ]
+  }
+  byId('facts').textContent = weatherFact.text
+  byId('request').textContent = JSON.stringify(request,null,2)
+  byId('draft').textContent = '先看请求，再模拟生成。换城市、模型或写作要求后需要重新生成。'
+  byId('responsePanel').hidden = byId('review').hidden = true
+  byId('response').textContent = ''
+  previewMessage()
+}
+model.onchange = styleChoice.onchange = resetDraft
+byId('generate').onclick = () => {
+  draft = '同学们，' + weatherFact.text
+  if (styleChoice.value === 'advice') {
+    draft += weatherFact.rain >= 50 ? '去买奶茶记得带伞。' : '出发前再看一眼天气吧。'
+  }
+  const response = {choices:[{message:{role:'assistant',content:draft}}]}
+  byId('response').textContent = JSON.stringify(response,null,2)
+  byId('draft').textContent = draft
+  byId('responsePanel').hidden = byId('review').hidden = false
+  previewMessage()
+}
+byId('review').onclick = () => show(5)
+byId('edit').onclick = () => show(4)
+
+function previewMessage() {
+  const payload = bot.value === 'feishu'
+    ? {msg_type:'text',content:{text:draft}}
+    : {msgtype:'text',text:{content:draft}}
+  byId('destination').textContent = bot.selectedOptions[0].text + ' · 夜校测试群（模拟）'
+  byId('preview').textContent = draft || '还没有草稿。请先到第 05 页模拟调用模型。'
+  byId('payload').textContent = draft ? JSON.stringify(payload,null,2) : '等待生成草稿'
+  byId('delivery').textContent = draft ? '核对目标群、时间和降水概率，再模拟推送。' : ''
+  byId('deliver').disabled = !draft
+}
+bot.onchange = outcome.onchange = previewMessage
+byId('deliver').onclick = () => {
+  byId('delivery').textContent = outcome.value === 'ok'
+    ? '模拟成功 · 平台接受了请求。无法据此判断同学是否已读。'
+    : '模拟失败 · 地址已失效。保留草稿，先核对机器人设置和地址，再重试。'
+}
+
 function displayWeather(data, online, message) {
   const {time, temperature_2m:temp, precipitation_probability:rain} = data.hourly
   if (time.length !== 3 || !time.every((t,i) => typeof t === 'string' &&
@@ -230,6 +340,12 @@ function displayWeather(data, online, message) {
   }))
   byId('json').textContent = JSON.stringify(data,null,2)
   byId('weatherStatus').textContent = message
+  const source = online ? 'Open-Meteo 预报' : '课堂虚构样例'
+  weatherFact = {
+    text:'【' + source + '】' + city.value + ' ' + time[1].replace('T',' ') + ' 降水概率为 ' + rain[1] + '%。',
+    rain:rain[1]
+  }
+  resetDraft()
 }
 function offline(message = '这是虚构预报。假设 20:00 下课，你会带伞吗？') {
   const c = cities[city.selectedIndex]
