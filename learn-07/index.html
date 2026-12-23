@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下课后，买杯奶茶 · 第七课认识开放平台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163d33;--green:#006c50;--paper:#fffdf6;--line:#d7ded2;--orange:#ffc164}
+body{margin:0;background:#f4f3e9;color:var(--ink);font:17px/1.6 system-ui,"PingFang SC",sans-serif}
+body:before{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,var(--green) 0 42px,transparent 42px 84px)}
+main{width:min(1100px,92%);margin:clamp(22px,4vw,55px) auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4.6vw,62px);line-height:1.3;letter-spacing:-.045em;margin:8px 0}
+h2{font-size:clamp(23px,2.2vw,31px);line-height:1.35}
+h3{font-size:20px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header svg{width:clamp(78px,14vw,155px);flex:none;transform:rotate(9deg)}
+small,.tag{font-size:14px;font-weight:650;letter-spacing:.05em}
+.tag{color:var(--green)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin:30px 0 20px;border-bottom:2px solid var(--ink)}
+button,select{font:inherit;font-weight:600;cursor:pointer;color:inherit;background:var(--paper);border:1px solid var(--ink);border-radius:9px;padding:9px 17px}
+button:hover:not(:disabled),select:hover{background:#ffe3b8;color:var(--ink)}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #de6c07;outline-offset:3px}
+nav button{border:0;border-radius:12px 12px 0 0;background:transparent;font-size:20px;padding:13px 4px}
+nav button[aria-pressed=true]{background:var(--ink);color:white}
+section{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+[hidden]{display:none}
+article,aside{padding:clamp(20px,3vw,38px);min-width:0;display:flex;flex-direction:column;gap:18px}
+aside{background:#e3ede0;gap:14px}
+aside div{border-top:1px solid #c1d1bf;padding-top:13px}
+aside p{font-size:16px;margin-top:4px}
+a{color:#006045;text-underline-offset:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.primary{background:var(--orange)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile,.ticket{padding:16px;border:1px solid var(--line);border-radius:12px;background:white}
+.tile{text-align:center;padding:16px 4px}
+strong{display:block;font-size:clamp(25px,3vw,38px);line-height:1.5}
+.ticket .row+.row{border-top:1px dashed #b3c6b1;padding-top:12px;margin-top:12px}
+.note{font-size:15px;color:#435f53}
+summary{cursor:pointer;font-weight:650}
+details p{padding-top:10px}
+pre{background:#193f36;color:#f9f7e6;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:10px;font-size:14px}
+footer{margin-top:20px;flex-wrap:wrap}
+footer button{border:0;background:transparent}
+#next{background:var(--ink);color:white}
+#next:hover{background:var(--green)}
+#route{width:100%;background:#f0f1e7;border-radius:12px}
+@media(min-width:761px) and (max-height:900px){
+main{margin:16px auto}
+h1{font-size:40px;margin:2px 0}
+header svg{width:100px}
+nav{margin:14px 0 12px}
+nav button{padding:8px}
+article,aside{padding:20px 26px;gap:12px}
+.tile,.ticket{padding:10px}
+footer{margin-top:10px}
+#route{max-height:180px}
+}
+@media(max-width:760px){
+section{grid-template-columns:1fr}nav button{font-size:16px}body{font-size:16px}
+header svg{display:none}nav{margin-top:20px}.row{flex-wrap:wrap}
+button,select{padding:9px 12px}footer small{width:100%;order:3}
+}
+</style>
+<main>
+<header>
+<div>
+<div class="tag">AI 夜校　/　第 07 课　认识开放平台</div>
+<h1>下课后，买杯奶茶</h1>
+<p>查天气、找门店、叫外卖、付钱。你愿意让 AI 做到哪一步？</p>
+</div>
+<svg viewBox="0 0 150 155" fill="none" stroke="#163d33" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
+<ellipse cx="74" cy="141" rx="55" ry="7" fill="#d4dfcd" stroke="none"/>
+<path d="M80 50 99 6h12L92 53" fill="#ffc164"/>
+<path d="M31 47h89l-12 88q-31 14-65 0z" fill="#fffdf6"/>
+<path d="M35 72q20-9 39 0t42 0l-8 63q-31 14-65 0z" fill="#ffc164"/>
+<rect x="24" y="38" width="103" height="14" rx="6" fill="#007759"/>
+<path d="M61 87v5m25-5v5m-19 6q7 9 14 0M9 62l12 6M132 71l12-6M12 94l10-5" stroke-linecap="round"/>
+<g fill="#163d33"><circle cx="56" cy="123" r="5"/><circle cx="74" cy="130" r="5"/><circle cx="94" cy="124" r="5"/><circle cx="80" cy="114" r="4"/></g>
+</svg>
+</header>
+<nav aria-label="选择课堂环节">
+<button aria-pressed="true">01 天气</button><button aria-pressed="false">02 地图</button>
+<button aria-pressed="false">03 外卖</button><button aria-pressed="false">04 支付</button>
+</nav>
+
+<section>
+<article>
+<div class="tag" id="source">离线样例 · 常州</div>
+<h2>下课时，需要带伞吗？</h2>
+<div class="actions">
+<select id="city" aria-label="选择示例城市"><option>常州</option><option>上海</option><option>广州</option></select>
+<button class="primary" id="fetch">查在线预报</button><button id="sample">用离线样例</button>
+</div>
+<div id="forecast" class="tiles"></div>
+<p id="weatherStatus" role="status" class="note"></p>
+<details><summary>看原始数据 · JSON</summary><pre id="json"></pre></details>
+<small>在线预报由 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 提供 · 北京时间 · 不读取你的定位</small>
+</article>
+<aside>
+<div class="tag">能力 01　查询数据</div>
+<h3>把问题翻译成 API 请求</h3>
+<p>给出城市的经纬度，指定要查的时间和指标。平台按约定返回数据，AI 再把数字说成人话。</p>
+<div><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo ↗</a><p>课堂可免密钥试查。找找时间和降水概率如何一一对应。</p></div>
+<div><a href="https://dev.qweather.com/docs/configuration/api-config/" target="_blank" rel="noopener">和风天气 ↗</a><p>换一家试试。文档里的请求地址和身份凭证从哪来？</p></div>
+<details><summary>70% 代表会下 42 分钟吗？</summary><p>它说的是这段时间出现降水的可能性，无法据此算出会下多久。</p></details>
+</aside>
+</section>
+
+<section hidden>
+<article>
+<div class="tag">虚构街区 · 路线示意</div>
+<h2>只有十分钟，哪家店走得到？</h2>
+<svg id="route" viewBox="0 0 520 205" role="img" aria-label="夜校与河西店隔河相望，桥在北边，街角店和夜校在同一岸">
+<path stroke="#b6daee" stroke-width="52" d="M189 0v205"/>
+<path stroke="white" stroke-width="20" fill="none" d="M0 34H520M0 140H161M217 140H520M132 0V205M254 0V205M465 0V205"/>
+<path stroke="#60798a" stroke-width="2" d="M159 24h60m-60 20h60"/>
+<g id="paths" style="display:none" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M254 140V34H132V140" stroke="#b25816" stroke-dasharray="10 8"/>
+<path d="M254 140H465" stroke="#007359"/>
+</g>
+<g fill="#163d33" font-size="19" font-weight="600" text-anchor="middle">
+<text x="189" y="18" font-size="15">桥</text>
+<circle cx="132" cy="140" r="10" fill="#b25816"/><text x="132" y="180">河西店</text>
+<circle cx="254" cy="140" r="10"/><text x="254" y="180">夜校</text>
+<circle cx="465" cy="140" r="10" fill="#007359"/><text x="465" y="180">街角店</text>
+</g></svg>
+<div class="ticket"><div class="row"><b>河西店</b>直线 300 米<span id="west">用时未知</span></div>
+<div class="row"><b>街角店</b>直线 520 米<span id="corner">用时未知</span></div></div>
+<div><button id="walk" class="primary">查看步行路线</button></div>
+<p role="status" id="walkStatus">先猜一家。只算单程，不含排队时间。</p>
+</article>
+<aside>
+<div class="tag">能力 02　组合查询</div>
+<h3>找店和算路分两步</h3>
+<p>先找候选门店，再从教室出发，逐家比较步行时间。图中距离和用时均为课堂设定，未按比例绘制。</p>
+<div><a href="https://lbs.baidu.com/docs/webapi/placev3/guide/webservice-placeapiV3/interfaceDocumentV3" target="_blank" rel="noopener">百度地图 · 地点检索 ↗</a><p>用“奶茶”、中心点和搜索半径，找附近的店名与位置。</p></div>
+<div><a href="https://lbs.amap.com/api/webservice/guide/api/newroute" target="_blank" rel="noopener">高德地图 · 路径规划 ↗</a><p>指定起点、终点和步行方式。实际接入需申请对应服务的 Key。</p></div>
+<details><summary>十分钟后还要回教室呢？</summary><p>来回都要算，再加排队和取餐时间。两家都来不及，可以先问同学愿不愿意换个计划。</p></details>
+</aside>
+</section>
+
+<section hidden>
+<article>
+<div class="tag">模拟外卖 · 不会下单</div>
+<h2>有「接单」接口，就能帮我买吗？</h2>
+<div class="ticket"><div class="row"><b>街角店</b>珍珠奶茶 × 1</div>
+<div class="row"><span>送到夜校门口</span><b>含配送费 18 元</b></div></div>
+<p>同一杯奶茶，试试两种身份。</p>
+<div class="actions"><button id="buyer" class="primary">我是顾客，想下单</button><button id="seller">我是已获授权的店员</button></div>
+<p id="order" role="status">先选身份，再看这套商家系统能帮你做什么。</p>
+</article>
+<aside>
+<div class="tag">能力 03　识别权限</div>
+<h3>看清平台服务谁</h3>
+<p>顾客想买，商家想接单，骑手要配送。三方各自能查什么、改什么，都要看身份与授权。</p>
+<div><a href="https://developer.meituan.com/ability-center/list" target="_blank" rel="noopener">美团 · 技术服务合作中心 ↗</a><p>找出门店管理、菜品管理和外卖订单，想想谁会用。</p></div>
+<div><a href="https://open.shop.ele.me/openapi/interface-billing/index" target="_blank" rel="noopener">淘宝闪购 · 服务商平台 ↗</a><p>查看店铺、商品、订单能力，再核对合作条件和费用。</p></div>
+<details><summary>公司统一订餐可以看哪里？</summary><p>可查<a href="https://eps.meituan.com/open/" target="_blank" rel="noopener">美团企业用餐</a>，先核对企业客户和渠道平台各自的接入条件。</p></details>
+</aside>
+</section>
+
+<section hidden>
+<article>
+<div class="tag">独立场景 · 到店自取 · 模拟收银台</div>
+<h2>顾客说付过了，店里能出杯吗？</h2>
+<div class="ticket">
+<div class="row"><b>街角店　#A007</b>珍珠奶茶 × 1</div>
+<div class="row"><span>应收</span><strong>¥ 15.00</strong></div>
+<div class="row"><b id="payState">等待确认</b><b id="cups">已出杯 0 杯</b></div>
+</div>
+<div class="actions"><button id="proof">顾客展示截图</button><button class="primary" id="check">后台查单</button><button id="callback">收到成功通知</button></div>
+<p id="payment" role="status">试试连续点两次「收到成功通知」。所有结果均为模拟，不会扣款。</p>
+<div><button id="reset">重置收银台</button></div>
+</article>
+<aside>
+<div class="tag">能力 04　确认交易结果</div>
+<h3>谁来更新订单状态？</h3>
+<p>商户后台可以主动查单，也可以接收平台发来的通知。两条路都要验证结果并核对商户、订单号和金额。</p>
+<div><a href="https://pay.wechatpay.cn/doc/v3/merchant/4012791891" target="_blank" rel="noopener">微信支付 · Native 支付 ↗</a><p>顾客本人扫码确认。对照流程图，找出查单和回调的方向。</p></div>
+<div><a href="https://open.alipay.com/" target="_blank" rel="noopener">支付宝开放平台 ↗</a><p>找支付产品，核对应用、商户签约和测试环境要求。</p></div>
+<details><summary>同一笔订单通知了两次呢？</summary><p>先查这笔订单是否已经处理过。无论成功消息来几次，业务结果都相同，这叫幂等。</p></details>
+</aside>
+</section>
+<footer><button id="prev">← 上一环节</button><small>读文档时先找　身份 / 输入 / 返回 / 影响 / 费用</small><button id="next">下一环节 →</button></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const tabs = [...document.querySelectorAll('nav button')]
+const parts = [...document.querySelectorAll('section')]
+let step = 0
+function show(index) {
+  step = index
+  parts.forEach((part, i) => {
+    part.hidden = i !== step
+    tabs[i].setAttribute('aria-pressed', String(i === step))
+  })
+  byId('prev').hidden = !step
+  byId('next').textContent = step === 3 ? '回到天气 ↑' : '下一环节 →'
+  if (document.querySelector('nav').getBoundingClientRect().top < 0) {
+    document.querySelector('nav').scrollIntoView()
+  }
+}
+tabs.forEach((tab, i) => tab.onclick = () => show(i))
+byId('prev').onclick = () => show(step - 1)
+byId('next').onclick = () => show((step + 1) % parts.length)
+show(0)
+
+const cities = [
+  {lat:31.81, lon:119.97, rain:[20,70,80], temp:[18,17,16]},
+  {lat:31.23, lon:121.47, rain:[10,20,10], temp:[21,21,20]},
+  {lat:23.13, lon:113.26, rain:[80,40,10], temp:[26,25,25]}
+]
+const city = byId('city')
+const query = byId('fetch')
+function displayWeather(data, online, message) {
+  const {time, temperature_2m:temp, precipitation_probability:rain} = data.hourly
+  if (time.length !== 3 || !time.every((t,i) => typeof t === 'string' &&
+    Number.isFinite(temp[i]) && Number.isFinite(rain[i]))) throw Error('预报数据不完整')
+  byId('source').textContent = (online ? '在线预报' : '离线样例') + ' · ' + city.value
+  byId('forecast').replaceChildren(...time.map((t,i) => {
+    const tile = document.createElement('div')
+    tile.className = 'tile'
+    const amount = document.createElement('strong')
+    amount.textContent = rain[i] + '%'
+    tile.append(online ? t.slice(5).replace('T',' ') : t, amount, '降水概率', document.createElement('br'), temp[i] + ' °C')
+    return tile
+  }))
+  byId('json').textContent = JSON.stringify(data,null,2)
+  byId('weatherStatus').textContent = message
+}
+function offline(message = '这是虚构预报。假设 20:00 下课，你会带伞吗？') {
+  const c = cities[city.selectedIndex]
+  displayWeather({hourly:{time:['19:00','20:00','21:00'],temperature_2m:c.temp,precipitation_probability:c.rain}}, false, message)
+}
+city.onchange = byId('sample').onclick = () => offline()
+offline()
+query.onclick = async () => {
+  const c = cities[city.selectedIndex]
+  const params = new URLSearchParams({latitude:c.lat,longitude:c.lon,hourly:'precipitation_probability,temperature_2m',forecast_hours:3,timezone:'Asia/Shanghai'})
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(),8000)
+  query.disabled = city.disabled = byId('sample').disabled = true
+  byId('weatherStatus').textContent = '正在请求预报，暂时保留上次结果…'
+  try {
+    const result = await fetch('https://api.open-meteo.com/v1/forecast?' + params,{signal:controller.signal})
+    if (!result.ok) throw Error('预报请求失败')
+    displayWeather(await result.json(),true,'从当前整点开始的三小时预报。先找到你要出门的时间，再读对应的概率。')
+  } catch {
+    offline('在线预报暂时不可用，已切回虚构样例。请勿用作出行依据。')
+  } finally {
+    clearTimeout(timeout)
+    query.disabled = city.disabled = byId('sample').disabled = false
+  }
+}
+
+let routesVisible = false
+byId('walk').onclick = () => {
+  routesVisible = !routesVisible
+  byId('paths').style.display = routesVisible ? 'inline' : 'none'
+  byId('west').textContent = routesVisible ? '绕桥 16 分钟' : '用时未知'
+  byId('corner').textContent = routesVisible ? '直走 8 分钟' : '用时未知'
+  byId('walkStatus').textContent = routesVisible ? '街角店能走到。河西店虽然更近，过河却要绕路。' : '先猜一家。只算单程，不含排队时间。'
+  byId('walk').textContent = routesVisible ? '隐藏路线，重新猜' : '查看步行路线'
+}
+byId('buyer').onclick = () => {
+  byId('order').textContent = '没有购买权限。这里是商家接单系统。请在适用的点餐入口核对门店、地址和总价后，由本人确认。'
+}
+byId('seller').onclick = () => {
+  byId('order').textContent = '模拟收到一笔已下单的外卖 #T007。获授权的门店系统可查看本店订单并按权限接单。它无法替顾客买这杯奶茶。'
+}
+
+let served = false
+function receipt(message) {
+  byId('payState').textContent = served ? '已确认收款' : '等待确认'
+  byId('cups').textContent = served ? '已出杯 1 杯' : '已出杯 0 杯'
+  byId('payment').textContent = message
+}
+function success(channel) {
+  const duplicate = served
+  served = true
+  receipt(channel + (duplicate ? '再次确认了同一笔订单。已处理，不重复出杯。' : '显示支付成功。模拟后台已核对商户、订单和金额，出杯一次。'))
+}
+byId('proof').onclick = () => receipt('截图不能确认这笔订单的支付状态，收银台保持原样。')
+byId('check').onclick = () => success('主动查单')
+byId('callback').onclick = () => success('已验证的平台通知')
+byId('reset').onclick = () => {
+  served = false
+  receipt('模拟订单已重置。先看截图，再试试查单或接收通知。')
+}
+</script>
+</html>
