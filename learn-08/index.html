@@ -164,6 +164,12 @@ dialog .list button{font-size:.96em;padding:.55em}
 .codebar button[aria-pressed=true],.answers button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 #remote .codebar button:nth-of-type(-n+2),#remote .codebar span:first-child{margin-right:.55em}
 .lesson .two>*,.keys .panel{gap:.62em;padding:1.12em 1.35em}
+#purchase .stack{flex:1;gap:0}
+#purchase .line{display:grid;grid-template-columns:14% 28% 1fr;padding:.85em .4em}
+@media(max-width:760px){
+ #purchase .line{grid-template-columns:auto 1fr;gap:.4em .75em}
+ #purchase .line span{grid-column:1/-1;color:var(--muted)}
+}
 #alias .list button{font:clamp(14px,1.32vw,27px)/1.4 Menlo,Consolas,monospace;padding:.55em .4em}
 #alias .list button:not(:first-child):before{margin-right:1.5em}
 #alias .group{gap:.5em}
@@ -373,8 +379,19 @@ dialog .list button{font-size:.96em;padding:.55em}
  </div>
  <p class="strip"><b>让学员挑一项。</b> 店员上传了两万张盘点照片，提示“磁盘空间不足”。加内存能解决吗？</p>
 </section>
+<section hidden class="lesson" id="purchase">
+ <div><div class="kicker">服务器入门 02 · 购买云服务器</div><h2>第一次买云服务器，下单前看什么？</h2>
+ <p class="lead">小林想让店员用手机盘点，自己出差时也能查库存。他打算先租一个月试用。</p></div>
+ <div class="stack">
+  <div class="line"><b>地域</b><strong>店员在哪里用？</strong><span>优先看靠近主要使用者的机房。</span></div>
+  <div class="line"><b>系统镜像</b><strong>机器上预装什么？</strong><span>按项目要求选系统，本例用 Ubuntu。</span></div>
+  <div class="line"><b>套餐</b><strong>套餐里包含什么？</strong><span>看 CPU 和内存，再看硬盘容量与每月流量。</span></div>
+  <div class="line"><b>费用</b><strong>到期后还会扣钱吗？</strong><span>核对首购总价、续费价格和自动续费选项。</span></div>
+ </div>
+ <p class="strip"><b>现场找一找</b>　如果店员每天都要查看盘点照片，超出套餐流量后怎么收费？</p>
+</section>
 <section hidden class="lesson" id="address">
- <div><div class="kicker">服务器入门 02 · 读懂网址</div><h2>手机凭什么能找到这台服务器？</h2></div>
+ <div><div class="kicker">服务器入门 03 · 读懂网址</div><h2>手机凭什么能找到这台服务器？</h2></div>
  <div class="codebar" aria-label="点击网址各部分查看解释"><button>https://</button><button>shop.example.com</button><button>:443</button><button>/api/tasks</button></div>
  <div class="two">
   <div class="panel" aria-live="polite"></div>
@@ -386,7 +403,7 @@ dialog .list button{font-size:.96em;padding:.55em}
  <p class="strip"><b>点上方网址拆开读。</b> 店里常见的 192.168.x.x 是内网地址。出差后，通常不能直接用它连回店里。</p>
 </section>
 <section hidden class="lesson" id="remote">
- <div><div class="kicker">服务器入门 03 · 认识 SSH</div><h2>服务器没有摆在面前，怎么操作它？</h2>
+ <div><div class="kicker">服务器入门 04 · 认识 SSH</div><h2>服务器没有摆在面前，怎么操作它？</h2>
  <p class="lead">小林在电脑的「终端」窗口里输入命令。点下面四段，读懂这条示例，无需执行。</p></div>
  <div class="codebar" aria-label="SSH 示例，只读讲解"><span>$</span><button>ssh</button> <button>-p 22</button> <button>lin</button><span>@</span><button>192.0.2.8</button></div>
  <div class="two">
@@ -399,7 +416,7 @@ dialog .list button{font-size:.96em;padding:.55em}
  <p class="strip"><b>谁走哪个入口？</b> 管理员用 SSH 维护机器。店员用小程序访问 HTTPS 接口，无需服务器账号。</p>
 </section>
 <section hidden class="lesson" id="keys">
- <div><div class="kicker">服务器入门 04 · SSH 免密登录</div><h2>没输服务器密码，它怎么认出小林？</h2>
+ <div><div class="kicker">服务器入门 05 · SSH 免密登录</div><h2>没输服务器密码，它怎么认出小林？</h2>
  <p class="lead">小林先在自己的电脑上生成一对配套的钥匙。可以把签名想成只对这次登录有效的电子签字。</p></div>
  <div class="keys">
   <div class="panel"><b>小林的电脑</b><h3>私钥 · Private key</h3><code>id_ed25519</code><p>只留在自己手里。登录时在本地签名，私钥本身不会传给服务器。</p></div>
@@ -412,7 +429,7 @@ dialog .list button{font-size:.96em;padding:.55em}
  </div>
 </section>
 <section hidden class="lesson" id="alias">
- <div><div class="kicker">服务器入门 05 · SSH 主机别名</div><h2>为什么只要输入 <em>ssh shop</em> 就能登录？</h2>
+ <div><div class="kicker">服务器入门 06 · SSH 主机别名</div><h2>为什么只要输入 <em>ssh shop</em> 就能登录？</h2>
  <p class="lead">小林在自己电脑的 <code>~/.ssh/config</code> 里，给店里的服务器取了个别名 <code>shop</code>。点每一行看它记住了什么。</p></div>
  <div class="grid">
   <div class="stack">
@@ -432,7 +449,7 @@ dialog .list button{font-size:.96em;padding:.55em}
  </div>
 </section>
 <section hidden class="lesson" id="launch">
- <div><div class="kicker">服务器入门 06 · 读懂部署说明</div><h2>SSH 登录成功，店员就能用了吗？</h2>
+ <div><div class="kicker">服务器入门 07 · 读懂部署说明</div><h2>SSH 登录成功，店员就能用了吗？</h2>
  <p class="lead">小林收到五条部署建议。逐条点开，看看每个词在解决什么问题。这是一种示例方案。</p></div>
  <div class="grid">
   <div class="list">
@@ -447,7 +464,7 @@ dialog .list button{font-size:.96em;padding:.55em}
  <p class="strip"><b>最后怎么验收？</b> 用测试账号从小程序写一条记录，换到网页读回来。关闭管理员的终端，再试一次。</p>
 </section>
 <section hidden class="lesson" id="errors">
- <div><div class="kicker">服务器入门 07 · 看懂报错</div><h2>同样是“打不开”，下一步问什么？</h2>
+ <div><div class="kicker">服务器入门 08 · 看懂报错</div><h2>同样是“打不开”，下一步问什么？</h2>
  <p class="lead">先读原文，猜一猜卡在哪一步，再点击对照。报错能提供线索，通常还需要查日志才能确定原因。</p></div>
  <div class="grid">
   <div class="list">
@@ -512,7 +529,7 @@ dialog .list button{font-size:.96em;padding:.55em}
 </section>
 <footer hidden>
  <button class="plain" id="prev">← 上一页</button>
- <div class="group"><progress id="progress" value="1" max="18"></progress><small id="count" aria-live="polite"></small></div>
+ <div class="group"><progress id="progress" value="1" max="19"></progress><small id="count" aria-live="polite"></small></div>
  <button class="plain blue" id="next">下一页 →</button>
 </footer>
 </main>
