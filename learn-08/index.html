@@ -153,13 +153,54 @@ dialog .list button{font-size:.96em;padding:.55em}
  .row,.group{gap:.5em}
  #plan textarea{min-height:18em}
 }
+.lesson{gap:2.4vh;padding-block:3.2vh}
+.lesson .list button{padding:.7em .3em;font-size:1em;overflow-wrap:anywhere}
+.lesson .list button:before{white-space:nowrap}
+.lesson .grid{grid-template-columns:1fr 1.1fr;gap:3vw}
+.lesson code,.codebar{font-family:Menlo,Consolas,monospace}
+.lesson code{color:var(--blue);font-size:1.05em}
+.codebar{background:var(--ink);color:#f6faff;padding:.68em 1em;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;font-size:1.5em}
+.codebar button{background:none;color:white;border-color:transparent;border-bottom:2px dotted #95a6db;border-radius:0;padding:.12em .08em}
+.codebar button[aria-pressed=true],.answers button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+#remote .codebar button:nth-of-type(-n+2),#remote .codebar span:first-child{margin-right:.55em}
+.lesson .two>*,.keys .panel{gap:.62em;padding:1.12em 1.35em}
+.keys{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:1.7vw;flex:1}
+.keys .arrow{align-self:center}
+.answers{gap:.65em;padding:1em 1.3em}
+.answers button{color:var(--ink);padding:.32em .75em}
+.answers p{min-height:3.05em}
+#words{width:min(94vw,55em);padding:1.2em 1.5em;max-height:92svh}
+#words .filters{display:flex;gap:.65em;margin:.8em 0}
+#search{flex:1}
+#matches{overflow:auto;max-height:55svh;overscroll-behavior:contain;padding-right:.4em}
+#matches article{border-top:1px solid var(--line);padding:.85em 0;display:grid;grid-template-columns:30% 1fr;gap:1em}
+#matches strong,#matches small{display:block}
+#matches strong{color:var(--blue)}
+#matches small{margin-top:.2em}
+#matches article>*{overflow-wrap:anywhere}
+#total{display:block;margin-bottom:.55em}
+.intro .group{gap:1em}
+@media(max-width:760px){
+ .lesson .grid,.keys,#matches article{grid-template-columns:1fr}
+ .codebar{font-size:clamp(14px,3.7vw,22px);padding:.8em .25em}
+ .keys .arrow strong{display:inline-block;transform:rotate(90deg);margin-left:.3em}
+ .lesson .two>*,.keys .panel,.answers{padding:1em}
+ #words{padding:1em}
+ #words .filters{flex-direction:column}
+ #matches article{gap:.4em}
+ header .group{font-size:.88em}
+ header .brand i{display:none}
+ header .brand{font-size:.95em}
+ .intro .group{gap:.65em}
+ .intro .primary{padding:.7em .8em}
+}
 </style>
 </head>
 <body>
 <main>
 <header hidden>
  <button class="brand plain" data-go="1" aria-label="回到封面"><i></i>AI 夜校 <span>第八课 · 总结课</span></button>
- <div class="group"><button class="plain" data-menu>课程目录</button><button class="plain blue" data-go="6">三端演示</button><button class="plain" id="full">全屏演示</button></div>
+ <div class="group"><button class="plain" data-menu>课程目录</button><button class="plain blue" data-words>查术语</button><button class="plain blue" data-go="6">三端演示</button><button class="plain" id="full">全屏演示</button></div>
 </header>
 <section id="cover" data-title="一套后端，三个入口">
  <div class="intro">
@@ -169,7 +210,7 @@ dialog .list button{font-size:.96em;padding:.55em}
    <h1>一套后端，<br><em>三个入口</em></h1>
    <p>在小程序里记下待办，手机 App 上点完成。回到电脑，网页怎么知道你做完了？</p>
   </div>
-  <div class="group"><button class="primary" data-go="2">开始上课　→</button><button class="plain" data-menu>课程目录</button><button class="plain blue" data-go="6">三端演示</button></div>
+  <div class="group"><button class="primary" data-go="2">开始上课　→</button><button class="plain" data-menu>课程目录</button><button class="plain blue" data-words>查术语</button><button class="plain blue" data-go="6">三端演示</button></div>
  </div>
  <figure>
  <svg viewBox="0 0 720 770" role="img" aria-label="小程序、手机 App 和 Web 端通过三条线路连接同一台服务器" xmlns="http://www.w3.org/2000/svg">
@@ -302,6 +343,89 @@ dialog .list button{font-size:.96em;padding:.55em}
  </div>
  <p class="strip"><b>迁移时别漏了数据。</b> 新服务器上的空数据库没有昨天的待办。先备份，再迁移，核对记录后让各端切换地址。</p>
 </section>
+<section hidden class="lesson" id="specs">
+ <div><div class="kicker">服务器入门 01 · 看懂配置单</div><h2>「2 核 4G」到底买到了什么？</h2>
+ <p class="lead">小林准备租一台云服务器。点开这张虚构的配置单，看看每一项会影响什么。</p></div>
+ <div class="grid">
+  <div class="list">
+   <button data-num="机型">云服务器 · 虚拟机</button>
+   <button data-num="系统">Linux · Ubuntu</button>
+   <button data-num="计算">2 vCPU · 4 GB 内存</button>
+   <button data-num="存储">60 GB 云硬盘</button>
+   <button data-num="网络">5 Mbps 公网带宽</button>
+  </div>
+  <div class="dark" aria-live="polite"></div>
+ </div>
+ <p class="strip"><b>让学员挑一项。</b> 店员上传了两万张盘点照片，提示“磁盘空间不足”。加内存能解决吗？</p>
+</section>
+<section hidden class="lesson" id="address">
+ <div><div class="kicker">服务器入门 02 · 读懂网址</div><h2>手机凭什么能找到这台服务器？</h2></div>
+ <div class="codebar" aria-label="点击网址各部分查看解释"><button>https://</button><button>shop.example.com</button><button>:443</button><button>/api/tasks</button></div>
+ <div class="two">
+  <div class="panel" aria-live="polite"></div>
+  <div class="soft"><b>从名字找到服务</b>
+   <p><strong>域名 → DNS → IP 地址</strong><br>手机先查通讯录，找到这个名字对应的网络地址。这里用 192.0.2.8 作示例。</p>
+   <p><strong>IP 地址 + 端口 → 服务</strong><br>同一台机器上，网页服务和远程管理服务可以各有一个入口。</p>
+  </div>
+ </div>
+ <p class="strip"><b>点上方网址拆开读。</b> 店里常见的 192.168.x.x 是内网地址。出差后，通常不能直接用它连回店里。</p>
+</section>
+<section hidden class="lesson" id="remote">
+ <div><div class="kicker">服务器入门 03 · 认识 SSH</div><h2>服务器没有摆在面前，怎么操作它？</h2>
+ <p class="lead">小林在电脑的「终端」窗口里输入命令。点下面四段，读懂这条示例，无需执行。</p></div>
+ <div class="codebar" aria-label="SSH 示例，只读讲解"><span>$</span><button>ssh</button> <button>-p 22</button> <button>lin</button><span>@</span><button>192.0.2.8</button></div>
+ <div class="two">
+  <div class="panel" aria-live="polite"></div>
+  <div class="soft"><b>第一次连接，先认机器</b>
+   <h3>主机指纹 · Fingerprint</h3>
+   <p>SSH 会显示一串代表服务器身份的字符。先从可信的管理控制台或管理员处独立核对。对不上就停下，查明原因。</p>
+  </div>
+ </div>
+ <p class="strip"><b>谁走哪个入口？</b> 管理员用 SSH 维护机器。店员用小程序访问 HTTPS 接口，无需服务器账号。</p>
+</section>
+<section hidden class="lesson" id="keys">
+ <div><div class="kicker">服务器入门 04 · SSH 免密登录</div><h2>没输服务器密码，它怎么认出小林？</h2>
+ <p class="lead">小林先在自己的电脑上生成一对配套的钥匙。可以把签名想成只对这次登录有效的电子签字。</p></div>
+ <div class="keys">
+  <div class="panel"><b>小林的电脑</b><h3>私钥 · Private key</h3><code>id_ed25519</code><p>只留在自己手里。登录时在本地签名，私钥本身不会传给服务器。</p></div>
+  <div class="arrow">发送签名<strong>→</strong></div>
+  <div class="panel"><b>服务器上的 lin 账号</b><h3>公钥 · Public key</h3><code>id_ed25519.pub</code><p>事先把公钥登记在授权名单里。服务器核对这把公钥是否获准登录，再验证签名。</p></div>
+ </div>
+ <div class="dark answers">
+  <div class="group"><button>免掉了什么？</button><button>为什么还要口令？</button><button>换电脑怎么办？</button><button>能把私钥发给 AI 吗？</button></div>
+  <p aria-live="polite"></p>
+ </div>
+</section>
+<section hidden class="lesson" id="launch">
+ <div><div class="kicker">服务器入门 05 · 读懂部署说明</div><h2>SSH 登录成功，店员就能用了吗？</h2>
+ <p class="lead">小林收到五条部署建议。逐条点开，看看每个词在解决什么问题。这是一种示例方案。</p></div>
+ <div class="grid">
+  <div class="list">
+   <button data-num="01">用 Git 或 SFTP 把代码传过去</button>
+   <button data-num="02">配置运行环境和环境变量</button>
+   <button data-num="03">启动进程，交给服务管理器</button>
+   <button data-num="04">设置 Nginx 反向代理和证书</button>
+   <button data-num="05">检查安全组、防火墙和备份</button>
+  </div>
+  <div class="dark" aria-live="polite"></div>
+ </div>
+ <p class="strip"><b>最后怎么验收？</b> 用测试账号从小程序写一条记录，换到网页读回来。关闭管理员的终端，再试一次。</p>
+</section>
+<section hidden class="lesson" id="errors">
+ <div><div class="kicker">服务器入门 06 · 看懂报错</div><h2>同样是“打不开”，下一步问什么？</h2>
+ <p class="lead">先读原文，猜一猜卡在哪一步，再点击对照。报错能提供线索，通常还需要查日志才能确定原因。</p></div>
+ <div class="grid">
+  <div class="list">
+   <button data-num="SSH">Permission denied (publickey)</button>
+   <button data-num="网络">Connection timed out</button>
+   <button data-num="网页">401 / 403</button>
+   <button data-num="网页">404 Not Found</button>
+   <button data-num="网页">502 Bad Gateway</button>
+  </div>
+  <div class="dark" aria-live="polite"></div>
+ </div>
+ <p class="strip"><b>向 AI 提问时</b>　说明在哪个端、做了什么、何时报错，附上脱敏后的错误原文。删去密码、私钥和令牌。</p>
+</section>
 <section hidden>
  <div><div class="kicker">接上第七课 · 让任务按时运行</div><h2>晚上关了电脑，明早谁来做 AI 日报？</h2><p class="lead">把第七课选好的资讯来源接到在线后端。再给它配一个定时任务，约好每天早上 8 点开始。</p></div>
  <div class="three">
@@ -353,13 +477,19 @@ dialog .list button{font-size:.96em;padding:.55em}
 </section>
 <footer hidden>
  <button class="plain" id="prev">← 上一页</button>
- <div class="group"><progress id="progress" value="1" max="11"></progress><small id="count" aria-live="polite"></small></div>
+ <div class="group"><progress id="progress" value="1" max="17"></progress><small id="count" aria-live="polite"></small></div>
  <button class="plain blue" id="next">下一页 →</button>
 </footer>
 </main>
 <dialog id="menu" aria-labelledby="menuTitle">
  <div class="row"><h3 id="menuTitle">课程目录</h3><button class="plain" id="close">关闭 ×</button></div>
  <div class="list"></div>
+</dialog>
+<dialog id="words" aria-labelledby="wordTitle">
+ <div class="row"><h3 id="wordTitle">服务器术语速查</h3><button class="plain" id="closeWords">关闭 ×</button></div>
+ <div class="filters"><input type="search" id="search" aria-label="搜索术语" placeholder="搜 SSH、免密、端口、502…" autofocus><select id="category" aria-label="术语分类"><option value="">全部分类</option></select></div>
+ <small id="total" role="status"></small>
+ <div id="matches" tabindex="0" aria-label="词条和示例"></div>
 </dialog>
 <script>
 'use strict';
@@ -390,7 +520,7 @@ $('close').onclick = () => $('menu').close();
 $('next').onclick = () => show(page === slides.length ? 1 : page+1);
 $('prev').onclick = () => show(page-1);
 document.addEventListener('keydown',event => {
-  if ($('menu').open || event.target.matches('input,select,textarea') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (document.querySelector('dialog[open]') || event.target.matches('input,select,textarea') || event.altKey || event.ctrlKey || event.metaKey) return;
   const n = {ArrowRight:page+1, ArrowLeft:page-1, Home:1, End:slides.length}[event.key];
   if (n !== undefined) { event.preventDefault(); show(n); }
 });
@@ -413,6 +543,194 @@ function buttons(id,fn) {
   group.forEach((b,i) => b.onclick = () => select(i));
   return select;
 }
+function walkthrough(id,items) {
+  const out=$(id).querySelector('[aria-live]');
+  buttons(id,i=>{
+    out.replaceChildren(...items[i].map((text,j)=>{
+      const el=document.createElement(['small','h3','p'][j]);
+      el.textContent=text;
+      return el;
+    }));
+  })(0);
+}
+walkthrough('specs',[
+  ['云服务器 · 实例','租一台远方的电脑','云平台把计算资源分给你使用。这里租到的是一台虚拟机，控制台里叫一个“实例”。开机后还得把盘点程序放上去。'],
+  ['操作系统 · OS','先认系统，再看教程','Ubuntu 是一种常见的 Linux 发行版。它管理文件、用户和运行中的程序。给 Windows 写的安装步骤在这里可能用不了。'],
+  ['处理器 · CPU　内存 · RAM','谁来算，在哪里暂放？','2 个虚拟处理器负责计算，4 GB 是运行时临时使用的空间。好比两名店员共享一张工作台。关机后要保留的记录得另存。'],
+  ['硬盘 · Disk','照片和数据库文件存这里','硬盘能在关机后保留数据。照片越存越多，先看剩余容量。重要记录还要另做备份，避免误删后无法恢复。'],
+  ['带宽 · Bandwidth','每秒能传多少？','5 Mbps 指每秒 5 兆比特。8 比特等于 1 字节，理想情况下传 5 MB 约需 8 秒。实际速度还受网络和多人共用影响。']
+]);
+walkthrough('address',[
+  ['协议 · HTTPS','双方用什么方式交流？','HTTP 约定怎么发请求、收回复。HTTPS 用 TLS 保护传输，浏览器还会检查证书是否可信、是否匹配这个域名。'],
+  ['域名 · Domain name','人记名字，设备查地址','shop.example.com 是示例域名。DNS 可以帮手机查到对应的 IP 地址。换服务器时可以更新解析记录，缓存更新需要时间。'],
+  ['端口 · Port','同一地址，找哪项服务？','把 IP 想成楼的地址，端口像分机号。HTTPS 默认用 443，所以网址里常省略它。SSH 默认用 22。'],
+  ['路径 · Path','这次要办哪件事？','本例约定 /api/tasks 是待办接口。读取列表可以用 GET，新增一条可以用 POST，具体规则由后端与各端约定。']
+]);
+walkthrough('remote',[
+  ['SSH · Secure Shell','通过加密连接远程操作','ssh 是启动客户端的命令。登录成功后，远端的 Shell 会解释你输入的命令。最前面的 $ 是终端提示符，无需输入。'],
+  ['-p · 端口参数','去 22 号入口找 SSH 服务','小写 -p 指定远端端口。22 是常见默认值，默认配置下可以省略。实际端口要看管理员提供的信息。'],
+  ['用户名 · Username','以哪个身份登录？','lin 是小林在这台服务器上的系统账号。它能改哪些文件由系统权限决定，与盘点小程序里的店长账号分开管理。'],
+  ['主机 · Host','@ 后面是目标机器','这里用文档示例地址 192.0.2.8，课堂只读命令，不会连接。也能用管理员给出的主机名或域名。']
+]);
+buttons('keys',i=>{
+  $('keys').querySelector('p[aria-live]').textContent=[
+    '这里免去的是手动输入服务器账号密码。服务器仍然验证身份，有的系统还会要求第二步验证。',
+    'Passphrase 是在本机解锁私钥的口令。解锁后，ssh-agent 可以暂管密钥并代为签名，减少重复输入。',
+    '新电脑可以生成自己的密钥对，请管理员登记新公钥。旧设备不再使用时，撤销相应的公钥授权。',
+    '不可以。私钥和口令都要保密。登记时只交公钥给授权管理员。若私钥泄露，及时撤销对应授权并更换密钥。'
+  ][i];
+})(0);
+walkthrough('launch',[
+  ['代码与文件','让服务器拿到正确版本','Git 管代码版本，可以取回确认过的那一版。SFTP 通过 SSH 传文件。文件到了，只代表硬盘里有一份代码。'],
+  ['运行环境 · 环境变量','让程序知道怎么跑、去哪找数据','例如 Node.js 负责运行 JavaScript 后端。环境变量可以告诉它数据库在哪里。密钥单独保管，别塞进网页或代码仓库。'],
+  ['进程 · 服务管理器','关掉终端，谁照看程序？','程序跑起来就有了进程。比如用 systemd 管理后端，按需配置开机启动和异常重启。只在终端临时启动，断开后可能停掉。'],
+  ['反向代理 · TLS 证书','让各端共用一个网址','例如 Nginx 在 443 端口接待访客，出示证书，处理 HTTPS，再把 /api 的请求转给内部运行的盘点后端。'],
+  ['访问规则 · 恢复能力','谁能进来，出错后怎么恢复？','安全组在云端筛选网络流量，主机防火墙也能设规则。只开放必要的入口，限制管理访问。定期备份后，还要试着恢复一次。']
+]);
+walkthrough('errors',[
+  ['身份核验失败','服务器没接受这次登录','小林连到了 SSH 服务，但没能通过公钥认证。先核对服务器、账号和所选密钥是否配套。别把私钥贴给别人。'],
+  ['连接超时','等了很久也没连上','先确认地址和端口，问自己是否还在能访问它的网络里，再查服务状态和访问规则。此时还不能断定是密码错了。'],
+  ['HTTP 状态码','先查登录，再看权限','401 表示没有有效的身份凭据。403 表示服务器拒绝这个请求。比如店员已经登录，却没有店长的复核权限。'],
+  ['HTTP 状态码','这个地址下找不到资源','服务器已经回话了。先看路径是否拼错，再看对应记录是否还在。有时服务也会用 404 隐藏无权访问的资源。'],
+  ['HTTP 状态码','中间转发的服务没有拿到有效回复','例如 Nginx 收到了网页请求，向后端转发时出了问题。先对照同一时刻的代理日志和后端日志。']
+]);
+
+const dictionary = {
+ '机器与配置':[
+  ['服务器','Server','为其他设备提供服务的机器或运行环境。','店里的一台电脑也能给其他设备提供盘点服务。'],
+  ['云服务器','Cloud server / ECS / CVM','通过云平台租用的计算资源。不同平台的产品名各有不同。','在云控制台选择机型、地区和系统。'],
+  ['实例','Instance','平台分配给你的一台具体机器。','测试和正式使用各开一个实例。'],
+  ['虚拟机','VM / VPS','用软件划出的一台独立运行系统的虚拟电脑。VPS 是常见的虚拟专用服务器。','多台虚拟机可以共用一台实体机器。'],
+  ['操作系统','OS / Linux / Ubuntu','管理文件、设备和程序的基础软件。Ubuntu 是一种 Linux 发行版。','看安装教程先确认系统和版本。'],
+  ['处理器','CPU / vCPU','执行计算。vCPU 是虚拟机看到的处理器单元。','生成大批报表会占用计算资源。'],
+  ['内存','RAM','给运行中的程序临时放数据。','同时处理很多大照片可能耗尽内存。'],
+  ['硬盘','Disk / SSD','保存文件的长期存储空间。SSD 是固态硬盘。','数据库文件和照片都会占空间。'],
+  ['带宽','Bandwidth / Mbps','单位时间能传的数据量，Mbps 按每秒百万比特计。','同一出口下，多人同时下载会共用带宽。'],
+  ['流量','Traffic / GB','一段时间里实际传输的数据量。','每人下载 10 MB，100 人合计约 1 GB。'],
+  ['地域','Region','云资源所在的地理区域。','选地区时考虑使用者位置和访问延迟。']
+ ],
+ '地址与网络':[
+  ['IP 地址','IP address','网络中用来定位设备接口的地址。','192.0.2.8 是文档专用示例地址。'],
+  ['公网 IP','Public IP','能在互联网路由的地址。能否访问还取决于网络规则和服务状态。','有公网地址，仍要确认目标服务是否在运行。'],
+  ['内网 IP','Private IP / LAN','在内部网络使用的地址，不同局域网可以重复。','在店内能访问的 192.168.1.8，出店后通常无法直连。'],
+  ['本机地址','localhost / 127.0.0.1','指向发起访问的设备本身。','手机访问 127.0.0.1 找的是手机自己。'],
+  ['域名','Domain name','给网络资源使用的易读名字。','shop.example.com 是本课的示例域名。'],
+  ['域名解析','DNS / Domain Name System','通过名称查找相应记录，例如服务器的 IP 地址。','改了地址后，旧记录可能还留在缓存里。'],
+  ['端口','Port','帮助网络请求找到目标机器上相应服务的数字编号。','SSH 常用 22，HTTP 常用 80，HTTPS 常用 443。'],
+  ['监听','Listen','程序在指定地址和端口等待连接。','仅在 127.0.0.1 监听时，其他设备无法直接连入。'],
+  ['网址','URL','描述如何找到资源的地址，可含协议、主机名、端口和路径。','https://shop.example.com/api/tasks 指向待办接口。'],
+  ['网页请求协议','HTTP / HTTPS','HTTP 约定请求与响应的格式。HTTPS 通过 TLS 保护传输。','浏览器用 HTTPS 向盘点网站取数据。'],
+  ['路径','Path','网址里主机和端口之后，用来指向资源的部分。','/api/tasks 可以表示待办列表。'],
+  ['传输保护','TLS / SSL','TLS 保护通信内容，并支持验证对方身份。SSL 是它的旧前身。','今天说的 SSL 证书通常用于 TLS。'],
+  ['网站证书','Certificate','把域名等身份信息与公钥关联起来，供客户端检查。','证书过期或域名不符时先查原因。'],
+  ['安全组','Security group','云平台用于控制资源网络流量的规则。','管理入口只允许授权来源访问。'],
+  ['防火墙','Firewall','按规则允许或阻止网络流量。','云端规则通过了，主机防火墙也可能拦截。']
+ ],
+ 'SSH 与登录':[
+  ['终端','Terminal','输入文字命令、查看输出的窗口。','先在自己电脑的终端打开 SSH 会话。'],
+  ['命令行与解释器','CLI / Shell / Bash','命令行是输入文字指令的界面，Shell 是解释命令的程序。','Bash 是常见的 Shell。'],
+  ['远程登录','SSH / Secure Shell','用加密连接安全地操作远程机器。','管理员用 SSH 管服务器，顾客用网页。'],
+  ['SSH 工具','OpenSSH / ssh / sshd','OpenSSH 是一套工具，ssh 发起连接，sshd 在服务器接待。','两端各有程序在工作。'],
+  ['系统账号','Username / root','操作系统里的身份。root 是 Linux 权限很高的管理员账号。','盘点系统的店长和服务器的 root 是两种身份。'],
+  ['临时提权','sudo','按管理员设定的权限，以其他用户身份执行特定命令。','看到 sudo 先弄清会修改什么。'],
+  ['主机指纹','Host key fingerprint','服务器主机公钥的简短标识，用来确认连的是哪台机器。','首次连接要独立核对，意外变化时先暂停。'],
+  ['已知主机','known_hosts','客户端保存已认可的主机密钥的文件。','下次连接可以发现主机身份是否变化。'],
+  ['密钥对','Key pair / ssh-keygen','配套使用的公钥和私钥。ssh-keygen 是生成密钥对的工具。','每台工作电脑可以有自己的一对。'],
+  ['公钥','Public key / .pub','可以登记给目标账号，用来核验签名的那一份。','id_ed25519.pub 是常见的公钥文件名。'],
+  ['私钥','Private key','在自己设备上生成签名的秘密凭据。','id_ed25519 是常见私钥文件名，不能发给 AI。'],
+  ['双重验证','2FA / Two-factor authentication','需要用两种不同类型的凭据确认身份。','例如除了密码，还要使用随身的安全密钥。'],
+  ['授权公钥列表','authorized_keys','服务器账号下获准登录的用户公钥名单。','设备丢失时及时撤销相应授权。'],
+  ['数字签名','Digital signature','用私钥对特定内容生成的证明。对方用对应公钥核验，确认签名与内容相符。','SSH 客户端为本次登录签名，私钥仍在本机。'],
+  ['免密登录','SSH 公钥认证 / Passwordless login','这里用签名证明身份，省去输入远端账号密码的步骤。','系统仍可能要求本地口令或第二步验证。'],
+  ['私钥口令','Passphrase','用来解锁本地私钥的口令。','和远程服务器账号的密码分开。'],
+  ['密钥代理','ssh-agent','在本机管理密钥并代为签名的程序。','解锁一次后可减少重复输入私钥口令。'],
+  ['文件传输','SFTP / SCP','借助 SSH 安全传送文件的常用方式。','把一份测试文件从电脑传到服务器。']
+ ],
+ '应用与数据':[
+  ['前端','Frontend / 客户端','用户看到并操作的界面及其逻辑。','小程序、App 和网页都能展示待办。'],
+  ['后端','Backend','接收请求、检查权限、执行规则的程序。','三端共用同一条店长复核规则。'],
+  ['接口','API','程序之间约定好的调用方式。','新增待办要传标题，成功后返回编号。'],
+  ['请求与响应','Request / Response','一端提出要求，另一端返回处理结果。','手机请求读取 #17，后端回复“已完成”。'],
+  ['请求方法','GET / POST','HTTP 中描述请求意图的词。GET 用来读取，POST 常用来提交。','同一个待办地址可以约定不同操作。'],
+  ['数据格式','JSON','按约定组织字段和值的文本格式。','{"id":17,"done":true} 表示 17 号任务已完成。'],
+  ['身份认证','Authentication','先验证来访者是谁。','小林登录后，后端识别出他的账号。'],
+  ['授权','Authorization','判断这个身份能做哪些操作。','店员能提交盘点，店长才能复核。'],
+  ['访问令牌','Access token','客户端向服务出示的访问凭据，通常有期限与权限范围。','过期可能需要重新登录，不能贴到群里。'],
+  ['接口密钥','API Key','服务商发给调用方的凭据，用于识别或计费。','私密模型密钥由后端保管，别写进网页。'],
+  ['数据库','Database / DB','按规则保存、查找和更新记录。','SQLite、MySQL 和 PostgreSQL 都能管理数据。'],
+  ['定时任务','Cron / Scheduler','按计划触发程序执行。','每天 08:00 生成日报，需要单独安排。'],
+  ['轮询','Polling','客户端定期询问有没有新数据。','每隔 30 秒查一次待办状态。'],
+  ['双向连接','WebSocket / WSS','连接建立后，双方都能主动发消息。WSS 是受 TLS 保护的连接。','一端完成盘点，后端可以通知其他在线端刷新。'],
+  ['事件通知','Webhook','事件发生时，一个服务向约定的网址发送请求。','复核通过后，后端可以通知另一个系统。']
+ ],
+ '部署与维护':[
+  ['部署','Deployment','把程序放到目标环境，配好依赖、数据与地址，启动并验证。','从另一台设备完成一次读写才算验证了跨端路径。'],
+  ['版本管理','Git / Repository','Git 记录每次代码变动，仓库存放项目和版本历史。','查清服务器上跑的是哪一版。'],
+  ['运行环境','Runtime / Node.js','程序执行所依赖的软件环境。','第六课的 JavaScript 后端由 Node.js 运行。'],
+  ['环境变量','Environment variable / .env','启动时传给程序的配置。.env 是常用的文本配置文件，需要程序支持加载。','可配置数据库位置。含秘密的文件不能公开提交。'],
+  ['进程','Process / PID','运行中的一份程序，PID 是它在系统中的编号。','代码文件还在，进程却可能已退出。'],
+  ['服务管理','systemd / PM2','负责启动、停止和照看程序的工具。','可按需设置异常重启和开机启动。'],
+  ['镜像','Image','可以用来创建运行环境的模板。','系统镜像用来创建机器，容器镜像用来创建容器。'],
+  ['容器','Docker / Container','让应用和依赖在相对隔离的环境中运行。Docker 是常见工具。','需要长期保留的数据应另外安排持久存储。'],
+  ['反向代理','Reverse proxy / Nginx','先接住客户端请求，再转给合适的内部服务。','Nginx 可以把 /api 转给盘点后端。'],
+  ['日志','Log','程序运行时留下的事件记录。','按报错时间核对前后端日志，分享前去掉敏感信息。'],
+  ['备份与恢复','Backup / Restore','保留可找回的数据副本，并验证能否恢复。','用隔离的测试环境恢复昨天的盘点记录。'],
+  ['回滚','Rollback','出问题后退回之前可用的版本。','代码回滚后要确认旧程序仍能读当前数据。']
+ ],
+ '报错与状态码':[
+  ['登录被拒','Permission denied (publickey)','SSH 服务没有接受本次公钥登录。','请管理员核对账号和登记的公钥。'],
+  ['超时','Connection timed out','规定时间内没有连上。','核实网络、目标地址和服务状态。'],
+  ['拒绝连接','Connection refused','连接请求被明确拒绝。','可能没有程序在目标端口监听。'],
+  ['200 成功','OK','HTTP 请求成功。业务是否达成还要看回复内容。','查到空列表也可能返回 200。'],
+  ['401 身份凭据无效或缺失','Unauthorized','请求缺少有效的身份凭据。','会话过期后需要重新认证。'],
+  ['403 拒绝访问','Forbidden','服务器理解了请求，但拒绝执行。','店员没有复核权限。'],
+  ['404 找不到资源','Not Found','服务未提供请求的资源。','检查网址路径和记录编号。'],
+  ['500 服务内部错误','Internal Server Error','服务器处理请求时遇到意外情况。','记录时间并请维护者查看日志。'],
+  ['502 网关错误','Bad Gateway','网关或代理未能从后面的服务取得有效响应。','检查代理和后端之间的连接与日志。']
+ ]
+};
+Object.keys(dictionary).forEach(name=>$('category').add(new Option(name,name)));
+const entries=Object.entries(dictionary).flatMap(([group,terms])=>terms.map(fields=>({group,fields})));
+function renderTerms(){
+  const category=$('category').value;
+  const query=$('search').value.trim().toLowerCase();
+  const matches=[];
+  const related=[];
+  for(const {group,fields} of entries){
+    if(category && group!==category) continue;
+    const [name,alias,definition,example]=fields;
+    const primary=(name+' '+alias).toLowerCase().includes(query);
+    if(!primary && !(group+' '+definition+' '+example).toLowerCase().includes(query)) continue;
+    const article=document.createElement('article');
+    const label=document.createElement('div');
+    const title=document.createElement('strong');
+    const english=document.createElement('small');
+    const text=document.createElement('p');
+    const note=document.createElement('small');
+    title.textContent=name;
+    english.textContent=alias;
+    text.textContent=definition;
+    note.textContent=example;
+    label.append(title,english);
+    text.append(note);
+    article.append(label,text);
+    (primary?matches:related).push(article);
+  }
+  const count=matches.length+related.length;
+  $('total').textContent=count ? '找到 '+count+' 条 · 共 '+entries.length+' 条' : '没有找到相关词条，试试换个词或选择全部分类。';
+  $('matches').replaceChildren(...matches,...related);
+  $('matches').scrollTop=0;
+}
+$('search').oninput=renderTerms;
+$('category').onchange=renderTerms;
+all('[data-words]').forEach(button=>button.onclick=()=>{
+  $('search').value='';
+  $('category').value='';
+  renderTerms();
+  $('words').showModal();
+});
+$('closeWords').onclick=()=>$('words').close();
+
 function explain(id,answers) {
   return buttons(id,i => {
     const nodes = ['small','h3','p'].map((tag,k) => {
