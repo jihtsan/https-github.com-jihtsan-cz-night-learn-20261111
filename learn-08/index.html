@@ -164,6 +164,10 @@ dialog .list button{font-size:.96em;padding:.55em}
 .codebar button[aria-pressed=true],.answers button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 #remote .codebar button:nth-of-type(-n+2),#remote .codebar span:first-child{margin-right:.55em}
 .lesson .two>*,.keys .panel{gap:.62em;padding:1.12em 1.35em}
+#alias .list button{font:clamp(14px,1.32vw,27px)/1.4 Menlo,Consolas,monospace;padding:.55em .4em}
+#alias .list button:not(:first-child):before{margin-right:1.5em}
+#alias .group{gap:.5em}
+#alias .group code{font-size:.93em}
 .keys{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:1.7vw;flex:1}
 .keys .arrow{align-self:center}
 .answers{gap:.65em;padding:1em 1.3em}
@@ -396,8 +400,26 @@ dialog .list button{font-size:.96em;padding:.55em}
   <p aria-live="polite"></p>
  </div>
 </section>
+<section hidden class="lesson" id="alias">
+ <div><div class="kicker">服务器入门 05 · SSH 主机别名</div><h2>为什么只要输入 <em>ssh shop</em> 就能登录？</h2>
+ <p class="lead">小林在自己电脑的 <code>~/.ssh/config</code> 里，给店里的服务器取了个别名 <code>shop</code>。点每一行看它记住了什么。</p></div>
+ <div class="grid">
+  <div class="stack">
+   <div class="group"><code>ssh -p 22 lin@192.0.2.8</code> → <b>ssh shop</b></div>
+   <div class="list" aria-label="SSH 客户端配置示例">
+    <button data-num="1">Host shop</button>
+    <button data-num="2">HostName 192.0.2.8</button>
+    <button data-num="3">User lin</button>
+    <button data-num="4">Port 22</button>
+    <button data-num="5">IdentityFile ~/.ssh/id_ed25519</button>
+   </div>
+  </div>
+  <div class="dark" aria-live="polite"></div>
+ </div>
+ <p class="strip"><b>别名省输入，公钥认证省密码。</b> 两者可以分开用。只配了别名，服务器仍可能要求输入账号密码。</p>
+</section>
 <section hidden class="lesson" id="launch">
- <div><div class="kicker">服务器入门 05 · 读懂部署说明</div><h2>SSH 登录成功，店员就能用了吗？</h2>
+ <div><div class="kicker">服务器入门 06 · 读懂部署说明</div><h2>SSH 登录成功，店员就能用了吗？</h2>
  <p class="lead">小林收到五条部署建议。逐条点开，看看每个词在解决什么问题。这是一种示例方案。</p></div>
  <div class="grid">
   <div class="list">
@@ -412,7 +434,7 @@ dialog .list button{font-size:.96em;padding:.55em}
  <p class="strip"><b>最后怎么验收？</b> 用测试账号从小程序写一条记录，换到网页读回来。关闭管理员的终端，再试一次。</p>
 </section>
 <section hidden class="lesson" id="errors">
- <div><div class="kicker">服务器入门 06 · 看懂报错</div><h2>同样是“打不开”，下一步问什么？</h2>
+ <div><div class="kicker">服务器入门 07 · 看懂报错</div><h2>同样是“打不开”，下一步问什么？</h2>
  <p class="lead">先读原文，猜一猜卡在哪一步，再点击对照。报错能提供线索，通常还需要查日志才能确定原因。</p></div>
  <div class="grid">
   <div class="list">
@@ -477,7 +499,7 @@ dialog .list button{font-size:.96em;padding:.55em}
 </section>
 <footer hidden>
  <button class="plain" id="prev">← 上一页</button>
- <div class="group"><progress id="progress" value="1" max="17"></progress><small id="count" aria-live="polite"></small></div>
+ <div class="group"><progress id="progress" value="1" max="18"></progress><small id="count" aria-live="polite"></small></div>
  <button class="plain blue" id="next">下一页 →</button>
 </footer>
 </main>
@@ -580,6 +602,13 @@ buttons('keys',i=>{
     '不可以。私钥和口令都要保密。登记时只交公钥给授权管理员。若私钥泄露，及时撤销对应授权并更换密钥。'
   ][i];
 })(0);
+walkthrough('alias',[
+  ['Host · 本机别名','给这组设置取个名字','输入 ssh shop 时，SSH 客户端会找匹配 shop 的配置。换到另一台电脑，需要在那里也配好这个名字。'],
+  ['HostName · 目标地址','去哪台机器？','这里填服务器的 IP 地址或域名。192.0.2.8 是课堂示例地址。以后服务器换了地址，更新这一行就能继续叫它 shop。'],
+  ['User · 远程用户名','以谁的身份登录？','lin 是小林在服务器上的账号，对应长命令里 @ 前面的部分。shop 是本地别名，两者分工不同。'],
+  ['Port · 端口','找哪个入口？','Port 22 对应长命令里的 -p 22。这里把默认端口也写出来，方便逐项对照。'],
+  ['IdentityFile · 密钥文件','尝试用哪把钥匙？','这里写本机私钥的路径，~ 代表自己的用户目录。服务器上还要授权对应公钥。配置中只写文件路径，别粘贴私钥内容。']
+]);
 walkthrough('launch',[
   ['代码与文件','让服务器拿到正确版本','Git 管代码版本，可以取回确认过的那一版。SFTP 通过 SSH 传文件。文件到了，只代表硬盘里有一份代码。'],
   ['运行环境 · 环境变量','让程序知道怎么跑、去哪找数据','例如 Node.js 负责运行 JavaScript 后端。环境变量可以告诉它数据库在哪里。密钥单独保管，别塞进网页或代码仓库。'],
@@ -630,6 +659,8 @@ const dictionary = {
   ['终端','Terminal','输入文字命令、查看输出的窗口。','先在自己电脑的终端打开 SSH 会话。'],
   ['命令行与解释器','CLI / Shell / Bash','命令行是输入文字指令的界面，Shell 是解释命令的程序。','Bash 是常见的 Shell。'],
   ['远程登录','SSH / Secure Shell','用加密连接安全地操作远程机器。','管理员用 SSH 管服务器，顾客用网页。'],
+  ['SSH 主机别名','Host / SSH alias','在本机给一组连接设置取个短名，输入别名就能用上这些设置。','配置 Host shop 后，输入 ssh shop。能否免密登录仍要看认证方式。'],
+  ['SSH 客户端配置','~/.ssh/config','在自己电脑上保存常用连接参数的文件。HostName 指定地址，User 指定账号，Port 指定端口。','IdentityFile 可以指向本地私钥文件，配置里只写路径。'],
   ['SSH 工具','OpenSSH / ssh / sshd','OpenSSH 是一套工具，ssh 发起连接，sshd 在服务器接待。','两端各有程序在工作。'],
   ['系统账号','Username / root','操作系统里的身份。root 是 Linux 权限很高的管理员账号。','盘点系统的店长和服务器的 root 是两种身份。'],
   ['临时提权','sudo','按管理员设定的权限，以其他用户身份执行特定命令。','看到 sudo 先弄清会修改什么。'],
@@ -645,23 +676,6 @@ const dictionary = {
   ['私钥口令','Passphrase','用来解锁本地私钥的口令。','和远程服务器账号的密码分开。'],
   ['密钥代理','ssh-agent','在本机管理密钥并代为签名的程序。','解锁一次后可减少重复输入私钥口令。'],
   ['文件传输','SFTP / SCP','借助 SSH 安全传送文件的常用方式。','把一份测试文件从电脑传到服务器。']
- ],
- '应用与数据':[
-  ['前端','Frontend / 客户端','用户看到并操作的界面及其逻辑。','小程序、App 和网页都能展示待办。'],
-  ['后端','Backend','接收请求、检查权限、执行规则的程序。','三端共用同一条店长复核规则。'],
-  ['接口','API','程序之间约定好的调用方式。','新增待办要传标题，成功后返回编号。'],
-  ['请求与响应','Request / Response','一端提出要求，另一端返回处理结果。','手机请求读取 #17，后端回复“已完成”。'],
-  ['请求方法','GET / POST','HTTP 中描述请求意图的词。GET 用来读取，POST 常用来提交。','同一个待办地址可以约定不同操作。'],
-  ['数据格式','JSON','按约定组织字段和值的文本格式。','{"id":17,"done":true} 表示 17 号任务已完成。'],
-  ['身份认证','Authentication','先验证来访者是谁。','小林登录后，后端识别出他的账号。'],
-  ['授权','Authorization','判断这个身份能做哪些操作。','店员能提交盘点，店长才能复核。'],
-  ['访问令牌','Access token','客户端向服务出示的访问凭据，通常有期限与权限范围。','过期可能需要重新登录，不能贴到群里。'],
-  ['接口密钥','API Key','服务商发给调用方的凭据，用于识别或计费。','私密模型密钥由后端保管，别写进网页。'],
-  ['数据库','Database / DB','按规则保存、查找和更新记录。','SQLite、MySQL 和 PostgreSQL 都能管理数据。'],
-  ['定时任务','Cron / Scheduler','按计划触发程序执行。','每天 08:00 生成日报，需要单独安排。'],
-  ['轮询','Polling','客户端定期询问有没有新数据。','每隔 30 秒查一次待办状态。'],
-  ['双向连接','WebSocket / WSS','连接建立后，双方都能主动发消息。WSS 是受 TLS 保护的连接。','一端完成盘点，后端可以通知其他在线端刷新。'],
-  ['事件通知','Webhook','事件发生时，一个服务向约定的网址发送请求。','复核通过后，后端可以通知另一个系统。']
  ],
  '部署与维护':[
   ['部署','Deployment','把程序放到目标环境，配好依赖、数据与地址，启动并验证。','从另一台设备完成一次读写才算验证了跨端路径。'],
