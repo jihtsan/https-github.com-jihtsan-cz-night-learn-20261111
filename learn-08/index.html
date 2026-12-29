@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一套后端，三个入口｜AI 夜校第八课</title>
+<style>
+:root{--ink:#101d3f;--blue:#183ed6;--light:#eaf0ff;--muted:#475978;--line:#c7d2eb;--gold:#ffda43;--pad:5vw}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f9fbff;font:clamp(17px,min(1.53vw,2.62vh),32px)/1.52 "Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ol,ul,figure{margin:0}
+h1,h2,h3{line-height:1.22;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:min(7.4vw,13vh);line-height:1.1;margin:.28em 0 .42em}
+h2{font-size:clamp(32px,min(3.8vw,6.6vh),80px)}
+h3{font-size:1.44em}
+b,em,.blue{color:var(--blue);font-style:normal}
+small,.muted{color:var(--muted);font-size:.86em}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0;max-width:100%;border:1px solid #a9badb;background:white;padding:.48em .86em;border-radius:8px}
+button,select{cursor:pointer}
+button{font-size:.93em;font-weight:600}
+button:hover:enabled{background:var(--light);color:var(--blue);border-color:var(--blue)}
+button:disabled{opacity:.48;cursor:default}
+.primary,button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover:enabled,button[aria-pressed=true]:hover{background:#092ea6;color:white}
+.plain{background:none;border-color:transparent;padding:.36em .2em}
+:focus-visible{outline:3px solid #ed9100;outline-offset:3px}
+.row,header,footer,.brand,.group{display:flex;align-items:center;gap:.85em}
+.row,header,footer{justify-content:space-between}
+.row,.group{flex-wrap:wrap}
+.brand{font-weight:800;white-space:nowrap;color:var(--blue);font-size:1.1em;gap:.65em}
+.brand i{display:inline-block;width:1.25em;height:1.25em;transform:skew(-14deg);background:linear-gradient(90deg,var(--blue) 0 24%,transparent 24% 36%,var(--blue) 36% 63%,transparent 63% 75%,var(--gold) 75%)}
+.brand span{color:var(--muted);font-size:.76em;font-weight:550;border-left:1px solid var(--line);padding-left:1em}
+main{min-height:100svh;display:flex;flex-direction:column}
+header,footer{background:white;padding:0 var(--pad);min-height:max(56px,8.5svh)}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line)}
+footer button{min-width:6em}
+progress{width:14vw;accent-color:var(--blue);height:8px}
+section{flex:1;display:flex;flex-direction:column;gap:clamp(15px,2.8vh,36px);padding:4vh var(--pad)}
+#cover{display:grid;grid-template-columns:48% 52%;padding:0;gap:0;min-height:100svh}
+.intro{padding:5vh 2vw 5vh var(--pad);display:flex;flex-direction:column;justify-content:space-between;gap:6vh}
+.intro p{font-size:1.2em;color:var(--muted);max-width:20em;text-wrap:pretty}
+.intro .primary{padding:.8em 1.4em;font-size:1.05em}
+.intro .group{gap:1.35em}
+figure{display:grid;align-items:center;background-color:#e6edff;background-image:radial-gradient(#aec0ed 1px,transparent 1px);background-size:21px 21px}
+figure svg{width:100%;max-height:95vh}
+.kicker{font-size:.88em;color:var(--blue);font-weight:bold;letter-spacing:.06em;margin-bottom:.48em}
+.kicker:before{content:"";display:inline-block;width:.82em;height:.82em;background:var(--gold);margin-right:.7em}
+.grid,.two,.three{display:grid;gap:2vw;flex:1}
+.two{grid-template-columns:1fr 1fr}
+.three{grid-template-columns:repeat(3,1fr)}
+.grid{grid-template-columns: .88fr 1.12fr;gap:4vw}
+.grid>*,.two>*,.three>*{min-width:0}
+.stack,.panel,.dark,.soft{display:flex;flex-direction:column;gap:.9em;justify-content:center}
+.panel,.dark,.soft{padding:clamp(18px,2.15vw,50px)}
+.panel{background:white;border:1px solid var(--line)}
+.soft{background:var(--light)}
+.dark{background:#1538c3;color:white}
+.dark b,.dark small{color:var(--gold)}
+.large{font-size:1.24em;font-weight:600}
+.lead{font-size:1.11em;color:var(--muted);margin-top:.6em}
+.strip{background:var(--light);padding:.8em 1.15em;border-left:.26em solid var(--blue)}
+.list{display:flex;flex-direction:column;justify-content:center}
+.list button,.line{display:flex;align-items:center;gap:1em;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:1em .4em;text-align:left;background:transparent;font-size:1.06em}
+.list button:before{content:attr(data-num);color:var(--blue);font-weight:650;font-size:.84em}
+.list button:after{content:"›";margin-left:auto}
+.list button[aria-pressed=true]{background:var(--light);color:var(--blue)}
+.line b{min-width:4.2em}
+.route{display:flex;gap:1vw;align-items:center;justify-content:space-between;flex:1}
+.route>div{flex:1}
+.route .stack{gap:.55em}
+.node{border:1px solid var(--line);background:white;padding:.85em;text-align:center;font-weight:650}
+.route .server{flex:1.2;background:#dce7ff;border:2px dashed #8ca5ef;padding:1em;display:grid;gap:.7em;text-align:center}
+.server .node{background:var(--blue);color:white;border:0;padding:1.3em .4em}
+.arrow{text-align:center;color:var(--blue);font-size:.94em}
+.arrow strong{display:block;font-size:2.1em;line-height:1}
+.route .database{background:#ffed9c;border:0;padding:1.6em .4em}
+.route small{display:block;font-weight:450;margin-top:.4em}
+#trace{padding:1em 1.4em;justify-content:space-between;gap:.8em}
+#trace p{font-size:1.1em}
+#trace button{padding:.35em .7em;color:var(--ink)}
+#trace button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
+#quiz .panel{justify-content:space-between;gap:.8em}
+#quiz .group{gap:.55em}
+#quiz h3{font-size:1.44em}
+#feedback{min-height:3.1em}
+#demo{gap:2vh;padding-block:3vh}
+#demo .three{gap:1.2vw}
+#demo .panel{padding:1.15em;justify-content:flex-start;gap:.8em;border-top:5px solid var(--blue)}
+#demo h3{font-size:1.2em}
+#demo select{padding:.28em .5em;font-size:.9em}
+#demo .actions{display:grid;gap:.46em;margin-top:auto}
+.record{background:var(--light);padding:.85em;min-height:6em;display:flex;justify-content:center;flex-direction:column;gap:.28em}
+.record.done{background:#dcf6eb;color:#085133}
+#demo .dark{gap:.32em;padding:.85em 1.2em}
+#demo .dark p{font-size:.95em}
+#service[aria-pressed=true]{background:#fff2ea;color:#9d3000;border-color:#b54713}
+#demo .row{gap:.45em}
+#demo button{font-size:.88em}
+.clock{font-size:2.35em;font-weight:bold;letter-spacing:-.04em;line-height:1.1}
+#plan label{display:grid;gap:.25em;color:var(--muted);font-size:.9em}
+#plan input{width:100%;color:var(--ink);font-size:1.08em}
+#plan .stack,#plan .panel{gap:.62em}
+#plan textarea{width:100%;resize:vertical;flex:1;min-height:12em;font-size:.91em;line-height:1.55;border:0;padding:0}
+#plan .grid{gap:2.5vw}
+dialog{width:min(92vw,35em);border:1px solid var(--line);padding:1.35em;color:var(--ink)}
+dialog::backdrop{background:#07113280}
+dialog .list button{font-size:.96em;padding:.55em}
+#quiz button[aria-pressed=true]:disabled{opacity:1}
+#recap .stack{gap:0}
+#recap .line{padding:.54em .4em}
+@media(min-width:951px){
+ #plan,#demo{padding-block:2.4vh;gap:1.65vh}
+ #plan .panel{padding:1em 1.3em}
+ #plan .stack{gap:.36em}
+ #plan input{padding:.28em .65em}
+ #plan label{gap:.13em}
+ #plan textarea{font-size:.86em;line-height:1.45}
+ #plan .strip{padding:.55em 1em}
+ #demo .panel{padding:.78em 1em;gap:.52em}
+ #demo .record{min-height:4.6em;padding:.7em}
+ #demo .dark{padding:.6em 1em}
+ #demo .actions button{padding:.4em}
+}
+@media(max-width:950px){
+ :root{--pad:4vw}
+ .group{gap:.5em}
+ #demo .panel{padding:.8em}
+ .panel,.soft,.dark{padding:1em}
+ .route .server{padding:.7em}
+}
+@media(max-width:760px){
+ :root{--pad:5vw}
+ #cover,.grid,.two,.three{grid-template-columns:1fr}
+ #cover{grid-template-rows:auto 1fr}
+ .intro{gap:2em;padding:1.5em var(--pad)}
+ .intro .group{gap:.8em}
+ h1{font-size:14vw}
+ figure svg{max-height:52vh}
+ header .brand span,#full,progress{display:none}
+ header,footer{gap:.3em}
+ footer button{min-width:auto}
+ .grid,.two,.three,#demo .three{gap:1em;flex:none}
+ .route{flex-direction:column;align-items:stretch;gap:.6em}
+ .route .stack{display:grid;grid-template-columns:repeat(3,1fr)}
+ .node{padding:.7em .2em}
+ .arrow strong{display:inline-block;transform:rotate(90deg);font-size:1.25em;margin-left:.4em}
+ .route .database{padding:.85em}
+ section{padding-block:1.4em}
+ .line{align-items:flex-start}
+ .line b{min-width:4.1em}
+ .row,.group{gap:.5em}
+ #plan textarea{min-height:18em}
+}
+</style>
+</head>
+<body>
+<main>
+<header hidden>
+ <button class="brand plain" data-go="1" aria-label="回到封面"><i></i>AI 夜校 <span>第八课 · 总结课</span></button>
+ <div class="group"><button class="plain" data-menu>课程目录</button><button class="plain blue" data-go="6">三端演示</button><button class="plain" id="full">全屏演示</button></div>
+</header>
+<section id="cover" data-title="一套后端，三个入口">
+ <div class="intro">
+  <div class="brand"><i></i>AI 夜校 <span>第八课 · 总结课</span></div>
+  <div>
+   <div class="kicker">服务器与多端互通</div>
+   <h1>一套后端，<br><em>三个入口</em></h1>
+   <p>在小程序里记下待办，手机 App 上点完成。回到电脑，网页怎么知道你做完了？</p>
+  </div>
+  <div class="group"><button class="primary" data-go="2">开始上课　→</button><button class="plain" data-menu>课程目录</button><button class="plain blue" data-go="6">三端演示</button></div>
+ </div>
+ <figure>
+ <svg viewBox="0 0 720 770" role="img" aria-label="小程序、手机 App 和 Web 端通过三条线路连接同一台服务器" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <g id="rack" stroke="#102674" stroke-width="3" stroke-linejoin="round">
+    <path fill="#fff" d="M-163 0 0-76 163 0 0 76Z"/>
+    <path fill="#2752ed" d="M-163 0 0 76V120L-163 44Z"/>
+    <path fill="#102b99" d="M0 76 163 0V44L0 120Z"/>
+    <path d="m-140 33 62 29" stroke="#c2d3ff" stroke-width="6" stroke-linecap="round"/>
+    <path d="m-44 78 3 1m12 5 3 1" stroke="#ffdc40" stroke-width="8" stroke-linecap="round"/>
+    <path d="M32 83v12m12-18v12m12-18v12m12-18v12m12-18v12" stroke="#819cfc" stroke-width="5"/>
+   </g>
+   <g id="check"><circle r="25" fill="#ffdb42"/><path d="m-11 0 8 8 15-17" stroke="#112674" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  </defs>
+  <g stroke="#2248dc" stroke-width="5" fill="none" stroke-linejoin="round">
+   <path d="M333 394 139 489v54M393 404l173 84v50M368 264l119-55V166"/>
+  </g>
+  <g fill="#ffdb42" stroke="#1739bd" stroke-width="4"><circle cx="139" cy="489" r="9"/><circle cx="566" cy="488" r="9"/><circle cx="487" cy="209" r="9"/></g>
+  <g transform="translate(308 276)">
+   <path fill="#a5b9f4" d="M-181 161 0 77 181 161 0 246Z"/>
+   <use href="#rack" y="110"/><use href="#rack" y="55"/><use href="#rack"/>
+   <path fill="#ffdb42" d="M-91 0 0-42 91 0 0 42Z"/>
+   <path d="m-32-3 25 13L35-10" fill="none" stroke="#102674" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <g stroke="#132e99" stroke-width="4" fill="white" stroke-linejoin="round">
+   <rect x="383" y="40" width="226" height="142" rx="10" fill="#204ae0"/>
+   <rect x="377" y="34" width="226" height="142" rx="10"/>
+   <path d="M378 64h224M358 181h264l-12 12H370Z"/>
+   <rect x="75" y="533" width="142" height="126" rx="32" fill="#2651e6"/>
+   <rect x="69" y="527" width="142" height="126" rx="32"/>
+   <rect x="510" y="527" width="122" height="180" rx="21" fill="#2651e6"/>
+   <rect x="504" y="521" width="122" height="180" rx="21"/>
+   <path d="M544 536h42M544 686h42" stroke-linecap="round"/>
+  </g>
+  <path d="M395 49h1m12 0h1m12 0h1" stroke="#1739bd" stroke-width="7" stroke-linecap="round"/>
+  <path d="M470 101h98m-98 21h68M106 625h68m426 18h-70" stroke="#9cb1ee" stroke-width="9" stroke-linecap="round"/>
+  <use href="#check" x="424" y="112"/><use href="#check" x="140" y="582"/><use href="#check" x="565" y="593"/>
+  <g font-size="25" font-weight="700" fill="#112674" text-anchor="middle">
+   <text x="140" y="702">小程序</text><text x="566" y="749">手机 App</text><text x="489" y="245">Web 端</text><text x="308" y="573">服务器</text>
+  </g>
+ </svg>
+ </figure>
+</section>
+<section hidden>
+ <div><div class="kicker">回到第六课 · 先猜结果</div><h2>电脑关机了，手机还能看到待办吗？</h2><p class="lead">店长小林在电脑上保存了「17:00 盘点库存」。现在他关掉电脑，走进仓库。</p></div>
+ <div class="grid">
+  <div class="list" id="where">
+   <button data-num="A">只存在电脑浏览器里</button>
+   <button data-num="B">存在电脑的本机数据库里</button>
+   <button data-num="C">已提交到在线的共享后端</button>
+  </div>
+  <div class="dark" id="prediction" aria-live="polite"><small>请先举手投票</small><h3>选 A、B 还是 C？</h3><p>手机从哪里拿到这条记录？哪台机器需要一直开着？</p></div>
+ </div>
+ <p class="strip">再想一步。如果小林登录了同一个账号，电脑里的那份记录会自己传过去吗？</p>
+</section>
+<section hidden>
+ <div><div class="kicker">认识服务器</div><h2>谁来接住手机发来的请求？</h2><p class="lead">把店里的电脑想成值班室。只要能接到请求、有人处理，它就可以为别的设备提供服务。</p></div>
+ <div class="three">
+  <div class="panel"><b>01　服务器</b><h3>程序在哪里跑？</h3><p>本课指提供服务的电脑或云上的运行环境。店里的电脑可以当服务器，也可以租用云服务器。</p><small>店里停电，本地机器就下班了。</small></div>
+  <div class="dark"><small>02　后端</small><h3>谁来做决定？</h3><p>运行在那里的程序收到“完成待办”的请求，先确认你是谁，再检查这条记录归谁。</p><small>机器开着，程序停了，仍然办不了。</small></div>
+  <div class="panel"><b>03　数据库</b><h3>结果存在哪里？</h3><p>按编号保存待办、所属账号和完成状态。换一台设备时，后端还能查到同一条记录。</p><small>可以和后端同机，也可以分开部署。</small></div>
+ </div>
+ <p class="strip"><b>部署</b>　把程序放到目标环境，配好数据和访问地址，启动服务，再从另一台设备试一次。</p>
+</section>
+<section hidden>
+ <div><div class="kicker">读懂一次请求 · 点击下方步骤</div><h2>三块屏幕，怎么找到同一条待办？</h2><p class="lead">每个端都有自己的前端。它们通过同一套接口（API）访问后端。接口约定了能做什么、要传什么、会返回什么。</p></div>
+ <div class="route">
+  <div class="stack"><div class="node">小程序</div><div class="node">手机 App</div><div class="node">Web 端</div></div>
+  <div class="arrow">调用 API<strong>⇄</strong></div>
+  <div class="server"><b>服务器</b><div class="node">后端程序<br>核对身份与权限</div></div>
+  <div class="arrow">查询 / 写入<strong>⇄</strong></div>
+  <div class="node database">数据库<small id="dbstate">小林 · #17 · 待办</small></div>
+ </div>
+ <div class="dark" id="trace">
+  <div class="group"><button>1　小程序新增</button><button>2　App 查询</button><button>3　App 完成</button><button>4　网页刷新</button></div>
+  <p id="request" aria-live="polite"></p>
+ </div>
+</section>
+<section id="quiz" hidden>
+ <div><div class="kicker">课堂判断题 · 工作放哪儿</div><h2>哪些事应该交给后端？</h2><p class="lead">想想谁能决定、谁要共享、关掉页面后还有谁在工作。每题选一个主要负责方。</p></div>
+ <div class="grid">
+  <div class="dark"><small>分工提示</small><h3>前端负责看和点</h3><p>画界面、接收输入、给出即时反馈。</p><h3>后端负责核实和执行</h3><p>统一业务规则，代调外部服务，执行定时任务。数据库负责长期保存和查询。</p></div>
+  <div class="panel">
+   <div class="row"><b id="qnum"></b><button class="plain" id="restart">重新练习</button></div>
+   <h3 id="question"></h3>
+   <div class="group" id="choices"><button>前端</button><button>后端</button><button>数据库</button></div>
+   <p aria-live="polite" id="feedback"></p>
+   <div class="row"><small id="score"></small><button class="primary" disabled id="another">下一题 →</button></div>
+  </div>
+ </div>
+</section>
+<section id="demo" hidden>
+ <div><div class="kicker">三端实验 · 单页离线模拟</div><h2>小程序记待办，App 点完成，网页查进度</h2></div>
+ <div class="row">
+  <p>先新增，再用 App 读取并完成，最后点「刷新网页数据」。</p>
+  <div class="group"><button id="service" aria-pressed="false">停止后端</button><button id="reset">重置实验</button></div>
+ </div>
+ <div class="three">
+  <div class="panel">
+   <div class="row"><h3>① 小程序</h3><small>小林</small></div>
+   <div class="record" id="mini"></div>
+   <div class="actions"><button class="primary" id="create">新增「17:00 盘点库存」</button><button id="miniRead">重新读取</button></div>
+  </div>
+  <div class="panel">
+   <div class="row"><h3>② 手机 App</h3><small>小林</small></div>
+   <div class="record" id="app"></div>
+   <div class="actions"><button class="primary" id="appRead">读取待办</button><button id="finish">标记完成</button></div>
+  </div>
+  <div class="panel">
+   <div class="row"><h3>③ Web 端</h3><select id="account" aria-label="网页登录账号"><option>小林</option><option>小周</option></select></div>
+   <div class="record" id="web"></div>
+   <div class="actions"><button class="primary" id="webRead">刷新网页数据</button><small>切换账号后，再点刷新试试。</small></div>
+  </div>
+ </div>
+ <div class="dark" aria-live="polite">
+  <div class="row"><b id="health"></b><strong id="truth"></strong></div>
+  <p id="event"></p>
+ </div>
+ <small>各端显示上次读取的结果。要更快看到变动，可以定时查询，或让后端在有变动时通知各端刷新。</small>
+</section>
+<section hidden>
+ <div><div class="kicker">部署选择 · 同一个项目</div><h2>工作台放在哪里才够用？</h2><p class="lead">小林从独自试用，到在仓库用手机，再到出差时查进度。选一个场景，看看需要增加什么。</p></div>
+ <div class="grid">
+  <div class="list" id="places">
+   <button data-num="01">自己在电脑上试用</button>
+   <button data-num="02">在店内用手机一起操作</button>
+   <button data-num="03">出差时也要访问</button>
+  </div>
+  <div class="dark" id="deployment" aria-live="polite"></div>
+ </div>
+ <p class="strip"><b>迁移时别漏了数据。</b> 新服务器上的空数据库没有昨天的待办。先备份，再迁移，核对记录后让各端切换地址。</p>
+</section>
+<section hidden>
+ <div><div class="kicker">接上第七课 · 让任务按时运行</div><h2>晚上关了电脑，明早谁来做 AI 日报？</h2><p class="lead">把第七课选好的资讯来源接到在线后端。再给它配一个定时任务，约好每天早上 8 点开始。</p></div>
+ <div class="three">
+  <div class="panel"><b>定时器触发</b><div class="clock">08:00</div><h3>查今天的资讯</h3><p>到点后，任务从约定的来源取标题、链接和时间。按原文链接去重。</p></div>
+  <div class="dark"><small>后端处理</small><div class="clock">08:01</div><h3>整理并保存</h3><p>后端用保管的密钥调用模型，生成带来源的摘要。按日期保存，重复运行时更新当天那一份。</p></div>
+  <div class="panel"><b>各端读取</b><div class="clock">08:05</div><h3>同一份日报</h3><p>小程序看标题，App 读摘要，网页核对原文。要发到群里，先预览，再由负责人确认。</p></div>
+ </div>
+ <p class="strip"><b>如果来源超时呢？</b> 标明今天生成失败，保留上次成功时间，稍后重试。别把昨天的日报标成今天。</p>
+</section>
+<section hidden>
+ <div><div class="kicker">算一笔账 · 要不要上服务器</div><h2>多了一个端，哪些工作可以省？</h2></div>
+ <div class="two">
+  <div class="dark"><small>三端共用</small><h3>业务规则写一遍</h3><p>小店规定“只有店长能撤销盘点”。三个端都向同一后端申请，后端统一判断。</p><h3>数据只维护一份</h3><p>改一次记录，各端下次查询就能看到。加一个平板端，也能沿用原来的账号和接口。</p></div>
+  <div class="panel"><b>仍然要做</b><h3>每个端要适配</h3><p>手机扫码、网页打印、各端登录和报错提示，都要分别实现和测试。接口变化也要考虑旧版 App。</p><h3>在线服务要有人管</h3><p>考虑运行费用、权限、备份和故障恢复。共享后端一旦停机，几个端都可能无法提交。</p></div>
+ </div>
+ <p class="strip">只给自己做一次 Excel 汇总，本机就够了。要让几个人持续维护同一本台账，就值得考虑共享后端。</p>
+</section>
+<section hidden id="recap">
+ <div><div class="kicker">八节课回看 · 一家小店的盘点日</div><h2>从一句需求，到每天都能用的工具</h2></div>
+ <div class="grid">
+  <div class="dark"><small>请一位同学当店长</small><h3>“每天关店前，我想知道哪些商品缺货，谁盘过了，明天该补什么。”</h3><p>把这句话拆给同桌听。哪一步交给 AI，哪一步必须查真实数据，最后由谁确认？</p></div>
+  <div class="stack">
+   <div class="line"><b>第 1–3 课</b><span>说清目标，让 AI 整理 Excel 库存表，用图片和简报讲清缺货情况。</span></div>
+   <div class="line"><b>第 4–5 课</b><span>试着让 AI 操作浏览器，再做一个能点、能填的网页，给店员试用。</span></div>
+   <div class="line"><b>第 6–7 课</b><span>用后端和数据库保存盘点记录，找可靠的外部来源核对供货信息。</span></div>
+   <div class="line"><b>第 8 课</b><span>让三端共用后端。店员录入，店长复核，按时汇总，补货前由人确认。</span></div>
+  </div>
+ </div>
+ <p class="strip">换成你的项目。说出一个需要共享的数据、一条必须遵守的规则，以及一个值得保留的人工确认步骤。</p>
+</section>
+<section hidden id="plan">
+ <div><div class="kicker">结课练习 · 带走自己的方案</div><h2>你的项目需要怎样的后端？</h2></div>
+ <div class="grid">
+  <div class="stack">
+   <label>项目与使用者<input id="project" value="店长和店员共用的盘点工具"></label>
+   <label>各端分别做什么<input id="clients" value="小程序录入，App 复核，网页看汇总"></label>
+   <label>需要共享哪些数据<input id="data" value="商品编号、实盘数量、盘点人和复核状态"></label>
+   <label>哪些规则或任务交给后端<input id="rules" value="只有店长可复核，每天 18 点汇总缺货项"></label>
+   <label>使用地点与在线要求<input id="location" value="店内和出差途中，店长电脑关机也能查"></label>
+   <small>请用虚构数据。刷新或关闭前，先复制或下载提示词。</small>
+  </div>
+  <div class="panel">
+   <div class="row"><h3>给 AI 的设计提示词</h3><button id="blank" class="plain blue">清空示例</button></div>
+   <textarea id="prompt" readonly aria-label="自动生成的设计提示词"></textarea>
+   <div class="group"><button class="primary" id="copy">复制提示词</button><button id="download">下载提示词</button><small id="status" role="status"></small></div>
+  </div>
+ </div>
+ <p class="strip"><b>同桌验收</b>　换一台设备能接着做吗？换一个账号还能看吗？服务断了，用户怎么知道没存上？</p>
+</section>
+<footer hidden>
+ <button class="plain" id="prev">← 上一页</button>
+ <div class="group"><progress id="progress" value="1" max="11"></progress><small id="count" aria-live="polite"></small></div>
+ <button class="plain blue" id="next">下一页 →</button>
+</footer>
+</main>
+<dialog id="menu" aria-labelledby="menuTitle">
+ <div class="row"><h3 id="menuTitle">课程目录</h3><button class="plain" id="close">关闭 ×</button></div>
+ <div class="list"></div>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const slides = all('section');
+let page = 1;
+function show(n) {
+  page = Math.min(slides.length, Math.max(1,n));
+  slides.forEach((slide,i) => slide.hidden = (i+1 !== page));
+  all('header,footer').forEach(bar => bar.hidden = page === 1);
+  $('count').textContent = String(page).padStart(2,'0') + ' / ' + slides.length;
+  $('progress').max = slides.length;
+  $('progress').value = page;
+  $('next').textContent = page === slides.length ? '回到封面' : '下一页 →';
+  window.scrollTo(0,0);
+}
+slides.forEach((slide,i) => {
+  const link = document.createElement('button');
+  link.textContent = slide.dataset.title || slide.querySelector('h2').textContent;
+  link.dataset.num = String(i+1).padStart(2,'0');
+  link.onclick = () => { $('menu').close(); show(i+1); };
+  document.querySelector('#menu .list').append(link);
+});
+all('[data-go]').forEach(button => button.onclick = () => show(Number(button.dataset.go)));
+all('[data-menu]').forEach(button => button.onclick = () => $('menu').showModal());
+$('close').onclick = () => $('menu').close();
+$('next').onclick = () => show(page === slides.length ? 1 : page+1);
+$('prev').onclick = () => show(page-1);
+document.addEventListener('keydown',event => {
+  if ($('menu').open || event.target.matches('input,select,textarea') || event.altKey || event.ctrlKey || event.metaKey) return;
+  const n = {ArrowRight:page+1, ArrowLeft:page-1, Home:1, End:slides.length}[event.key];
+  if (n !== undefined) { event.preventDefault(); show(n); }
+});
+$('full').hidden = !document.fullscreenEnabled;
+$('full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { $('full').textContent = '全屏受限'; }
+};
+document.addEventListener('fullscreenchange',() => $('full').textContent = document.fullscreenElement ? '退出全屏' : '全屏演示');
+show(1);
+
+function buttons(id,fn) {
+  const group = all('#'+id+' button');
+  const select = i => {
+    group.forEach((b,j) => b.setAttribute('aria-pressed',String(i===j)));
+    fn(i);
+  };
+  group.forEach((b,i) => b.onclick = () => select(i));
+  return select;
+}
+function explain(id,answers) {
+  return buttons(id,i => {
+    const nodes = ['small','h3','p'].map((tag,k) => {
+      const node = document.createElement(tag);
+      node.textContent = answers[i][k];
+      return node;
+    });
+    $(id==='where' ? 'prediction' : 'deployment').replaceChildren(...nodes);
+  });
+}
+explain('where',[
+  ['A · 只存在浏览器','手机看不到。','这条待办只存在电脑的浏览器里。手机没有这份数据，登录同名账号也不会替你上传。'],
+  ['B · 后端也在这台电脑上','记录还在，服务停了。','关机会让本机后端停止。硬盘里的数据还在，手机却找不到能回答请求的程序。'],
+  ['C · 已经写到共享后端','可以查到，但有条件。','手机要能连上后端，登录身份要对应小林的账号，还要主动查询，或收到更新通知后重新读取。']
+]);
+explain('places',[
+  ['本机运行','先让自己用起来。','前端、后端和数据库都放在电脑上。第六课的 127.0.0.1 指向当前设备。把这个地址抄到手机上，手机找的是自己。'],
+  ['店内局域网','店里的电脑也能当服务器。','在允许互访的网络里，让后端监听局域网地址，配置访问权限和防火墙。手机访问这台电脑的店内地址，电脑休眠就可能中断。'],
+  ['远程访问','让外面的设备也能找到它。','例如把后端部署到在线云主机，配置 HTTPS 地址、账号和权限，接好数据库，再逐端对接测试。只买一台机器还不能用。']
+])(0);
+buttons('trace',i => {
+  $('dbstate').textContent = '小林 · #17 · ' + (i<2 ? '待办' : '已完成');
+  $('request').textContent = [
+    '小程序提交「17:00 盘点库存」。后端根据登录身份记下小林，写入数据，返回编号 #17。',
+    'App 用小林的身份查询。后端按账号筛选，返回 #17 和当前状态「待办」。',
+    'App 请求完成 #17。后端核对归属，保存「已完成」，写入成功后再回复 App。',
+    '网页重新查询小林的记录，拿到 #17 的最新状态。三个端都没有直接修改彼此的画面。'
+  ][i];
+})(0);
+
+const questions = [
+  ['把完成按钮变成绿色，给用户一个提示。',0,'前端负责显示。等后端确认写入成功，再告诉用户“已完成”。'],
+  ['确认当前账号能否修改 #17。',1,'后端按登录身份查归属。即使前端隐藏了按钮，后端也要做检查。'],
+  ['明天还能按编号找到这条待办，记录长期存在哪？',2,'数据库保存编号、所属账号和状态。后端负责控制谁能读写。'],
+  ['用店里的付费模型密钥生成摘要。',1,'后端保管密钥并代为调用。各端提交必要内容，收到结果即可。'],
+  ['输入框为空时，马上提示“请填写”。',0,'前端能立即反馈。后端收到请求时也要重新检查，避免写入空数据。'],
+  ['所有页面都关了，每晚六点仍要查库存。',1,'让在线环境中的定时任务触发后端逻辑。它还得能读到最新库存。']
+];
+let q,points;
+function ask(index) {
+  q=index;
+  if (!q) points=0;
+  $('qnum').textContent='判断题 '+(q+1)+' / '+questions.length;
+  $('question').textContent=questions[q][0];
+  $('feedback').textContent='选一项，看看理由。';
+  $('score').textContent='答对 '+points+' 题';
+  $('another').disabled=true;
+  $('another').textContent=q===questions.length-1 ? '进入三端实验 →' : '下一题 →';
+  all('#choices button').forEach(button => {
+    button.disabled=false;
+    button.removeAttribute('aria-pressed');
+  });
+}
+all('#choices button').forEach((button,i) => button.onclick = () => {
+  const correct=questions[q][1];
+  if (i===correct) points++;
+  const answer=all('#choices button')[correct];
+  answer.setAttribute('aria-pressed','true');
+  all('#choices button').forEach(b=>b.disabled=true);
+  $('feedback').textContent=(i===correct ? '答对了！' : '主要交给'+answer.textContent+'。')+questions[q][2];
+  $('score').textContent='答对 '+points+' / '+(q+1)+' 题';
+  $('another').disabled=false;
+});
+$('restart').onclick=()=>ask(0);
+$('another').onclick=()=> q===questions.length-1 ? show(6) : ask(q+1);
+ask(0);
+
+let online, saved;
+const snapshots={};
+function snapshot(client,value) {
+  snapshots[client]=value;
+  const box=$(client);
+  box.classList.toggle('done',value==='已完成');
+  if (!value) {
+    box.textContent=value===null ? '没有可见的待办' : '尚未读取';
+    return;
+  }
+  const label=document.createElement('small');
+  label.textContent='#17 · 小林 · '+value;
+  const title=document.createElement('strong');
+  title.textContent='17:00 盘点库存';
+  box.replaceChildren(label,title);
+}
+function report(message) {
+  $('health').textContent=online ? '后端在线' : '后端已停止';
+  $('truth').textContent='数据库　'+(saved ? '小林 · #17 · '+saved : '暂无记录');
+  $('event').textContent=message;
+  $('service').textContent=online ? '停止后端' : '恢复后端';
+  $('service').setAttribute('aria-pressed',String(!online));
+  $('create').disabled=Boolean(saved);
+  $('finish').disabled=snapshots.app!=='待办';
+}
+function reset() {
+  online=true;
+  saved=null;
+  $('account').selectedIndex=0;
+  ['mini','app','web'].forEach(id=>snapshot(id,undefined));
+  report('数据库还空着。先让小林在小程序里记一条待办。');
+}
+function send(action) {
+  if (!online) return report('请求失败，后端没有响应。数据没有改变，屏幕保留上次结果。恢复后端后请重试。');
+  action();
+}
+$('create').onclick=()=>send(()=>{
+  saved='待办';
+  snapshot('mini',saved);
+  report('已保存 #17。其他端还没有查询。现在去手机 App 读取。');
+});
+for (const id of ['mini','app','web']) {
+  $(id+'Read').onclick=()=>send(()=>{
+    const owner=id!=='web' || $('account').value==='小林';
+    snapshot(id,owner ? saved : null);
+    if (!owner) return report('后端只返回当前账号的记录。小周的列表为空，小林的数据仍在。');
+    report(saved ? '已读到 #17，状态为「'+saved+'」。其他端仍显示各自上次读取的结果。' : '查询成功，但小林还没有待办。先在小程序新增一条。');
+  });
+}
+$('finish').onclick=()=>send(()=>{
+  saved='已完成';
+  snapshot('app',saved);
+  report('已更新 #17。请刷新网页，再看看小程序里的状态。为什么两个画面可能不同？');
+});
+$('account').onchange=()=>{
+  snapshot('web',undefined);
+  report('网页已切换到'+$('account').value+'，上一个账号的画面已清空。点击刷新，查看当前账号的记录。');
+};
+$('service').onclick=()=>{
+  online=!online;
+  report(online ? '服务已恢复。此前失败的请求没有自动重发，请重新操作。' : '程序停了，已保存的数据仍在。尝试读取或提交，观察返回结果。');
+};
+$('reset').onclick=reset;
+reset();
+
+const inputs=all('#plan input');
+const defaults=inputs.map(field=>field.value);
+function buildPrompt() {
+  const [project,clients,data,rules,location]=inputs.map(field=>field.value.trim() || '待确认');
+  $('prompt').value=[
+    '为「'+project+'」设计新手能理解的最小方案。',
+    '各端操作：'+clients,'共享数据：'+data,'规则和任务：'+rules,'使用条件：'+location,
+    '',
+    '1. 比较本机、局域网和云端，给出选择理由和成本。',
+    '2. 画出一条记录在各端、后端和数据库之间的路径，标明权限和刷新时机。',
+    '3. 用虚构数据设计跨端更新、换账号、停服三项测试，写出预期结果。只做设计，不部署。'
+  ].join('\n');
+  $('status').textContent='';
+}
+inputs.forEach(input=>input.oninput=buildPrompt);
+$('blank').onclick=()=>{
+  const clear=$('blank').textContent==='清空示例';
+  inputs.forEach((field,i)=>field.value=clear ? '' : defaults[i]);
+  $('blank').textContent=clear ? '恢复示例' : '清空示例';
+  buildPrompt();
+  inputs[0].focus();
+};
+$('copy').onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText($('prompt').value);
+    $('status').textContent='已复制';
+  } catch {
+    $('prompt').select();
+    $('status').textContent='已选中，请手动复制';
+  }
+};
+$('download').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['# 第八课 · 我的项目需求与设计提示词\n\n'+$('prompt').value+'\n'],{type:'text/plain;charset=utf-8'}));
+  link.download='第八课-我的项目需求.md';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+buildPrompt();
+</script>
+</body>
+</html>
