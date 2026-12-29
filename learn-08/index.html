@@ -167,6 +167,17 @@ dialog .list button{font-size:.96em;padding:.55em}
 #alias .list button{font:clamp(14px,1.32vw,27px)/1.4 Menlo,Consolas,monospace;padding:.55em .4em}
 #alias .list button:not(:first-child):before{margin-right:1.5em}
 #alias .group{gap:.5em}
+#alias .strip{padding:.55em 1em}
+#workbuddy{width:min(94vw,43em);max-height:92svh;padding:1.15em}
+#workbuddy p{margin:.75em 0;color:var(--muted);font-size:.92em}
+#sshText{width:100%;display:block;resize:vertical;line-height:1.55;font-size:.92em;height:clamp(12em,48svh,22em);margin-bottom:.8em}
+@media(max-width:540px){
+ #workbuddy{padding:.8em}
+ #workbuddy h3{font-size:1.08em}
+ #workbuddy .row{flex-wrap:nowrap}
+ #closeSSH{white-space:nowrap}
+ #sshText{height:44svh}
+}
 #alias .group code{font-size:.93em}
 .keys{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:1.7vw;flex:1}
 .keys .arrow{align-self:center}
@@ -416,7 +427,9 @@ dialog .list button{font-size:.96em;padding:.55em}
   </div>
   <div class="dark" aria-live="polite"></div>
  </div>
- <p class="strip"><b>别名省输入，公钥认证省密码。</b> 两者可以分开用。只配了别名，服务器仍可能要求输入账号密码。</p>
+ <div class="strip row"><p><b>别名省输入，公钥认证省密码。</b> 只配别名，仍可能要输密码。</p>
+  <button class="primary" id="openSSH" aria-haspopup="dialog">WorkBuddy 提示词</button>
+ </div>
 </section>
 <section hidden class="lesson" id="launch">
  <div><div class="kicker">服务器入门 06 · 读懂部署说明</div><h2>SSH 登录成功，店员就能用了吗？</h2>
@@ -507,6 +520,18 @@ dialog .list button{font-size:.96em;padding:.55em}
  <div class="row"><h3 id="menuTitle">课程目录</h3><button class="plain" id="close">关闭 ×</button></div>
  <div class="list"></div>
 </dialog>
+<dialog id="workbuddy" aria-labelledby="sshTitle">
+ <div class="row"><h3 id="sshTitle">让 WorkBuddy 配置 SSH</h3><button class="plain" id="closeSSH">关闭 ×</button></div>
+ <p id="sshHelp">把示例改成你有权管理的服务器地址、端口、账号和别名，再复制给 WorkBuddy。密码只在本机终端输入。</p>
+ <textarea id="sshText" aria-label="可编辑的 SSH 配置提示词" aria-describedby="sshHelp" spellcheck="false">请帮我在本机配置 SSH 免密登录和别名。服务器是 192.168.1.1，端口 22，账号 root，别名 shop。
+
+先让我核对目标和主机指纹。密码和私钥口令由我在本机终端输入，不要在聊天里索取或记录。若无法交互输入，请给我命令，等我在终端执行后再继续。
+
+检查已有密钥和别名，保留原配置，有冲突先问我。需要时新建密钥对，只上传公钥，私钥留在本机。若登录受限，请说明原因，不要放宽限制。
+
+最后用 ssh shop 新开连接，验证主机、账号和公钥认证，确认无需输入服务器密码。告诉我结果和下次登录命令。</textarea>
+ <div class="group"><button class="primary" id="copySSH">复制提示词</button><small id="sshStatus" role="status"></small></div>
+</dialog>
 <dialog id="words" aria-labelledby="wordTitle">
  <div class="row"><h3 id="wordTitle">服务器术语速查</h3><button class="plain" id="closeWords">关闭 ×</button></div>
  <div class="filters"><input type="search" id="search" aria-label="搜索术语" placeholder="搜 SSH、免密、端口、502…" autofocus><select id="category" aria-label="术语分类"><option value="">全部分类</option></select></div>
@@ -557,7 +582,7 @@ document.addEventListener('fullscreenchange',() => $('full').textContent = docum
 show(1);
 
 function buttons(id,fn) {
-  const group = all('#'+id+' button');
+  const group = all('#'+id+' button:not([aria-haspopup])');
   const select = i => {
     group.forEach((b,j) => b.setAttribute('aria-pressed',String(i===j)));
     fn(i);
@@ -899,15 +924,24 @@ $('blank').onclick=()=>{
   buildPrompt();
   inputs[0].focus();
 };
-$('copy').onclick=async()=>{
+async function copyText(field,status) {
   try {
-    await navigator.clipboard.writeText($('prompt').value);
-    $('status').textContent='已复制';
+    await navigator.clipboard.writeText(field.value);
+    status.textContent='已复制';
   } catch {
-    $('prompt').select();
-    $('status').textContent='已选中，请手动复制';
+    field.focus();
+    field.select();
+    status.textContent='已选中，请手动复制';
   }
+}
+$('copy').onclick=()=>copyText($('prompt'),$('status'));
+$('openSSH').onclick=()=>{
+  $('sshStatus').textContent='';
+  $('workbuddy').showModal();
 };
+$('closeSSH').onclick=()=>$('workbuddy').close();
+$('sshText').oninput=()=>$('sshStatus').textContent='';
+$('copySSH').onclick=()=>copyText($('sshText'),$('sshStatus'));
 $('download').onclick=()=>{
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob(['# 第八课 · 我的项目需求与设计提示词\n\n'+$('prompt').value+'\n'],{type:'text/plain;charset=utf-8'}));
